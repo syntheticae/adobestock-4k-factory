@@ -68,6 +68,7 @@ export function masterAndAuditVideo({
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'asf2-master-'));
   const gop = Math.max(12, Math.round(expectedFps / 2));
   const encodeArgs = [
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
     '-c:v', 'libx264',
     '-profile:v', 'high',
     '-level:v', '5.1',
@@ -139,6 +140,8 @@ export function masterAndAuditVideo({
     if (probe.codec !== 'h264') errors.push(`Codec mismatch: got ${probe.codec}, expected h264`);
     if (probe.pixFmt !== 'yuv420p') errors.push(`Pixel format mismatch: got ${probe.pixFmt}, expected yuv420p`);
     if (probe.colorSpace !== 'bt709') errors.push(`Color space mismatch: got ${probe.colorSpace}, expected bt709`);
+    if (probe.colorPrimaries !== 'bt709') errors.push(`Color primaries mismatch: got ${probe.colorPrimaries}, expected bt709`);
+    if (probe.colorTransfer !== 'bt709') errors.push(`Color transfer mismatch: got ${probe.colorTransfer}, expected bt709`);
     if (Math.abs(probe.fps - expectedFps) > 0.05) errors.push(`FPS mismatch: got ${probe.fps}, expected ${expectedFps}`);
     if (probe.frameCount !== expectedFrames) {
       errors.push(`Frame count mismatch: got ${probe.frameCount}, expected ${expectedFrames}`);

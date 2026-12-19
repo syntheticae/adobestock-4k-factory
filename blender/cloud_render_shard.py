@@ -31,6 +31,8 @@ def parse_args():
     p.add_argument('--ao-factor', type=float, default=0.60)
     p.add_argument('--cinema-bloom', action='store_true', default=True)
     p.add_argument('--no-cinema-bloom', dest='cinema_bloom', action='store_false')
+    p.add_argument('--caustics-refractive', action='store_true', default=False)
+    p.add_argument('--proof-prefix', default='', help='Optional jobId prefix to avoid proof filename collisions')
     p.add_argument('--include-loop-check', action='store_true', default=False)
     p.add_argument('--out-dir', required=True)
     return p.parse_args(argv)
@@ -81,7 +83,7 @@ def apply_cloud_cycles_optimizations(scene, args):
     scene.cycles.transmission_bounces = 2
     scene.cycles.volume_bounces = 0
     scene.cycles.caustics_reflective = False
-    scene.cycles.caustics_refractive = False
+    scene.cycles.caustics_refractive = bool(args.caustics_refractive)
     scene.cycles.use_fast_gi = True
     scene.cycles.fast_gi_method = 'REPLACE'
     scene.cycles.ao_bounces_render = 2
@@ -156,7 +158,8 @@ def main():
 
     if args.mode == 'proof':
         mid = args.start
-        out_png = os.path.join(args.out_dir, f'proof_f{mid:04d}.png')
+        prefix = f'{args.proof_prefix}_' if args.proof_prefix else ''
+        out_png = os.path.join(args.out_dir, f'proof_{prefix}f{mid:04d}.png')
         render_single_frame(scene, mid, args.total_frames, out_png)
         print(f'[BLENDER_PROOF_OK] frame={mid} out={out_png}')
         return

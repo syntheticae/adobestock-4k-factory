@@ -3,13 +3,21 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const VALID_ENGINES = new Set(['canvas2d', 'three3d', 'blender-cycles']);
+const SAFE_ID_RE = /^[A-Za-z0-9_-]+$/;
+const ENGINE_ENTRY_PREFIX = {
+  canvas2d: 'vector/',
+  three3d: 'three/',
+  'blender-cycles': 'blender/',
+};
 
 export function loadAndValidateManifest(manifestPath) {
   const raw = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const errors = [];
 
   if (!raw || typeof raw !== 'object') errors.push('Manifest root must be a JSON object');
-  if (!raw.batchId || typeof raw.batchId !== 'string') errors.push('Missing string batchId');
+  if (!raw.batchId || typeof raw.batchId !== 'string' || !SAFE_ID_RE.test(raw.batchId)) {
+    errors.push(`Invalid batchId "${raw?.batchId}" (must match ${SAFE_ID_RE})`);
+  }
   if (!Array.isArray(raw.jobs) || raw.jobs.length === 0) errors.push('Manifest jobs must be a non-empty array');
 
   const seenIds = new Set();
@@ -17,22 +25,33 @@ export function loadAndValidateManifest(manifestPath) {
 
   for (const [idx, job] of (raw.jobs || []).entries()) {
     const label = `job[${idx}](${job?.id || 'unnamed'})`;
-    if (!job.id || typeof job.id !== 'string') errors.push(`${label}: missing id`);
-    else if (seenIds.has(job.id)) errors.push(`${label}: duplicate job id "${job.id}"`);
-    else seenIds.add(job.id);
-
-    if (!VALID_ENGINES.has(job.engine)) errors.push(`${label}: invalid engine "${job.engine}"`);
-    if (!job.entry || typeof job.entry !== 'string') errors.push(`${label}: missing entry path`);
-    if (!job.outputFilename || !job.outputFilename.toLowerCase().endsWith('.mp4')) {
-      errors.push(`${label}: outputFilename must end with .mp4`);
-    } else if (seenOutputs.has(job.outputFilename.toLowerCase())) {
-      errors.push(`${label}: duplicate outputFilename "${job.outputFilename}"`);
+    if (!job.id || typeof job.id !== 'string' || !SAFE_ID_RE.test(job.id)) {
+      errors.push(`${label}: invalid id "${job?.id}" (must match ${SAFE_ID_RE})`);
+    } else if (seenIds.has(job.id)) {
+      errors.push(`${label}: duplicate job id "${job.id}"`);
     } else {
-      seenOutputs.add(job.outputFilename.toLowerCase());
+      seenIds.add(job.id);
     }
 
-    if (!Number.isInteger(job.width) || job.width < 320) errors.push(`${label}: invalid width`);
-    if (!Number.isInteger(job.height) || job.height < 320) errors.push(`${label}: invalid height`);
+    if (!VALID_ENGINES.has(job.engine)) errors.push(`${label}: invalid engine "${job.engine}"`);
+
+    const normEntry = String(job.entry || '').replace(/\\/g, '/');
+    const reqPrefix = ENGINE_ENTRY_PREFIX[job.engine];
+    if (!normEntry || normEntry.includes('..') || normEntry.startsWith('/') || (reqPrefix && !normEntry.startsWith(reqPrefix))) {
+      errors.push(`${label}: invalid entry "${job.entry}" (must be relative under ${reqPrefix || 'engine dir'} without ..)`);
+    }
+
+    const outName = String(job.outputFilename || '');
+    if (!outName || !outName.toLowerCase().endsWith('.mp4') || /[\\/]|\.\.|\0/.test(outName)) {
+      errors.push(`${label}: outputFilename "${outName}" must be a safe basename ending with .mp4`);
+    } else if (seenOutputs.has(outName.toLowerCase())) {
+      errors.push(`${label}: duplicate outputFilename "${outName}"`);
+    } else {
+      seenOutputs.add(outName.toLowerCase());
+    }
+
+    if (!Number.isInteger(job.width) || job.width < 320 || job.width % 2 !== 0) errors.push(`${label}: invalid even width`);
+    if (!Number.isInteger(job.height) || job.height < 320 || job.height % 2 !== 0) errors.push(`${label}: invalid even height`);
     if (!Number.isInteger(job.fps) || job.fps < 12) errors.push(`${label}: invalid fps`);
     if (!Number.isInteger(job.frames) || job.frames < 120) {
       errors.push(`${label}: frames must be >= 120 (min 5.0s @ 24fps)`);

@@ -34,10 +34,14 @@ permissions:
   contents: read
   actions: write
 
+env:
+  BLENDER_SHA256: '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe'
+
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
+      batch_id: ${{ steps.expand.outputs.batch_id }}
       web_shards: ${{ steps.expand.outputs.web_shards }}
       blender_shards: ${{ steps.expand.outputs.blender_shards }}
       wave1_videos: ${{ steps.expand.outputs.wave1_videos }}
@@ -61,18 +65,26 @@ jobs:
           node -e '
             const { execFileSync } = require("node:child_process");
             const fs = require("node:fs");
+            const bid = process.env.BATCH_ID || "";
+            if (!/^[A-Za-z0-9_-]+$/.test(bid)) {
+              throw new Error(`Unsafe batch_id rejected: ${bid}`);
+            }
             const raw = execFileSync("node", [
               "src/batch-manifest.js",
-              "--manifest", `batches/${process.env.BATCH_ID}/manifest.json`,
+              "--manifest", `batches/${bid}/manifest.json`,
               "--mode", process.env.JOB_MODE,
               "--wave", process.env.WAVE_FILTER,
               "--job-filter", process.env.JOB_FILTER || "",
             ], { encoding: "utf8" });
             const plan = JSON.parse(raw);
+            if (plan.batchId !== bid) {
+              throw new Error(`Manifest batchId (${plan.batchId}) does not match input batch_id (${bid})`);
+            }
             const w1v = plan.videos.filter((v) => v.wave === 1);
             const w2v = plan.videos.filter((v) => v.wave === 2);
             const out = process.env.GITHUB_OUTPUT;
             const set = (k, v) => fs.appendFileSync(out, `${k}=${v}\n`);
+            set("batch_id", bid);
             set("web_shards", JSON.stringify(plan.webShards));
             set("blender_shards", JSON.stringify(plan.blenderShards));
             set("wave1_videos", JSON.stringify(w1v));
@@ -81,7 +93,7 @@ jobs:
             set("has_blender", String(plan.blenderShards.length > 0));
             set("has_wave1_videos", String(w1v.length > 0));
             set("has_wave2_videos", String(w2v.length > 0));
-            console.log(`Planned batch=${plan.batchId} mode=${plan.mode} webShards=${plan.webShards.length} blenderShards=${plan.blenderShards.length} w1v=${w1v.length} w2v=${w2v.length}`);
+            console.log(`Planned batch=${bid} mode=${plan.mode} webShards=${plan.webShards.length} blenderShards=${plan.blenderShards.length}`);
           '
 
   render-web:
@@ -104,9 +116,10 @@ jobs:
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg
           google-chrome --version || chromium-browser --version
           ffmpeg -version | head -n 1
-      - name: Render Web Shard (${{ matrix.shard.jobId }} #${{ matrix.shard.shardIndex }})
+      - name: Render & Encrypt Web Shard (${{ matrix.shard.jobId }} #${{ matrix.shard.shardIndex }})
         env:
           SHARD_JSON: ${{ toJson(matrix.shard) }}
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
         run: |
           node -e '
             const fs = require("node:fs");
@@ -130,10 +143,11 @@ jobs:
                 CLOUD_START_FRAME: String(s.startFrame),
                 CLOUD_END_FRAME: String(s.endFrame),
                 CLOUD_LOSSLESS_SHARD: "1",
+                CLOUD_CONFIG: JSON.stringify(s.config || {}),
                 ...(loopPng ? { CLOUD_LOOP_CHECK_PNG: loopPng } : {}),
               };
               const cliArgs = [s.entry];
-              if (s.height > s.width) cliArgs.push("--vertical");
+              if (s.height > s.width) cliArgs.push("--aspect", "9:16");
               execFileSync("node", cliArgs, { env, stdio: "inherit" });
             } else if (s.engine === "three3d") {
               const cliArgs = [
@@ -154,11 +168,19 @@ jobs:
             } else {
               throw new Error(`Unsupported web engine: ${s.engine}`);
             }
+
+            // Encrypt intermediate shard BEFORE upload so zero plaintext 4K frames ever live on public repo
+            fs.mkdirSync("enc_wshard", { recursive: true });
+            execFileSync("node", [
+              "src/artifact-crypto.js", "--encrypt", "--dir",
+              "--in", outDir,
+              "--out", `enc_wshard/raw-wshard-${s.jobId}-${s.shardIndex}.tar.enc`,
+            ], { stdio: "inherit" });
           '
       - uses: actions/upload-artifact@v4
         with:
           name: raw-wshard-${{ matrix.shard.jobId }}-${{ matrix.shard.shardIndex }}
-          path: cloud_shard_out/
+          path: enc_wshard/
           retention-days: 1
 
   master-wave1:
@@ -176,14 +198,17 @@ jobs:
           path: downloaded_shards
       - name: Install FFmpeg
         run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg
-      - name: Master Wave 1 Videos (40M CBR BT.709) & Auto-Audit
+      - name: Decrypt Shards, Master Wave 1 (40M CBR BT.709) & Encrypt Outputs
         env:
+          BATCH_ID: ${{ needs.plan.outputs.batch_id }}
           VIDEOS_JSON: ${{ needs.plan.outputs.wave1_videos }}
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
         run: |
           node -e '
             const fs = require("node:fs");
             const path = require("node:path");
             const { execFileSync } = require("node:child_process");
+            const bid = process.env.BATCH_ID;
             const videos = JSON.parse(process.env.VIDEOS_JSON);
             fs.mkdirSync("final_mp4s", { recursive: true });
             fs.mkdirSync("final_proofs", { recursive: true });
@@ -191,10 +216,13 @@ jobs:
               const inputs = [];
               let loopPng = "";
               for (let i = 0; i < v.shards; i++) {
-                const dir = path.resolve("downloaded_shards", `raw-wshard-${v.jobId}-${i}`);
+                const encDir = path.resolve("downloaded_shards", `raw-wshard-${v.jobId}-${i}`);
+                const encFile = path.join(encDir, `raw-wshard-${v.jobId}-${i}.tar.enc`);
+                const decDir = path.resolve("decrypted_shards", `${v.jobId}_${i}`);
+                execFileSync("node", ["src/artifact-crypto.js", "--decrypt", "--dir", "--in", encFile, "--out", decDir], { stdio: "inherit" });
                 const pad = String(i).padStart(3, "0");
-                inputs.push(path.join(dir, `shard_${pad}.mkv`));
-                const lp = path.join(dir, "loop_check.png");
+                inputs.push(path.join(decDir, `shard_${pad}.mkv`));
+                const lp = path.join(decDir, "loop_check.png");
                 if (fs.existsSync(lp)) loopPng = lp;
               }
               const args = [
@@ -211,30 +239,32 @@ jobs:
               if (loopPng) args.push("--loop-check-png", loopPng);
               execFileSync("node", args, { stdio: "inherit" });
             }
+            fs.mkdirSync("enc_mp4s", { recursive: true });
+            fs.mkdirSync("enc_proofs", { recursive: true });
+            execFileSync("node", ["src/artifact-crypto.js", "--encrypt", "--dir", "--in", "final_mp4s", "--out", `enc_mp4s/batch-${bid}-wave1-mp4s.tar.enc`], { stdio: "inherit" });
+            execFileSync("node", ["src/artifact-crypto.js", "--encrypt", "--dir", "--in", "final_proofs", "--out", `enc_proofs/batch-${bid}-wave1-proofs.tar.enc`], { stdio: "inherit" });
           '
-      - name: Encrypt Wave 1 MP4s & Proofs (AES-256-GCM)
-        env:
-          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
-        run: |
-          mkdir -p enc_mp4s enc_proofs
-          node src/artifact-crypto.js --encrypt --dir --in final_mp4s --out "enc_mp4s/batch-${{ inputs.batch_id }}-wave1-mp4s.tar.enc"
-          node src/artifact-crypto.js --encrypt --dir --in final_proofs --out "enc_proofs/batch-${{ inputs.batch_id }}-wave1-proofs.tar.enc"
       - uses: actions/upload-artifact@v4
         with:
-          name: batch-${{ inputs.batch_id }}-wave1-mp4s
+          name: batch-${{ needs.plan.outputs.batch_id }}-wave1-mp4s
           path: enc_mp4s/
           retention-days: 1
       - uses: actions/upload-artifact@v4
         with:
-          name: batch-${{ inputs.batch_id }}-wave1-proofs
+          name: batch-${{ needs.plan.outputs.batch_id }}-wave1-proofs
           path: enc_proofs/
           retention-days: 1
-      - name: Delete Intermediate Unencrypted Wave 1 Raw Shards
-        if: always()
+
+  cleanup-wave1:
+    needs: [plan, render-web, master-wave1]
+    if: always() && needs.plan.outputs.has_web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete All Intermediate Wave 1 Shards (Even on Partial Failure)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" \
+          gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" \
             --jq '.artifacts[] | select(.name | startswith("raw-wshard-")) | .id' | while read -r aid; do
               [ -n "$aid" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$aid" || true
           done
@@ -262,7 +292,7 @@ jobs:
         with:
           path: ~/blender-5.3.1
           key: blender-5.3.1-linux-x64-v1
-      - name: Download Blender 5.3.1 Linux x64
+      - name: Download & SHA-256 Verify Blender 5.3.1 Linux x64
         if: steps.cache-blender.outputs.cache-hit != 'true'
         run: |
           mkdir -p "$HOME/blender-5.3.1"
@@ -273,13 +303,16 @@ jobs:
             "https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz"; do
             echo "Trying $url ..."
             if curl -fsSL -A "Mozilla/5.0 (X11; Linux x86_64)" "$url" -o /tmp/blender.tar.xz; then
-              break
+              if echo "${BLENDER_SHA256}  /tmp/blender.tar.xz" | sha256sum -c -; then
+                break
+              fi
+              rm -f /tmp/blender.tar.xz
             fi
           done
-          test -s /tmp/blender.tar.xz
+          echo "${BLENDER_SHA256}  /tmp/blender.tar.xz" | sha256sum -c -
           tar -xJf /tmp/blender.tar.xz -C "$HOME/blender-5.3.1" --strip-components=1
           rm -f /tmp/blender.tar.xz
-      - name: Render Blender Cycles Shard (${{ matrix.shard.jobId }} #${{ matrix.shard.shardIndex }})
+      - name: Render & Encrypt Blender Cycles Shard (${{ matrix.shard.jobId }} #${{ matrix.shard.shardIndex }})
         env:
           SHARD_JSON: ${{ toJson(matrix.shard) }}
           ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
@@ -307,8 +340,10 @@ jobs:
               "--height", String(s.height),
               "--fps", String(s.fps),
               "--samples", String(samples),
+              "--proof-prefix", s.jobId,
               "--out-dir", outDir,
             ];
+            if (s.blenderParams && s.blenderParams.causticsRefractive) args.push("--caustics-refractive");
             if (s.includeLoopCheck) args.push("--include-loop-check");
             const t0 = Date.now();
             execFileSync(blenderBin, args, { stdio: "inherit" });
@@ -317,8 +352,8 @@ jobs:
 
             if (s.mode === "proof") {
               const pad = String(s.startFrame).padStart(4, "0");
-              const proofPng = path.join(outDir, `proof_f${pad}.png`);
-              const cropPng = path.join(outDir, `proof_f${pad}_crop100.png`);
+              const proofPng = path.join(outDir, `proof_${s.jobId}_f${pad}.png`);
+              const cropPng = path.join(outDir, `proof_${s.jobId}_f${pad}_crop100.png`);
               const cw = Math.min(960, Math.round(s.width * 0.25));
               const ch = Math.min(540, Math.round(s.height * 0.25));
               const cx = Math.round((s.width - cw) * 0.5);
@@ -331,19 +366,26 @@ jobs:
                 "--in", outDir,
                 "--out", `enc_bproof/batch-${s.batchId}-blender-proof-${s.jobId}.tar.enc`,
               ], { stdio: "inherit" });
+            } else {
+              fs.mkdirSync("enc_bshard", { recursive: true });
+              execFileSync("node", [
+                "src/artifact-crypto.js", "--encrypt", "--dir",
+                "--in", outDir,
+                "--out", `enc_bshard/raw-bshard-${s.jobId}-${s.shardIndex}.tar.enc`,
+              ], { stdio: "inherit" });
             }
           '
       - uses: actions/upload-artifact@v4
         if: matrix.shard.mode == 'proof'
         with:
-          name: batch-${{ inputs.batch_id }}-blender-proof-${{ matrix.shard.jobId }}
+          name: batch-${{ needs.plan.outputs.batch_id }}-blender-proof-${{ matrix.shard.jobId }}
           path: enc_bproof/
           retention-days: 1
       - uses: actions/upload-artifact@v4
         if: matrix.shard.mode == 'full'
         with:
           name: raw-bshard-${{ matrix.shard.jobId }}-${{ matrix.shard.shardIndex }}
-          path: blender_shard_out/
+          path: enc_bshard/
           retention-days: 1
 
   master-wave2:
@@ -361,14 +403,17 @@ jobs:
           path: downloaded_bshards
       - name: Install FFmpeg
         run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg
-      - name: Master Wave 2 Blender Videos (40M CBR BT.709) & Auto-Audit
+      - name: Decrypt Shards, Master Wave 2 (40M CBR BT.709) & Encrypt Outputs
         env:
+          BATCH_ID: ${{ needs.plan.outputs.batch_id }}
           VIDEOS_JSON: ${{ needs.plan.outputs.wave2_videos }}
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
         run: |
           node -e '
             const fs = require("node:fs");
             const path = require("node:path");
             const { execFileSync } = require("node:child_process");
+            const bid = process.env.BATCH_ID;
             const videos = JSON.parse(process.env.VIDEOS_JSON);
             fs.mkdirSync("final_w2_mp4s", { recursive: true });
             fs.mkdirSync("final_w2_proofs", { recursive: true });
@@ -377,9 +422,12 @@ jobs:
               fs.mkdirSync(merged, { recursive: true });
               let loopPng = "";
               for (let i = 0; i < v.shards; i++) {
-                const dir = path.resolve("downloaded_bshards", `raw-bshard-${v.jobId}-${i}`);
-                for (const fn of fs.readdirSync(dir)) {
-                  const src = path.join(dir, fn);
+                const encDir = path.resolve("downloaded_bshards", `raw-bshard-${v.jobId}-${i}`);
+                const encFile = path.join(encDir, `raw-bshard-${v.jobId}-${i}.tar.enc`);
+                const decDir = path.resolve("decrypted_bshards", `${v.jobId}_${i}`);
+                execFileSync("node", ["src/artifact-crypto.js", "--decrypt", "--dir", "--in", encFile, "--out", decDir], { stdio: "inherit" });
+                for (const fn of fs.readdirSync(decDir)) {
+                  const src = path.join(decDir, fn);
                   if (fn === "loop_check.png") {
                     loopPng = path.join(merged, fn);
                     fs.copyFileSync(src, loopPng);
@@ -398,35 +446,37 @@ jobs:
                 "--height", String(v.height),
                 "--fps", String(v.fps),
                 "--frames", String(v.totalFrames),
-                "--min-ssim", "0.995",
+                "--min-ssim", "0.999",
               ];
               if (loopPng) args.push("--loop-check-png", loopPng);
               execFileSync("node", args, { stdio: "inherit" });
             }
+            fs.mkdirSync("enc_w2_mp4s", { recursive: true });
+            fs.mkdirSync("enc_w2_proofs", { recursive: true });
+            execFileSync("node", ["src/artifact-crypto.js", "--encrypt", "--dir", "--in", "final_w2_mp4s", "--out", `enc_w2_mp4s/batch-${bid}-wave2-mp4s.tar.enc`], { stdio: "inherit" });
+            execFileSync("node", ["src/artifact-crypto.js", "--encrypt", "--dir", "--in", "final_w2_proofs", "--out", `enc_w2_proofs/batch-${bid}-wave2-proofs.tar.enc`], { stdio: "inherit" });
           '
-      - name: Encrypt Wave 2 MP4s & Proofs (AES-256-GCM)
-        env:
-          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
-        run: |
-          mkdir -p enc_w2_mp4s enc_w2_proofs
-          node src/artifact-crypto.js --encrypt --dir --in final_w2_mp4s --out "enc_w2_mp4s/batch-${{ inputs.batch_id }}-wave2-mp4s.tar.enc"
-          node src/artifact-crypto.js --encrypt --dir --in final_w2_proofs --out "enc_w2_proofs/batch-${{ inputs.batch_id }}-wave2-proofs.tar.enc"
       - uses: actions/upload-artifact@v4
         with:
-          name: batch-${{ inputs.batch_id }}-wave2-mp4s
+          name: batch-${{ needs.plan.outputs.batch_id }}-wave2-mp4s
           path: enc_w2_mp4s/
           retention-days: 1
       - uses: actions/upload-artifact@v4
         with:
-          name: batch-${{ inputs.batch_id }}-wave2-proofs
+          name: batch-${{ needs.plan.outputs.batch_id }}-wave2-proofs
           path: enc_w2_proofs/
           retention-days: 1
-      - name: Delete Intermediate Unencrypted Wave 2 Raw Shards
-        if: always()
+
+  cleanup-wave2:
+    needs: [plan, render-blender, master-wave2]
+    if: always() && needs.plan.outputs.has_blender == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete All Intermediate Wave 2 Shards (Even on Partial Failure)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" \
+          gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" \
             --jq '.artifacts[] | select(.name | startswith("raw-bshard-")) | .id' | while read -r aid; do
               [ -n "$aid" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$aid" || true
           done

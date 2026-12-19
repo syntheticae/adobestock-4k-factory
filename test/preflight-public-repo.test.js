@@ -19,14 +19,16 @@ test('passes on clean public repo with js scripts and bundled otf fonts', () => 
   try {
     fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
     fs.mkdirSync(path.join(dir, 'assets', 'fonts'), { recursive: true });
+    fs.mkdirSync(path.join(dir, '.github', 'workflows'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'src', 'ok.js'), 'export const x = 42;\n');
     fs.writeFileSync(path.join(dir, 'assets', 'fonts', 'demo.otf'), Buffer.alloc(1024, 1));
+    fs.writeFileSync(path.join(dir, '.github', 'workflows', 'ci.yml'), 'name: ci\n');
     execFileSync('git', ['add', '.'], { cwd: dir, stdio: 'ignore' });
 
     const res = checkPublicRepoSafety(dir);
     assert.equal(res.ok, true, `Expected clean repo to pass, got: ${res.violations.join('; ')}`);
     assert.equal(res.violations.length, 0);
-    assert.equal(res.trackedCount, 2);
+    assert.equal(res.trackedCount, 3);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -76,6 +78,34 @@ test('fails when a tracked file exceeds the 5 MB public repo size limit', () => 
     const res = checkPublicRepoSafety(dir);
     assert.equal(res.ok, false);
     assert.ok(res.violations.some((v) => v.includes('big.bin') && /5\s*MB|size/i.test(v)));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('fails closed on non-git directory and scans staged index blob even if working tree was edited clean', () => {
+  const nonGit = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-nongit-'));
+  try {
+    const res = checkPublicRepoSafety(nonGit);
+    assert.equal(res.ok, false);
+    assert.ok(res.violations.some((v) => /git/i.test(v)));
+  } finally {
+    fs.rmSync(nonGit, { recursive: true, force: true });
+  }
+
+  const dir = initTempRepo();
+  try {
+    const pat = 'github_pat_' + '11ABCDEF1234567890abcdef1234567890';
+    fs.writeFileSync(path.join(dir, 'staged_secret.js'), `const t = "${pat}";\n`);
+    fs.writeFileSync(path.join(dir, 'secrets.env'), 'X=1\n');
+    execFileSync('git', ['add', '-f', 'staged_secret.js', 'secrets.env'], { cwd: dir, stdio: 'ignore' });
+    // Overwrite working tree clean WITHOUT re-staging — index still contains the secret!
+    fs.writeFileSync(path.join(dir, 'staged_secret.js'), 'const t = "clean";\n');
+
+    const res = checkPublicRepoSafety(dir);
+    assert.equal(res.ok, false);
+    assert.ok(res.violations.some((v) => v.includes('staged_secret.js') && /secret|token/i.test(v)));
+    assert.ok(res.violations.some((v) => v.includes('secrets.env')));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

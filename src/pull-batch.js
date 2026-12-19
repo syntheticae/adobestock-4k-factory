@@ -25,14 +25,57 @@ function readPassphraseFromEnvOrDotEnv() {
   throw new Error('ARTIFACT_PASSPHRASE not found in environment or ../tools/.env');
 }
 
-function parseCsvFilenames(csvPath) {
-  const lines = fs.readFileSync(csvPath, 'utf8').split(/\r?\n/).filter((l) => l.trim());
-  const out = [];
-  for (let i = 1; i < lines.length; i++) {
-    const m = lines[i].match(/^"([^"]+)"|^([^,]+)/);
-    if (m) out.push((m[1] || m[2]).trim());
+export function classifyArtifactDest(artifactName, outDir, proofDir) {
+  return String(artifactName).endsWith('-mp4s') ? outDir : proofDir;
+}
+
+function parseCsvFirstColumn(line) {
+  if (line.startsWith('"')) {
+    let val = '';
+    for (let i = 1; i < line.length; i++) {
+      if (line[i] === '"') {
+        if (line[i + 1] === '"') {
+          val += '"';
+          i++;
+        } else {
+          break;
+        }
+      } else {
+        val += line[i];
+      }
+    }
+    return val.trim();
   }
-  return out;
+  const comma = line.indexOf(',');
+  return (comma === -1 ? line : line.slice(0, comma)).trim();
+}
+
+export function validateCsvParity(csvPath, outDir) {
+  if (!fs.existsSync(csvPath)) {
+    throw new Error(`Missing local validated CSV: ${csvPath}`);
+  }
+  const lines = fs.readFileSync(csvPath, 'utf8').split(/\r?\n/).filter((l) => l.trim());
+  const expectedFiles = [];
+  for (let i = 1; i < lines.length; i++) {
+    const name = parseCsvFirstColumn(lines[i]);
+    if (name) expectedFiles.push(name);
+  }
+  if (expectedFiles.length === 0) {
+    throw new Error(`CSV is empty (0 data rows): ${csvPath}`);
+  }
+  const expectedSet = new Set(expectedFiles);
+  const presentMp4s = fs.readdirSync(outDir).filter((f) => f.toLowerCase().endsWith('.mp4'));
+  const presentSet = new Set(presentMp4s);
+
+  const missing = expectedFiles.filter((f) => !presentSet.has(f));
+  if (missing.length > 0) {
+    throw new Error(`CSV parity failed — missing MP4s in ${outDir}: ${missing.join(', ')}`);
+  }
+  const extra = presentMp4s.filter((f) => !expectedSet.has(f));
+  if (extra.length > 0) {
+    throw new Error(`CSV parity failed — unexpected extra MP4s in ${outDir}: ${extra.join(', ')}`);
+  }
+  return { count: expectedFiles.length, files: expectedFiles };
 }
 
 function parseCli(argv) {
@@ -77,12 +120,12 @@ export async function pullBatch(opts) {
     execFileSync('gh', ['run', 'watch', String(runId), '--repo', repo, '--exit-status'], { stdio: 'inherit' });
   }
 
-  const artJson = execFileSync(
+  const artLines = execFileSync(
     'gh',
-    ['api', `repos/${repo}/actions/runs/${runId}/artifacts?per_page=100`],
+    ['api', '--paginate', `repos/${repo}/actions/runs/${runId}/artifacts?per_page=100`, '--jq', '.artifacts[] | @json'],
     { encoding: 'utf8' },
-  );
-  const artifacts = (JSON.parse(artJson).artifacts || []).filter((a) => !a.expired);
+  ).split(/\r?\n/).filter((l) => l.trim());
+  const artifacts = artLines.map((l) => JSON.parse(l)).filter((a) => !a.expired);
   const targetPrefix = `batch-${batch}-`;
   const matching = artifacts.filter((a) => a.name.startsWith(targetPrefix));
   if (matching.length === 0) {
@@ -95,7 +138,7 @@ export async function pullBatch(opts) {
   const deletedArtifactIds = [];
 
   try {
-    fs.mkdirSync(outDir, { recursive: true });
+    if (mode !== 'proof') fs.mkdirSync(outDir, { recursive: true });
     fs.mkdirSync(proofDir, { recursive: true });
 
     for (const art of matching) {
@@ -107,9 +150,13 @@ export async function pullBatch(opts) {
       });
 
       const encFiles = fs.readdirSync(dlDir).filter((f) => f.endsWith('.enc'));
+      if (encFiles.length === 0) {
+        throw new Error(`Downloaded artifact "${art.name}" contains 0 encrypted .enc files — refusing to delete cloud artifact`);
+      }
+      const dest = classifyArtifactDest(art.name, outDir, proofDir);
+      const isMp4Bundle = dest === outDir;
+      fs.mkdirSync(dest, { recursive: true });
       for (const ef of encFiles) {
-        const isMp4Bundle = art.name.includes('-mp4s');
-        const dest = isMp4Bundle ? outDir : proofDir;
         const unpacked = await decryptAndUnpackDir(path.join(dlDir, ef), dest, passphrase);
         if (isMp4Bundle) pulledMp4s.push(...unpacked.map((f) => path.join(dest, f)));
         else pulledProofs.push(...unpacked.map((f) => path.join(dest, f)));
@@ -123,16 +170,8 @@ export async function pullBatch(opts) {
 
     if (mode === 'full' && !skipCsv) {
       const csvPath = path.join(outDir, `adobe_stock_metadata_${batch}.csv`);
-      if (!fs.existsSync(csvPath)) {
-        throw new Error(`Missing local validated CSV: ${csvPath}`);
-      }
-      const expectedFiles = parseCsvFilenames(csvPath);
-      const presentSet = new Set(fs.readdirSync(outDir).filter((f) => f.toLowerCase().endsWith('.mp4')));
-      const missing = expectedFiles.filter((f) => !presentSet.has(f));
-      if (missing.length > 0) {
-        throw new Error(`CSV parity failed — missing MP4s in ${outDir}: ${missing.join(', ')}`);
-      }
-      console.log(`[CSV_PARITY_OK] ${expectedFiles.length}/${expectedFiles.length} MP4s match ${path.basename(csvPath)}`);
+      const parity = validateCsvParity(csvPath, outDir);
+      console.log(`[CSV_PARITY_OK] ${parity.count}/${parity.count} MP4s match ${path.basename(csvPath)}`);
     }
 
     const summary = {

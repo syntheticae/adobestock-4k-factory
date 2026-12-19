@@ -155,12 +155,12 @@ export async function renderThree3d4k({
       : [
           '-y', '-v', 'error',
           '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${width}x${height}`, '-r', String(fps), '-i', 'pipe:0',
-          '-vf', 'vflip',
+          '-vf', 'vflip,scale=out_color_matrix=bt709:out_range=tv',
           '-c:v', 'libx264', '-profile:v', 'high', '-level:v', '5.1', '-pix_fmt', 'yuv420p',
           '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
           '-g', String(gop), '-bf', '0',
           '-b:v', '40M', '-minrate', '40M', '-maxrate', '40M', '-bufsize', '40M',
-          '-x264-params', 'nal-hrd=cbr:filler=1',
+          '-x264-params', 'nal-hrd=cbr:filler=1:colorprim=bt709:transfer=bt709:colormatrix=bt709',
           '-preset', 'faster', '-threads', '4', '-movflags', '+faststart',
           '-an', outPath,
         ];
@@ -197,6 +197,7 @@ export async function renderThree3d4k({
         reject(err);
       }
     };
+    ffDone.catch(cleanup);
 
     const server = http.createServer((req, res) => {
       const url = new URL(req.url, 'http://127.0.0.1');
@@ -276,6 +277,10 @@ export async function renderThree3d4k({
       if (url.pathname === '/done') {
         res.writeHead(200);
         res.end('bye');
+        if (!isStill && receivedFrames !== shardFrames) {
+          cleanup(new Error(`Three.js 4K incomplete shard: received ${receivedFrames}/${shardFrames} frames`));
+          return;
+        }
         if (ff) ff.stdin.end();
         ffDone.then(() => {
           if (settled) return;
@@ -304,6 +309,9 @@ export async function renderThree3d4k({
         { stdio: 'ignore' },
       );
       chrome.on('error', cleanup);
+      chrome.on('exit', (code, sig) => {
+        if (!settled) cleanup(new Error(`Headless Chrome exited prematurely (code=${code}, sig=${sig})`));
+      });
     });
   });
 }

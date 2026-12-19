@@ -153,6 +153,9 @@ export async function renderCanvas4k({
   }
   if (process.env.CLOUD_LOSSLESS_SHARD === '1') losslessShard = true;
   if (process.env.CLOUD_LOOP_CHECK_PNG) loopCheckPngPath = process.env.CLOUD_LOOP_CHECK_PNG;
+  if (process.env.CLOUD_CONFIG) {
+    try { config = { ...config, ...JSON.parse(process.env.CLOUD_CONFIG) }; } catch {}
+  }
 
   const actualStart = startFrame ?? 0;
   const actualEnd = endFrame ?? (frames - 1);
@@ -191,6 +194,7 @@ export async function renderCanvas4k({
           '-s', `${width}x${height}`,
           '-r', String(fps),
           '-i', 'pipe:0',
+          '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
           '-c:v', 'libx264',
           '-profile:v', 'high',
           '-level:v', '5.1',
@@ -204,7 +208,7 @@ export async function renderCanvas4k({
           '-minrate', '40M',
           '-maxrate', '40M',
           '-bufsize', '40M',
-          '-x264-params', 'nal-hrd=cbr:filler=1',
+          '-x264-params', 'nal-hrd=cbr:filler=1:colorprim=bt709:transfer=bt709:colormatrix=bt709',
           '-preset', 'faster',
           '-threads', '4',
           '-movflags', '+faststart',
@@ -251,6 +255,7 @@ export async function renderCanvas4k({
         reject(err);
       }
     };
+    ffDone.catch(cleanup);
 
     const server = http.createServer((req, res) => {
       const url = new URL(req.url, 'http://127.0.0.1');
@@ -319,6 +324,10 @@ export async function renderCanvas4k({
       if (url.pathname === '/done') {
         res.writeHead(200);
         res.end('bye');
+        if (!isStill && receivedFrames !== shardFrames) {
+          cleanup(new Error(`Canvas 4K incomplete shard: received ${receivedFrames}/${shardFrames} frames`));
+          return;
+        }
         if (ff) ff.stdin.end();
         ffDone.then(() => {
           if (settled) return;
@@ -347,6 +356,9 @@ export async function renderCanvas4k({
         { stdio: 'ignore' },
       );
       chrome.on('error', cleanup);
+      chrome.on('exit', (code, sig) => {
+        if (!settled) cleanup(new Error(`Headless Chrome exited prematurely (code=${code}, sig=${sig})`));
+      });
     });
   });
 }

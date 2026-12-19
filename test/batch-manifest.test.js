@@ -95,3 +95,17 @@ test('supports proof mode (1-frame Blender proofs only) and waveFilter=wave1', (
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('rejects unsafe batchId, job id, path-traversal outputFilename, and disallowed entry dir', () => {
+  const { dir, file } = writeTempManifest({
+    batchId: 'bad$(id)',
+    jobs: [
+      { id: 'ok/bad', engine: 'canvas2d', entry: '../tools/.env', outputFilename: '../escape.mp4', width: 3840, height: 2160, fps: 24, frames: 240, shards: 1, wave: 1 },
+    ],
+  });
+  try {
+    assert.throws(() => loadAndValidateManifest(file), /batchId|id|outputFilename|entry/i);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
