@@ -6,7 +6,7 @@ import { getActiveNonAiBatchDir } from './render-canvas-4k.js';
 
 export { getActiveNonAiBatchDir };
 
-function buildWebgl2HarnessHtml({ fragmentShader, width, height, fps, frames, stillFrame = -1 }) {
+function buildWebgl2HarnessHtml({ fragmentShader, width, height, fps, frames, stillFrame = -1, motionStripFrames = [], hasFirstFramePng = false, hasLoopCheckPng = false }) {
   return `<!doctype html>
 <html>
 <head><meta charset="utf-8" /><style>body{margin:0;background:#000;overflow:hidden;}</style></head>
@@ -14,6 +14,9 @@ function buildWebgl2HarnessHtml({ fragmentShader, width, height, fps, frames, st
 <canvas id="c" width="${width}" height="${height}"></canvas>
 <script>
 const W = ${width}, H = ${height}, FPS = ${fps}, FRAMES = ${frames}, STILL_FRAME = ${stillFrame};
+const STRIP_FRAMES = ${JSON.stringify(motionStripFrames)};
+const HAS_FIRST_PNG = ${Boolean(hasFirstFramePng)};
+const HAS_LOOP_PNG = ${Boolean(hasLoopCheckPng)};
 const FS_SRC = ${JSON.stringify(fragmentShader)};
 const VS_SRC = \`#version 300 es
 void main() {
@@ -78,8 +81,52 @@ async function run() {
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     const res = await fetch('/still?gpuMs=' + gpuMs, { method: 'POST', body: blob });
     if (!res.ok) throw new Error('Still upload failed');
+
+    if (STRIP_FRAMES.length > 0) {
+      const cols = 2;
+      const rows = Math.ceil(STRIP_FRAMES.length / cols);
+      const cellW = W >= H ? 960 : 540;
+      const cellH = Math.round(cellW * (H / W));
+      const strip = document.createElement('canvas');
+      strip.width = cellW * cols;
+      strip.height = cellH * rows;
+      const sctx = strip.getContext('2d');
+      sctx.fillStyle = '#08080a';
+      sctx.fillRect(0, 0, strip.width, strip.height);
+      for (let idx = 0; idx < STRIP_FRAMES.length; idx++) {
+        const fIdx = STRIP_FRAMES[idx];
+        drawOne(fIdx, 0.0);
+        const cx = (idx % cols) * cellW;
+        const cy = Math.floor(idx / cols) * cellH;
+        sctx.drawImage(canvas, 0, 0, W, H, cx, cy, cellW, cellH);
+        const sec = (fIdx / FPS).toFixed(1);
+        const label = 't=' + sec + 's (f' + fIdx + ')';
+        sctx.fillStyle = 'rgba(0,0,0,0.68)';
+        sctx.fillRect(cx + 12, cy + 12, 178, 34);
+        sctx.fillStyle = '#ffffff';
+        sctx.font = '600 20px monospace';
+        sctx.fillText(label, cx + 22, cy + 36);
+      }
+      sctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      sctx.lineWidth = 2;
+      sctx.beginPath();
+      sctx.moveTo(cellW, 0); sctx.lineTo(cellW, strip.height);
+      sctx.moveTo(0, cellH); sctx.lineTo(strip.width, cellH);
+      sctx.stroke();
+      const sBlob = await new Promise((resolve) => strip.toBlob(resolve, 'image/png'));
+      const sRes = await fetch('/strip', { method: 'POST', body: sBlob });
+      if (!sRes.ok) throw new Error('Strip upload failed');
+    }
+
     await fetch('/done');
     return;
+  }
+
+  if (HAS_FIRST_PNG) {
+    drawOne(0, 0.0);
+    const f0Blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    const f0Res = await fetch('/first', { method: 'POST', body: f0Blob });
+    if (!f0Res.ok) throw new Error('First frame PNG upload failed');
   }
 
   const pixelBuf = new Uint8Array(W * H * 4);
@@ -89,6 +136,14 @@ async function run() {
     const res = await fetch('/frame?i=' + f, { method: 'POST', body: pixelBuf });
     if (!res.ok) throw new Error('Frame upload failed at ' + f);
   }
+
+  if (HAS_LOOP_PNG) {
+    drawOne(FRAMES, 0.0);
+    const fnBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    const fnRes = await fetch('/loop', { method: 'POST', body: fnBlob });
+    if (!fnRes.ok) throw new Error('Loop check PNG upload failed');
+  }
+
   await fetch('/done');
 }
 
@@ -109,9 +164,16 @@ export async function renderWebgl24k({
   fps = 24,
   frames = 240,
   stillFrame = -1,
+  motionStripFrames = [],
+  motionStripOutPath = '',
+  firstFramePngPath = '',
+  loopCheckPngPath = '',
   onProgress = () => {},
 }) {
   fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
+  if (motionStripOutPath) fs.mkdirSync(path.dirname(path.resolve(motionStripOutPath)), { recursive: true });
+  if (firstFramePngPath) fs.mkdirSync(path.dirname(path.resolve(firstFramePngPath)), { recursive: true });
+  if (loopCheckPngPath) fs.mkdirSync(path.dirname(path.resolve(loopCheckPngPath)), { recursive: true });
   const isStill = stillFrame >= 0;
 
   let ff = null;
@@ -128,17 +190,21 @@ export async function renderWebgl24k({
       '-s', `${width}x${height}`,
       '-r', String(fps),
       '-i', 'pipe:0',
+      '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
       '-c:v', 'libx264',
       '-profile:v', 'high',
       '-level:v', '5.1',
       '-pix_fmt', 'yuv420p',
+      '-colorspace', 'bt709',
+      '-color_primaries', 'bt709',
+      '-color_trc', 'bt709',
       '-g', String(gop),
       '-bf', '0',
       '-b:v', '40M',
       '-minrate', '40M',
       '-maxrate', '40M',
       '-bufsize', '40M',
-      '-x264-params', 'nal-hrd=cbr:filler=1',
+      '-x264-params', 'nal-hrd=cbr:filler=1:colorprim=bt709:transfer=bt709:colormatrix=bt709',
       '-preset', 'faster',
       '-threads', '4',
       '-movflags', '+faststart',
@@ -157,7 +223,17 @@ export async function renderWebgl24k({
     });
   }
 
-  const html = buildWebgl2HarnessHtml({ fragmentShader, width, height, fps, frames, stillFrame });
+  const html = buildWebgl2HarnessHtml({
+    fragmentShader,
+    width,
+    height,
+    fps,
+    frames,
+    stillFrame,
+    motionStripFrames: isStill && motionStripOutPath ? motionStripFrames : [],
+    hasFirstFramePng: !isStill && Boolean(firstFramePngPath),
+    hasLoopCheckPng: !isStill && Boolean(loopCheckPngPath),
+  });
   const expectedBytes = width * height * 4;
   let receivedFrames = 0;
   let stillGpuMs = null;
@@ -189,6 +265,36 @@ export async function renderWebgl24k({
         req.on('data', (c) => chunks.push(c));
         req.on('end', () => {
           fs.writeFileSync(outPath, Buffer.concat(chunks));
+          res.writeHead(200);
+          res.end('ok');
+        });
+        return;
+      }
+      if (url.pathname === '/strip' && req.method === 'POST') {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          if (motionStripOutPath) fs.writeFileSync(motionStripOutPath, Buffer.concat(chunks));
+          res.writeHead(200);
+          res.end('ok');
+        });
+        return;
+      }
+      if (url.pathname === '/first' && req.method === 'POST') {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          if (firstFramePngPath) fs.writeFileSync(firstFramePngPath, Buffer.concat(chunks));
+          res.writeHead(200);
+          res.end('ok');
+        });
+        return;
+      }
+      if (url.pathname === '/loop' && req.method === 'POST') {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          if (loopCheckPngPath) fs.writeFileSync(loopCheckPngPath, Buffer.concat(chunks));
           res.writeHead(200);
           res.end('ok');
         });
