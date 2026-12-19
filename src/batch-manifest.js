@@ -1,0 +1,184 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const VALID_ENGINES = new Set(['canvas2d', 'three3d', 'blender-cycles']);
+
+export function loadAndValidateManifest(manifestPath) {
+  const raw = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const errors = [];
+
+  if (!raw || typeof raw !== 'object') errors.push('Manifest root must be a JSON object');
+  if (!raw.batchId || typeof raw.batchId !== 'string') errors.push('Missing string batchId');
+  if (!Array.isArray(raw.jobs) || raw.jobs.length === 0) errors.push('Manifest jobs must be a non-empty array');
+
+  const seenIds = new Set();
+  const seenOutputs = new Set();
+
+  for (const [idx, job] of (raw.jobs || []).entries()) {
+    const label = `job[${idx}](${job?.id || 'unnamed'})`;
+    if (!job.id || typeof job.id !== 'string') errors.push(`${label}: missing id`);
+    else if (seenIds.has(job.id)) errors.push(`${label}: duplicate job id "${job.id}"`);
+    else seenIds.add(job.id);
+
+    if (!VALID_ENGINES.has(job.engine)) errors.push(`${label}: invalid engine "${job.engine}"`);
+    if (!job.entry || typeof job.entry !== 'string') errors.push(`${label}: missing entry path`);
+    if (!job.outputFilename || !job.outputFilename.toLowerCase().endsWith('.mp4')) {
+      errors.push(`${label}: outputFilename must end with .mp4`);
+    } else if (seenOutputs.has(job.outputFilename.toLowerCase())) {
+      errors.push(`${label}: duplicate outputFilename "${job.outputFilename}"`);
+    } else {
+      seenOutputs.add(job.outputFilename.toLowerCase());
+    }
+
+    if (!Number.isInteger(job.width) || job.width < 320) errors.push(`${label}: invalid width`);
+    if (!Number.isInteger(job.height) || job.height < 320) errors.push(`${label}: invalid height`);
+    if (!Number.isInteger(job.fps) || job.fps < 12) errors.push(`${label}: invalid fps`);
+    if (!Number.isInteger(job.frames) || job.frames < 120) {
+      errors.push(`${label}: frames must be >= 120 (min 5.0s @ 24fps)`);
+    }
+    const shards = job.shards ?? 1;
+    if (!Number.isInteger(shards) || shards < 1 || shards > job.frames) {
+      errors.push(`${label}: invalid shards (${shards})`);
+    }
+    const wave = job.wave ?? (job.engine === 'blender-cycles' ? 2 : 1);
+    if (wave !== 1 && wave !== 2) errors.push(`${label}: wave must be 1 or 2`);
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Invalid manifest (${manifestPath}): ${errors.join('; ')}`);
+  }
+
+  return {
+    batchId: raw.batchId,
+    jobs: raw.jobs.map((j) => ({
+      ...j,
+      shards: j.shards ?? 1,
+      wave: j.wave ?? (j.engine === 'blender-cycles' ? 2 : 1),
+    })),
+  };
+}
+
+function partitionRange(startBase, totalFrames, shards) {
+  const ranges = [];
+  const baseCount = Math.floor(totalFrames / shards);
+  const remainder = totalFrames % shards;
+  let cursor = startBase;
+  for (let i = 0; i < shards; i++) {
+    const count = baseCount + (i < remainder ? 1 : 0);
+    const startFrame = cursor;
+    const endFrame = cursor + count - 1;
+    ranges.push({ shardIndex: i, shardCount: shards, startFrame, endFrame });
+    cursor = endFrame + 1;
+  }
+  return ranges;
+}
+
+export function expandMatrixJobs(manifest, { mode = 'full', waveFilter = 'all', jobFilter = '' } = {}) {
+  const filterSet = jobFilter
+    ? new Set(String(jobFilter).split(',').map((s) => s.trim()).filter(Boolean))
+    : null;
+
+  const selectedJobs = manifest.jobs.filter((job) => {
+    if (filterSet && !filterSet.has(job.id)) return false;
+    if (waveFilter === 'wave1' && job.wave !== 1) return false;
+    if (waveFilter === 'wave2' && job.wave !== 2) return false;
+    return true;
+  });
+
+  const webShards = [];
+  const blenderShards = [];
+  const videos = [];
+
+  for (const job of selectedJobs) {
+    const isBlender = job.engine === 'blender-cycles';
+    if (mode === 'proof') {
+      if (!isBlender) continue;
+      const mid = Math.max(1, Math.round(job.frames / 2));
+      blenderShards.push({
+        batchId: manifest.batchId,
+        jobId: job.id,
+        engine: job.engine,
+        entry: job.entry,
+        outputFilename: job.outputFilename,
+        width: job.width,
+        height: job.height,
+        fps: job.fps,
+        totalFrames: job.frames,
+        wave: job.wave,
+        mode: 'proof',
+        shardIndex: 0,
+        shardCount: 1,
+        startFrame: mid,
+        endFrame: mid,
+        includeLoopCheck: false,
+        blenderParams: job.blenderParams || {},
+      });
+      continue;
+    }
+
+    videos.push({
+      batchId: manifest.batchId,
+      jobId: job.id,
+      engine: job.engine,
+      outputFilename: job.outputFilename,
+      width: job.width,
+      height: job.height,
+      fps: job.fps,
+      totalFrames: job.frames,
+      shards: job.shards,
+      wave: job.wave,
+    });
+
+    const ranges = partitionRange(isBlender ? 1 : 0, job.frames, job.shards);
+    for (const r of ranges) {
+      const entry = {
+        batchId: manifest.batchId,
+        jobId: job.id,
+        engine: job.engine,
+        entry: job.entry,
+        outputFilename: job.outputFilename,
+        width: job.width,
+        height: job.height,
+        fps: job.fps,
+        totalFrames: job.frames,
+        wave: job.wave,
+        mode: 'full',
+        shardIndex: r.shardIndex,
+        shardCount: r.shardCount,
+        startFrame: r.startFrame,
+        endFrame: r.endFrame,
+        includeLoopCheck: r.shardIndex === r.shardCount - 1,
+        config: job.config || {},
+        blenderParams: job.blenderParams || {},
+      };
+      if (isBlender) blenderShards.push(entry);
+      else webShards.push(entry);
+    }
+  }
+
+  return { batchId: manifest.batchId, mode, webShards, blenderShards, videos };
+}
+
+function parseCli(argv) {
+  const args = { manifest: '', mode: 'full', wave: 'all', jobFilter: '' };
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i];
+    if (k === '--manifest') args.manifest = argv[++i];
+    else if (k === '--mode') args.mode = argv[++i];
+    else if (k === '--wave') args.wave = argv[++i];
+    else if (k === '--job-filter') args.jobFilter = argv[++i];
+  }
+  return args;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = parseCli(process.argv.slice(2));
+  if (!args.manifest) {
+    console.error('Usage: node batch-manifest.js --manifest <path> [--mode full|proof] [--wave all|wave1|wave2] [--job-filter id1,id2]');
+    process.exit(1);
+  }
+  const m = loadAndValidateManifest(path.resolve(args.manifest));
+  const expanded = expandMatrixJobs(m, { mode: args.mode, waveFilter: args.wave, jobFilter: args.jobFilter });
+  console.log(JSON.stringify(expanded));
+}

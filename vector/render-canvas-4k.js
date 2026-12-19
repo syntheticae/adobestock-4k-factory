@@ -2,6 +2,11 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import {
+  resolveChromeExecutable,
+  resolveDefaultFontsDir,
+  buildChromeArgs,
+} from '../src/chrome-env.js';
 
 export function getActiveNonAiBatchDir(exportRoot, maxPerBatch = 8) {
   fs.mkdirSync(exportRoot, { recursive: true });
@@ -21,7 +26,18 @@ export function getActiveNonAiBatchDir(exportRoot, maxPerBatch = 8) {
   return nextDir;
 }
 
-function buildCanvasHarnessHtml({ drawScript, width, height, fps, frames, stillFrame = -1, config = {} }) {
+function buildCanvasHarnessHtml({
+  drawScript,
+  width,
+  height,
+  fps,
+  frames,
+  startFrame,
+  endFrame,
+  stillFrame = -1,
+  captureLoopCheck = false,
+  config = {},
+}) {
   return `<!doctype html>
 <html>
 <head>
@@ -57,12 +73,13 @@ function buildCanvasHarnessHtml({ drawScript, width, height, fps, frames, stillF
 <body>
 <canvas id="c" width="${width}" height="${height}"></canvas>
 <script>
-const W = ${width}, H = ${height}, FPS = ${fps}, FRAMES = ${frames}, STILL_FRAME = ${stillFrame};
+const W = ${width}, H = ${height}, FPS = ${fps}, FRAMES = ${frames};
+const START_FRAME = ${startFrame}, END_FRAME = ${endFrame}, STILL_FRAME = ${stillFrame};
+const CAPTURE_LOOP_CHECK = ${captureLoopCheck ? 'true' : 'false'};
 const CONFIG = ${JSON.stringify(config)};
 ${drawScript}
 async function run() {
   await document.fonts.ready;
-  // Pre-warm all installed Montserrat weights so Canvas 2D renders crisp OTF glyphs from frame 0
   await Promise.all([
     document.fonts.load('300 400px StudioMontserrat'),
     document.fonts.load('400 200px StudioMontserrat'),
@@ -83,11 +100,17 @@ async function run() {
     return;
   }
 
-  for (let f = 0; f < FRAMES; f++) {
+  for (let f = START_FRAME; f <= END_FRAME; f++) {
     drawFrame(ctx, W, H, f, FRAMES, FPS, CONFIG);
     const img = ctx.getImageData(0, 0, W, H);
     const res = await fetch('/frame?i=' + f, { method: 'POST', body: img.data });
     if (!res.ok) throw new Error('Frame upload failed at ' + f);
+  }
+  if (CAPTURE_LOOP_CHECK) {
+    drawFrame(ctx, W, H, FRAMES, FRAMES, FPS, CONFIG);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    const res = await fetch('/loop-check', { method: 'POST', body: blob });
+    if (!res.ok) throw new Error('Loop check upload failed');
   }
   await fetch('/done');
 }
@@ -102,17 +125,39 @@ run().catch(async (e) => {
 export async function renderCanvas4k({
   drawScript,
   outPath,
-  chromeExe = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  fontsDir = 'C:\\Windows\\Fonts',
+  chromeExe = resolveChromeExecutable(),
+  fontsDir = resolveDefaultFontsDir(),
   width = 3840,
   height = 2160,
   fps = 30,
   frames = 330,
+  startFrame,
+  endFrame,
   stillFrame = -1,
-  crf = 14,
+  losslessShard = false,
+  loopCheckPngPath = '',
   config = {},
   onProgress = () => {},
 }) {
+  // Transparent Cloud Matrix env overrides so existing scene_*.js work sharded without edits
+  if (process.env.CLOUD_OUT_PATH) outPath = process.env.CLOUD_OUT_PATH;
+  if (process.env.CLOUD_WIDTH) width = Number(process.env.CLOUD_WIDTH);
+  if (process.env.CLOUD_HEIGHT) height = Number(process.env.CLOUD_HEIGHT);
+  if (process.env.CLOUD_FPS) fps = Number(process.env.CLOUD_FPS);
+  if (process.env.CLOUD_FRAMES) frames = Number(process.env.CLOUD_FRAMES);
+  if (process.env.CLOUD_START_FRAME !== undefined && process.env.CLOUD_START_FRAME !== '') {
+    startFrame = Number(process.env.CLOUD_START_FRAME);
+  }
+  if (process.env.CLOUD_END_FRAME !== undefined && process.env.CLOUD_END_FRAME !== '') {
+    endFrame = Number(process.env.CLOUD_END_FRAME);
+  }
+  if (process.env.CLOUD_LOSSLESS_SHARD === '1') losslessShard = true;
+  if (process.env.CLOUD_LOOP_CHECK_PNG) loopCheckPngPath = process.env.CLOUD_LOOP_CHECK_PNG;
+
+  const actualStart = startFrame ?? 0;
+  const actualEnd = endFrame ?? (frames - 1);
+  const shardFrames = actualEnd - actualStart + 1;
+
   fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
   const isStill = stillFrame >= 0;
 
@@ -122,31 +167,50 @@ export async function renderCanvas4k({
 
   if (!isStill) {
     const gop = Math.max(12, Math.round(fps / 2));
-    const ffArgs = [
-      '-y',
-      '-v', 'error',
-      '-f', 'rawvideo',
-      '-pix_fmt', 'rgba',
-      '-s', `${width}x${height}`,
-      '-r', String(fps),
-      '-i', 'pipe:0',
-      '-c:v', 'libx264',
-      '-profile:v', 'high',
-      '-level:v', '5.1',
-      '-pix_fmt', 'yuv420p',
-      '-g', String(gop),
-      '-bf', '0',
-      '-b:v', '40M',
-      '-minrate', '40M',
-      '-maxrate', '40M',
-      '-bufsize', '40M',
-      '-x264-params', 'nal-hrd=cbr:filler=1',
-      '-preset', 'faster',
-      '-threads', '4',
-      '-movflags', '+faststart',
-      '-an',
-      outPath,
-    ];
+    const ffArgs = losslessShard
+      ? [
+          '-y',
+          '-v', 'error',
+          '-f', 'rawvideo',
+          '-pix_fmt', 'rgba',
+          '-s', `${width}x${height}`,
+          '-r', String(fps),
+          '-i', 'pipe:0',
+          '-c:v', 'libx264',
+          '-crf', '0',
+          '-preset', 'ultrafast',
+          '-pix_fmt', 'yuv444p',
+          '-an',
+          outPath,
+        ]
+      : [
+          '-y',
+          '-v', 'error',
+          '-f', 'rawvideo',
+          '-pix_fmt', 'rgba',
+          '-s', `${width}x${height}`,
+          '-r', String(fps),
+          '-i', 'pipe:0',
+          '-c:v', 'libx264',
+          '-profile:v', 'high',
+          '-level:v', '5.1',
+          '-pix_fmt', 'yuv420p',
+          '-colorspace', 'bt709',
+          '-color_primaries', 'bt709',
+          '-color_trc', 'bt709',
+          '-g', String(gop),
+          '-bf', '0',
+          '-b:v', '40M',
+          '-minrate', '40M',
+          '-maxrate', '40M',
+          '-bufsize', '40M',
+          '-x264-params', 'nal-hrd=cbr:filler=1',
+          '-preset', 'faster',
+          '-threads', '4',
+          '-movflags', '+faststart',
+          '-an',
+          outPath,
+        ];
     ff = spawn('ffmpeg', ffArgs, { stdio: ['pipe', 'ignore', 'pipe'] });
     ff.stderr.on('data', (d) => { ffErr += d.toString(); });
     ff.stdin.on('error', (e) => { ffErr += `\nstdin error: ${e.message}`; });
@@ -159,7 +223,18 @@ export async function renderCanvas4k({
     });
   }
 
-  const html = buildCanvasHarnessHtml({ drawScript, width, height, fps, frames, stillFrame, config });
+  const html = buildCanvasHarnessHtml({
+    drawScript,
+    width,
+    height,
+    fps,
+    frames,
+    startFrame: actualStart,
+    endFrame: actualEnd,
+    stillFrame,
+    captureLoopCheck: Boolean(loopCheckPngPath && !isStill),
+    config,
+  });
   const expectedBytes = width * height * 4;
   let receivedFrames = 0;
 
@@ -206,6 +281,17 @@ export async function renderCanvas4k({
         });
         return;
       }
+      if (url.pathname === '/loop-check' && req.method === 'POST') {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          fs.mkdirSync(path.dirname(path.resolve(loopCheckPngPath)), { recursive: true });
+          fs.writeFileSync(loopCheckPngPath, Buffer.concat(chunks));
+          res.writeHead(200);
+          res.end('ok');
+        });
+        return;
+      }
       if (url.pathname === '/frame' && req.method === 'POST') {
         let frameBytes = 0;
         req.on('data', (chunk) => {
@@ -224,7 +310,7 @@ export async function renderCanvas4k({
             return;
           }
           receivedFrames++;
-          onProgress(receivedFrames, frames);
+          onProgress(receivedFrames, shardFrames);
           res.writeHead(200, { Connection: 'keep-alive' });
           res.end('ok');
         });
@@ -257,14 +343,7 @@ export async function renderCanvas4k({
       const { port } = server.address();
       chrome = spawn(
         chromeExe,
-        [
-          '--headless=new',
-          '--disable-background-timer-throttling',
-          '--no-first-run',
-          '--no-default-browser-check',
-          '--window-size=128,128',
-          `http://127.0.0.1:${port}/`,
-        ],
+        buildChromeArgs({ url: `http://127.0.0.1:${port}/`, webgl: false }),
         { stdio: 'ignore' },
       );
       chrome.on('error', cleanup);
