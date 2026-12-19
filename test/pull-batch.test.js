@@ -3,13 +3,26 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { classifyArtifactDest, validateCsvParity } from '../src/pull-batch.js';
+import { classifyArtifactDest, validateCsvParity, buildByteChunks } from '../src/pull-batch.js';
 
-test('classifyArtifactDest routes proof bundles to proofDir even when batchId contains -mp4s', () => {
+test('classifyArtifactDest routes legacy bundled and v2.1 per-video artifacts accurately even when batchId contains -mp4s', () => {
   assert.equal(classifyArtifactDest('batch-demo-mp4s-wave1-proofs', '/out', '/proofs'), '/proofs');
+  assert.equal(classifyArtifactDest('batch-demo-mp4s-wave1-proof-n12_01_sapphire', '/out', '/proofs'), '/proofs');
+  assert.equal(classifyArtifactDest('batch-demo-mp4s-wave2-proof-n12_07_ochre', '/out', '/proofs'), '/proofs');
   assert.equal(classifyArtifactDest('batch-demo-mp4s-blender-proof-hero1', '/out', '/proofs'), '/proofs');
   assert.equal(classifyArtifactDest('batch-demo-mp4s-wave1-mp4s', '/out', '/proofs'), '/out');
   assert.equal(classifyArtifactDest('batch-demo-mp4s-wave2-mp4s', '/out', '/proofs'), '/out');
+  assert.equal(classifyArtifactDest('batch-demo-mp4s-wave1-mp4-n12_01_sapphire', '/out', '/proofs'), '/out');
+  assert.equal(classifyArtifactDest('batch-demo-mp4s-wave2-mp4-n12_07_ochre', '/out', '/proofs'), '/out');
+});
+
+test('buildByteChunks partitions arbitrary byte sizes into exact contiguous inclusive HTTP Range slices', () => {
+  const chunks = buildByteChunks(5_000_000, 2 * 1024 * 1024);
+  assert.equal(chunks.length, 3);
+  assert.deepEqual(chunks[0], { index: 0, start: 0, end: 2097151, size: 2097152 });
+  assert.deepEqual(chunks[1], { index: 1, start: 2097152, end: 4194303, size: 2097152 });
+  assert.deepEqual(chunks[2], { index: 2, start: 4194304, end: 4999999, size: 805696 });
+  assert.equal(chunks.reduce((s, c) => s + c.size, 0), 5_000_000);
 });
 
 test('validateCsvParity rejects empty CSV and extra unreferenced MP4s', () => {

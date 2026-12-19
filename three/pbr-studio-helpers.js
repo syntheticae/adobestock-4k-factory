@@ -13,19 +13,30 @@ function mulberry32(seed) {
 export function createStudioSoftboxEnv(THREE, renderer, {
   mode = 'light',
   intensity = 1.0,
+  lightModeMetalBoost = false,
 } = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
 
+  const boostLightMetal = mode !== 'dark' && Boolean(lightModeMetalBoost);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(mode === 'dark' ? 0x0d1016 : 0xdad4c9);
+  envScene.background = new THREE.Color(
+    mode === 'dark' ? 0x0d1016 : (boostLightMetal ? 0xd2cbc0 : 0xdad4c9),
+  );
 
-  // Calibrated negative-fill architectural flags (rich metallic gradient roll-off without harsh black stripes!)
-  const flagMat = new THREE.MeshBasicMaterial({ color: mode === 'dark' ? 0x06080d : 0x5c5347, side: THREE.DoubleSide });
+  // Calibrated negative-fill architectural flags (rich metallic gradient roll-off; boosted dark flags for Linux SwiftShader light-mode parity!)
+  const flagHex = mode === 'dark' ? 0x06080d : (boostLightMetal ? 0x26221d : 0x5c5347);
+  const flagMat = new THREE.MeshBasicMaterial({ color: flagHex, side: THREE.DoubleSide });
   const flagPositions = [
     { pos: [0, 8.6, -2.2], rot: [Math.PI / 2.15, 0, 0], scale: [18, 2.4, 1] },
     { pos: [-7.8, 4.5, 4.0], rot: [0.28, Math.PI / 3.0, 0], scale: [9.5, 2.6, 1] },
     { pos: [8.8, 5.8, -4.5], rot: [0.24, -Math.PI / 3.8, 0], scale: [10.0, 2.4, 1] },
+    ...(boostLightMetal
+      ? [
+          { pos: [-10.2, 3.2, -1.5], rot: [0.12, Math.PI / 2.2, 0], scale: [8.5, 4.2, 1] },
+          { pos: [10.2, 3.8, 1.5], rot: [0.12, -Math.PI / 2.2, 0], scale: [8.5, 4.2, 1] },
+        ]
+      : []),
   ];
   for (const f of flagPositions) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flagMat);
@@ -36,6 +47,7 @@ export function createStudioSoftboxEnv(THREE, renderer, {
   }
 
   // Broad, smoothly graduated studio softboxes (eliminates pinpoint specular clipping on flat metallic tiles/gears!)
+  const lightMult = boostLightMetal ? 1.18 * intensity : intensity;
   const boxes = mode === 'dark'
     ? [
         { pos: [-8.5, 7.6, 6.2], rot: [0.55, 0.72, 0], scale: [12.5, 6.5, 1], color: 0xffebd0, mult: 3.4 * intensity },
@@ -45,9 +57,9 @@ export function createStudioSoftboxEnv(THREE, renderer, {
         { pos: [-4.5, -5.0, 8.5], rot: [-0.35, Math.PI + 0.4, 0], scale: [14, 5.0, 1], color: 0x6b5642, mult: 1.2 * intensity },
       ]
     : [
-        { pos: [-8.4, 8.2, 6.0], rot: [0.55, 0.76, 0], scale: [13.5, 6.5, 1], color: 0xfff8ec, mult: 3.6 * intensity },
-        { pos: [9.2, 6.2, 5.0], rot: [0.34, -0.92, 0], scale: [12.0, 6.0, 1], color: 0xeef4ff, mult: 2.8 * intensity },
-        { pos: [0, 11.2, 4.8], rot: [Math.PI / 2.25, 0, 0], scale: [18, 5.5, 1], color: 0xfff3de, mult: 3.1 * intensity },
+        { pos: [-8.4, 8.2, 6.0], rot: [0.55, 0.76, 0], scale: [13.5, 6.5, 1], color: 0xfff8ec, mult: 3.6 * lightMult },
+        { pos: [9.2, 6.2, 5.0], rot: [0.34, -0.92, 0], scale: [12.0, 6.0, 1], color: 0xeef4ff, mult: 2.8 * lightMult },
+        { pos: [0, 11.2, 4.8], rot: [Math.PI / 2.25, 0, 0], scale: [18, 5.5, 1], color: 0xfff3de, mult: 3.1 * lightMult },
         { pos: [2.4, 3.2, 12.2], rot: [0, Math.PI, 0], scale: [18, 7.5, 1], color: 0xffefd6, mult: 2.4 * intensity },
         { pos: [0, 2.0, -11.0], rot: [0, 0, 0], scale: [18, 6.5, 1], color: 0xf6f0e6, mult: 1.9 * intensity },
       ];
@@ -62,7 +74,7 @@ export function createStudioSoftboxEnv(THREE, renderer, {
     envScene.add(mesh);
   }
 
-  const rt = pmrem.fromScene(envScene, 0.042);
+  const rt = pmrem.fromScene(envScene, boostLightMetal ? 0.032 : 0.042);
   pmrem.dispose();
   return rt.texture;
 }

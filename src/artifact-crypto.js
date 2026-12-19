@@ -19,6 +19,23 @@ function deriveKey(passphrase, salt) {
   return crypto.scryptSync(passphrase, salt, 32, { N: 16384, r: 8, p: 1 });
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function renameWithRetry(src, dest, maxAttempts = 6) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      fs.renameSync(src, dest);
+      return;
+    } catch (err) {
+      if ((err?.code === 'EBUSY' || err?.code === 'EPERM') && attempt < maxAttempts) {
+        await sleep(40 * attempt);
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
 export async function encryptFile(inPath, outPath, passphrase) {
   const salt = crypto.randomBytes(SALT_LEN);
   const iv = crypto.randomBytes(IV_LEN);
@@ -37,7 +54,7 @@ export async function encryptFile(inPath, outPath, passphrase) {
     await new Promise((resolve, reject) => {
       out.end(tag, (err) => (err ? reject(err) : resolve()));
     });
-    fs.renameSync(tmpOut, outPath);
+    await renameWithRetry(tmpOut, outPath);
   } catch (err) {
     try { fs.rmSync(tmpOut, { force: true }); } catch {}
     throw err;
@@ -87,7 +104,7 @@ export async function decryptFile(inPath, outPath, passphrase) {
       const output = fs.createWriteStream(tmpOut);
       await pipeline(input, decipher, output);
     }
-    fs.renameSync(tmpOut, outPath);
+    await renameWithRetry(tmpOut, outPath);
   } catch (err) {
     try { fs.rmSync(tmpOut, { force: true }); } catch {}
     try { fs.rmSync(outPath, { force: true }); } catch {}

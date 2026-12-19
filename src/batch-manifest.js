@@ -53,8 +53,9 @@ export function loadAndValidateManifest(manifestPath) {
     if (!Number.isInteger(job.width) || job.width < 320 || job.width % 2 !== 0) errors.push(`${label}: invalid even width`);
     if (!Number.isInteger(job.height) || job.height < 320 || job.height % 2 !== 0) errors.push(`${label}: invalid even height`);
     if (!Number.isInteger(job.fps) || job.fps < 12) errors.push(`${label}: invalid fps`);
-    if (!Number.isInteger(job.frames) || job.frames < 120) {
-      errors.push(`${label}: frames must be >= 120 (min 5.0s @ 24fps)`);
+    const minFrames = Math.ceil((Number.isInteger(job.fps) && job.fps >= 12 ? job.fps : 24) * 7.0);
+    if (!Number.isInteger(job.frames) || job.frames < minFrames) {
+      errors.push(`${label}: frames must be >= ${minFrames} (min 7.0s @ ${job.fps || 24}fps)`);
     }
     const shards = job.shards ?? 1;
     if (!Number.isInteger(shards) || shards < 1 || shards > job.frames) {
@@ -177,6 +178,44 @@ export function expandMatrixJobs(manifest, { mode = 'full', waveFilter = 'all', 
   }
 
   return { batchId: manifest.batchId, mode, webShards, blenderShards, videos };
+}
+
+/**
+ * Allocates `totalShards` (default 20 = GitHub Actions Free concurrency cap) proportionally
+ * across Wave-2 Blender Heroes using measured proof `elapsedSec` so all shards finish in 1 wave.
+ */
+export function computeWeightedShards(benchSecondsById, totalShards = 20, minShardsPerJob = 4) {
+  const entries = Object.entries(benchSecondsById || {});
+  if (entries.length === 0) return {};
+  if (entries.length === 1) return { [entries[0][0]]: totalShards };
+  const floor = Math.min(minShardsPerJob, Math.floor(totalShards / entries.length));
+  const weights = entries.map(([id, sec]) => ({ id, w: Math.max(1, Number(sec) || 1) }));
+  const sumW = weights.reduce((a, b) => a + b.w, 0);
+
+  // Exact proportional allocation across full totalShards, then enforce floor & exact sum
+  const alloc = {};
+  const fracs = weights.map((x) => {
+    const exact = (totalShards * x.w) / sumW;
+    const base = Math.max(floor, Math.floor(exact));
+    alloc[x.id] = base;
+    return { id: x.id, frac: exact - Math.floor(exact), w: x.w, exact };
+  });
+
+  let diff = totalShards - Object.values(alloc).reduce((a, b) => a + b, 0);
+  if (diff > 0) {
+    fracs.sort((a, b) => b.frac - a.frac || b.w - a.w);
+    for (let i = 0; i < diff; i++) alloc[fracs[i % fracs.length].id] += 1;
+  } else if (diff < 0) {
+    // Reclaim excess from jobs above floor with largest over-allocation relative to exact
+    for (let i = 0; i < -diff; i++) {
+      const candidates = fracs
+        .filter((x) => alloc[x.id] > floor)
+        .sort((a, b) => (alloc[b.id] - b.exact) - (alloc[a.id] - a.exact));
+      if (candidates.length === 0) break;
+      alloc[candidates[0].id] -= 1;
+    }
+  }
+  return alloc;
 }
 
 function parseCli(argv) {

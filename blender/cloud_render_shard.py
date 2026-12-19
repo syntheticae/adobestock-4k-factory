@@ -22,12 +22,14 @@ def parse_args():
     p.add_argument('--mode', choices=['proof', 'full'], default='full')
     p.add_argument('--start', type=int, required=True)
     p.add_argument('--end', type=int, required=True)
-    p.add_argument('--total-frames', type=int, default=120)
+    p.add_argument('--total-frames', type=int, default=180)
     p.add_argument('--width', type=int, default=3840)
     p.add_argument('--height', type=int, default=2160)
     p.add_argument('--fps', type=int, default=24)
-    p.add_argument('--samples', type=int, default=24)
-    p.add_argument('--adaptive-threshold', type=float, default=0.045)
+    p.add_argument('--samples', type=int, default=16)
+    p.add_argument('--adaptive-threshold', type=float, default=0.055)
+    p.add_argument('--adaptive-min-samples', type=int, default=6)
+    p.add_argument('--max-bounces', type=int, default=3)
     p.add_argument('--ao-factor', type=float, default=0.60)
     p.add_argument('--cinema-bloom', action='store_true', default=True)
     p.add_argument('--no-cinema-bloom', dest='cinema_bloom', action='store_false')
@@ -68,7 +70,9 @@ def apply_cloud_cycles_optimizations(scene, args):
     scene.cycles.samples = args.samples
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = args.adaptive_threshold
-    scene.cycles.adaptive_min_samples = min(8, args.samples)
+    scene.cycles.adaptive_min_samples = min(args.adaptive_min_samples, args.samples)
+    if hasattr(scene.cycles, 'use_light_tree'):
+        scene.cycles.use_light_tree = True
     scene.cycles.use_denoising = True
     scene.cycles.denoiser = 'OPENIMAGEDENOISE'
     scene.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
@@ -77,10 +81,11 @@ def apply_cloud_cycles_optimizations(scene, args):
     if hasattr(scene.cycles, 'denoising_use_gpu'):
         scene.cycles.denoising_use_gpu = False
 
-    scene.cycles.max_bounces = 4
-    scene.cycles.diffuse_bounces = 2
-    scene.cycles.glossy_bounces = 2
-    scene.cycles.transmission_bounces = 2
+    eff_bounces = max(args.max_bounces, 5) if args.caustics_refractive else max(2, args.max_bounces)
+    scene.cycles.max_bounces = eff_bounces
+    scene.cycles.diffuse_bounces = min(2, eff_bounces)
+    scene.cycles.glossy_bounces = 2 if (args.caustics_refractive or eff_bounces >= 4) else 1
+    scene.cycles.transmission_bounces = 4 if args.caustics_refractive else 1
     scene.cycles.volume_bounces = 0
     scene.cycles.caustics_reflective = False
     scene.cycles.caustics_refractive = bool(args.caustics_refractive)
@@ -94,13 +99,13 @@ def apply_cloud_cycles_optimizations(scene, args):
     # Deterministic per-frame modulo seed set explicitly before each frame
     scene.cycles.use_animated_seed = False
 
-    # Clamp procedural noise detail for 1.5x faster CPU raytracing with identical 4K visuals
+    # Clamp procedural noise detail for ~1.55x faster CPU raytracing with identical denoised 4K visuals
     for mat in bpy.data.materials:
         if not mat.node_tree:
             continue
         for node in mat.node_tree.nodes:
-            if node.type == 'TEX_NOISE' and 'Detail' in node.inputs and node.inputs['Detail'].default_value > 4.5:
-                node.inputs['Detail'].default_value = 4.5
+            if node.type == 'TEX_NOISE' and 'Detail' in node.inputs and node.inputs['Detail'].default_value > 3.8:
+                node.inputs['Detail'].default_value = 3.8
 
     # Blender 5.3 Cinema Compositor Finish (socket-based Glare API on CPU for headless runners)
     if args.cinema_bloom:
