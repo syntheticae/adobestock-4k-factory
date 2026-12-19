@@ -18,14 +18,15 @@ export function createStudioSoftboxEnv(THREE, renderer, {
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(mode === 'dark' ? 0x080a0f : 0xdad7d0);
+  envScene.background = new THREE.Color(mode === 'dark' ? 0x04060a : 0xd6d2ca);
 
-  // Warm architectural charcoal-bronze negative-fill studio flags (rich 24k contrast without black dead reflections)
-  const flagMat = new THREE.MeshBasicMaterial({ color: mode === 'dark' ? 0x05070c : 0x564e42, side: THREE.DoubleSide });
+  // Deep architectural negative-fill studio flags (high-contrast specular ribbons so 24k gold/copper pops on Linux SwiftShader)
+  const flagMat = new THREE.MeshBasicMaterial({ color: mode === 'dark' ? 0x010204 : 0x1e1913, side: THREE.DoubleSide });
   const flagPositions = [
-    { pos: [0, 8.5, -2], rot: [Math.PI / 2.2, 0, 0], scale: [18, 2.2, 1] },
-    { pos: [-7, 4.5, 4], rot: [0.3, Math.PI / 3, 0], scale: [9, 2.4, 1] },
-    { pos: [8.5, 6.0, -5], rot: [0.25, -Math.PI / 4, 0], scale: [10, 2.2, 1] },
+    { pos: [0, 8.2, -1.8], rot: [Math.PI / 2.15, 0, 0], scale: [20, 3.0, 1] },
+    { pos: [-7.2, 4.2, 3.8], rot: [0.28, Math.PI / 3.1, 0], scale: [10.5, 3.2, 1] },
+    { pos: [8.4, 5.6, -4.5], rot: [0.24, -Math.PI / 3.8, 0], scale: [11.5, 3.0, 1] },
+    { pos: [-1.5, 3.0, 10.5], rot: [0.12, Math.PI, 0], scale: [14, 2.2, 1] },
   ];
   for (const f of flagPositions) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flagMat);
@@ -35,19 +36,20 @@ export function createStudioSoftboxEnv(THREE, renderer, {
     envScene.add(m);
   }
 
-  // Calibrated warm-key + cool-fill studio softboxes
+  // Calibrated high-dynamic-range warm-key + cool-fill studio softboxes for crisp metallic bevel glints
   const boxes = mode === 'dark'
     ? [
-        { pos: [-8, 7, 6], rot: [0.55, 0.7, 0], scale: [9, 5, 1], color: 0xfff0d4, mult: 4.5 * intensity },
-        { pos: [9, 4, -4], rot: [0.2, -1.1, 0], scale: [8, 4, 1], color: 0xd4e2ff, mult: 2.4 * intensity },
-        { pos: [0, 10, 0], rot: [Math.PI / 2, 0, 0], scale: [14, 3.2, 1], color: 0xffe4b8, mult: 3.0 * intensity },
+        { pos: [-8.2, 7.4, 5.8], rot: [0.55, 0.72, 0], scale: [9.5, 4.2, 1], color: 0xffecc8, mult: 6.2 * intensity },
+        { pos: [9.2, 4.2, -3.6], rot: [0.22, -1.12, 0], scale: [8.0, 3.4, 1], color: 0xcbe0ff, mult: 3.1 * intensity },
+        { pos: [0, 10.5, 0.8], rot: [Math.PI / 2, 0, 0], scale: [15, 2.4, 1], color: 0xffe0aa, mult: 4.4 * intensity },
+        { pos: [4.2, 1.8, 10.2], rot: [0.08, Math.PI - 0.3, 0], scale: [8.5, 2.0, 1], color: 0xffd79a, mult: 2.8 * intensity },
       ]
     : [
-        { pos: [-8, 8, 6], rot: [0.55, 0.75, 0], scale: [12, 6, 1], color: 0xfff9f0, mult: 3.8 * intensity },
-        { pos: [9, 6, 5], rot: [0.35, -0.9, 0], scale: [11, 6, 1], color: 0xf4f7fc, mult: 3.0 * intensity },
-        { pos: [0, 11, 5], rot: [Math.PI / 2.3, 0, 0], scale: [16, 4.5, 1], color: 0xfff6e8, mult: 3.1 * intensity },
-        { pos: [2, 3, 12], rot: [0, Math.PI, 0], scale: [18, 8, 1], color: 0xfff4df, mult: 2.4 * intensity },
-        { pos: [0, 2, -11], rot: [0, 0, 0], scale: [18, 6, 1], color: 0xf9f6f0, mult: 2.0 * intensity },
+        { pos: [-8.2, 8.2, 5.8], rot: [0.55, 0.76, 0], scale: [11.5, 4.8, 1], color: 0xfff8ec, mult: 4.8 * intensity },
+        { pos: [9.0, 6.2, 4.8], rot: [0.34, -0.92, 0], scale: [10.0, 4.6, 1], color: 0xeef4ff, mult: 3.4 * intensity },
+        { pos: [0, 11.2, 4.8], rot: [Math.PI / 2.25, 0, 0], scale: [16.5, 3.6, 1], color: 0xfff2dc, mult: 4.1 * intensity },
+        { pos: [2.4, 3.2, 12.0], rot: [0, Math.PI, 0], scale: [16, 5.8, 1], color: 0xffefd4, mult: 2.9 * intensity },
+        { pos: [0, 2.0, -11.0], rot: [0, 0, 0], scale: [17, 5.0, 1], color: 0xf7f3eb, mult: 2.1 * intensity },
       ];
 
   for (const b of boxes) {
@@ -60,9 +62,75 @@ export function createStudioSoftboxEnv(THREE, renderer, {
     envScene.add(mesh);
   }
 
-  const rt = pmrem.fromScene(envScene, 0.035);
+  const rt = pmrem.fromScene(envScene, 0.028);
   pmrem.dispose();
   return rt.texture;
+}
+
+export function createSlateStoneTextures(THREE, {
+  seed = 303,
+  size = 512,
+  baseHex = '#23272e',
+  veinHex = '#343a44',
+  roughBase = 112,
+  roughSpread = 48,
+} = {}) {
+  const rand = mulberry32(seed);
+  const cCol = document.createElement('canvas');
+  cCol.width = size;
+  cCol.height = size;
+  const ctx = cCol.getContext('2d');
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, size, size);
+
+  // Mineral sedimentary banding
+  for (let i = 0; i < 65; i++) {
+    const y = rand() * size;
+    const h = 4 + rand() * 26;
+    ctx.fillStyle = veinHex;
+    ctx.globalAlpha = 0.06 + rand() * 0.14;
+    ctx.fillRect(0, y, size, h);
+  }
+  // Fine tactile mineral speckle
+  for (let i = 0; i < 900; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const r = 0.6 + rand() * 1.9;
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.12)';
+    ctx.globalAlpha = 1.0;
+    ctx.fillRect(x, y, r, r);
+  }
+  ctx.globalAlpha = 1.0;
+
+  const cRough = document.createElement('canvas');
+  cRough.width = size;
+  cRough.height = size;
+  const rctx = cRough.getContext('2d');
+  rctx.fillStyle = `rgb(${roughBase},${roughBase},${roughBase})`;
+  rctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 80; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const r = (0.05 + rand() * 0.16) * size;
+    const v = Math.max(20, Math.min(235, roughBase + Math.round((rand() - 0.5) * roughSpread * 2)));
+    const g = rctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${v},${v},${v},0.35)`);
+    g.addColorStop(1, `rgba(${roughBase},${roughBase},${roughBase},0)`);
+    rctx.fillStyle = g;
+    rctx.fillRect(0, 0, size, size);
+  }
+
+  const map = new THREE.CanvasTexture(cCol);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+
+  const roughnessMap = new THREE.CanvasTexture(cRough);
+  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+
+  const bumpMap = new THREE.CanvasTexture(cRough);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+
+  return { map, roughnessMap, bumpMap };
 }
 
 export function createMarblePbrTextures(THREE, { seed = 101, size = 512, baseHex = '#f5f2ec', veinHex = '#d8d2c6' } = {}) {

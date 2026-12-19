@@ -1,0 +1,107 @@
+{
+  "batchId": "NonAI_011",
+  "jobs": [
+    {
+      "id": "n11_01_blueprint_grid",
+      "engine": "canvas2d",
+      "entry": "vector/scene_n11_01_blueprint_grid_4k.js",
+      "outputFilename": "Architectural engineering blueprint technical grid sweep 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 1,
+      "wave": 1
+    },
+    {
+      "id": "n11_02_artdeco_emerald",
+      "engine": "canvas2d",
+      "entry": "vector/scene_n11_02_artdeco_emerald_4k.js",
+      "outputFilename": "Luxury dark emerald green gold art deco pattern sweep 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 1,
+      "wave": 1
+    },
+    {
+      "id": "n11_03_cinema_rain_v",
+      "engine": "canvas2d",
+      "entry": "vector/scene_n11_03_cinema_rain_v_4k.js",
+      "outputFilename": "Cinema falling rain streaks mist overlay black vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 1,
+      "wave": 1
+    },
+    {
+      "id": "n11_04_copper_chevron",
+      "engine": "three3d",
+      "entry": "three/scene_n11_04_copper_chevron_4k.js",
+      "outputFilename": "Luxury 3D charcoal slate copper chevron wall wave 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 4,
+      "wave": 1
+    },
+    {
+      "id": "n11_05_horology_gears",
+      "engine": "three3d",
+      "entry": "three/scene_n11_05_horology_gears_4k.js",
+      "outputFilename": "Minimalist luxury 3D dark gold precision gears mechanism 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 4,
+      "wave": 1
+    },
+    {
+      "id": "n11_06_fluted_ceramic_v",
+      "engine": "three3d",
+      "entry": "three/scene_n11_06_fluted_ceramic_v_4k.js",
+      "outputFilename": "Minimalist warm sand fluted ceramic columns brass vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 4,
+      "wave": 1
+    },
+    {
+      "id": "n11_07_terracotta_steps",
+      "engine": "blender-cycles",
+      "entry": "blender/scene_n11_07_terracotta_steps.py",
+      "outputFilename": "Minimalist sunlit terracotta sandstone architectural relief 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 120,
+      "shards": 20,
+      "wave": 2,
+      "blenderParams": {
+        "samples": 18
+      }
+    },
+    {
+      "id": "n11_08_basalt_crescents",
+      "engine": "blender-cycles",
+      "entry": "blender/scene_n11_08_basalt_crescents.py",
+      "outputFilename": "Luxury 3D dark basalt sculpted crescent shells gold rim 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 120,
+      "shards": 20,
+      "wave": 2,
+      "blenderParams": {
+        "samples": 18
+      }
+    }
+  ]
+}
