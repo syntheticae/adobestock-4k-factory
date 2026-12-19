@@ -1,0 +1,101 @@
+{
+  "batchId": "NonAI_012",
+  "jobs": [
+    {
+      "id": "n12_01_sapphire_guilloche",
+      "engine": "canvas2d",
+      "entry": "vector/scene_n12_01_sapphire_guilloche_4k.js",
+      "outputFilename": "Luxury midnight sapphire blue silver guilloche pattern sweep 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 1,
+      "wave": 1
+    },
+    {
+      "id": "n12_02_esg_clean_grid",
+      "engine": "canvas2d",
+      "entry": "vector/scene_n12_02_esg_clean_grid_4k.js",
+      "outputFilename": "Clean energy ESG sustainability topographic relief ivory 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 1,
+      "wave": 1
+    },
+    {
+      "id": "n12_03_burgundy_velvet_deco",
+      "engine": "canvas2d",
+      "entry": "vector/scene_n12_03_burgundy_velvet_deco_4k.js",
+      "outputFilename": "Luxury deep burgundy velvet rose gold geometric arch sweep 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 1,
+      "wave": 1
+    },
+    {
+      "id": "n12_04_sage_terrazzo_arch_v",
+      "engine": "canvas2d",
+      "entry": "vector/scene_n12_04_sage_terrazzo_arch_v_4k.js",
+      "outputFilename": "Luxury sage green cream terrazzo arch sunlit vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 1,
+      "wave": 1
+    },
+    {
+      "id": "n12_05_frosted_glass_panels",
+      "engine": "three3d",
+      "entry": "three/scene_n12_05_frosted_glass_panels_4k.js",
+      "outputFilename": "Minimalist 3D fluted frosted glass panels iridescent light 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 180,
+      "shards": 4,
+      "wave": 1
+    },
+    {
+      "id": "n12_06_forest_jade_louvers",
+      "engine": "three3d",
+      "entry": "three/scene_n12_06_forest_jade_louvers_4k.js",
+      "outputFilename": "Luxury 3D forest jade green marble brass architectural waves 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 180,
+      "shards": 4,
+      "wave": 1
+    },
+    {
+      "id": "n12_07_terracotta_arches_v",
+      "engine": "three3d",
+      "entry": "three/scene_n12_07_terracotta_arches_v_4k.js",
+      "outputFilename": "Minimalist 3D terracotta sandstone archway sunlit vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 180,
+      "shards": 4,
+      "wave": 1
+    },
+    {
+      "id": "n12_08_smoked_amber_ribs",
+      "engine": "three3d",
+      "entry": "three/scene_n12_08_smoked_amber_ribs_4k.js",
+      "outputFilename": "Luxury 3D warm walnut smoked amber bronze acoustic ribs 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 180,
+      "shards": 4,
+      "wave": 1
+    }
+  ]
+}
