@@ -1,0 +1,44 @@
+{
+  "batchId": "smoke_v2",
+  "jobs": [
+    {
+      "id": "smoke_canvas",
+      "engine": "canvas2d",
+      "entry": "vector/scene_dark_ai_voice_wave_4k.js",
+      "outputFilename": "Smoke canvas2d AI voice fiber wave 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 120,
+      "shards": 1,
+      "wave": 1
+    },
+    {
+      "id": "smoke_three3d",
+      "engine": "three3d",
+      "entry": "three/scene_smoke_porcelain_brass_4k.js",
+      "outputFilename": "Smoke three3d sculptural white marble brass louvers 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 120,
+      "shards": 4,
+      "wave": 1
+    },
+    {
+      "id": "smoke_blender",
+      "engine": "blender-cycles",
+      "entry": "blender/scene_white_architectural_louvers.py",
+      "outputFilename": "Smoke blender cycles alabaster waves champagne 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 120,
+      "shards": 10,
+      "wave": 2,
+      "blenderParams": {
+        "samples": 24
+      }
+    }
+  ]
+}
