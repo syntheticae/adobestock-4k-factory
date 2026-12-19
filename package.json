@@ -1,0 +1,19 @@
+{
+  "name": "adobestock-nonai-4k-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node src/render-batch.js",
+    "render-webgl": "node src/render-batch.js --engine=webgl",
+    "render-blender": "node src/render-batch.js --engine=blender",
+    "copy-sheet": "node src/copy-nonai-tsv.js",
+    "qc": "node src/qc-4k.js",
+    "preflight": "node src/preflight-public-repo.js",
+    "pull-batch": "node src/pull-batch.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

@@ -1,0 +1,61 @@
+# Allowlist-first public repo boundary for syntheticae/adobestock-4k-factory
+# Ignore everything by default so private CSVs, MP4s, .env, .blend, renders, and node_modules can NEVER leak.
+*
+
+# Core repository metadata & CI workflows
+!.gitignore
+!.github/
+!.github/**
+!package.json
+!package-lock.json
+
+# Bundled SIL OFL 1.1 fonts (Montserrat 4 weights)
+!assets/
+!assets/fonts/
+!assets/fonts/Montserrat-*.otf
+
+# Cross-platform 3-engine source code
+!src/
+!src/*.js
+!vector/
+!vector/*.js
+!three/
+!three/*.js
+!blender/
+!blender/*.py
+
+# Declarative batch render manifests (zero metadata/secrets)
+!batches/
+!batches/*/
+!batches/*/manifest.json
+
+# Automated unit tests
+!test/
+!test/*.test.js
+!test/preflight-public-repo.test.js
+!test/artifact-crypto.test.js
+!test/chrome-env.test.js
+!test/batch-manifest.test.js
+!test/three3d-engine.test.js
+!test/master-and-audit.test.js
+
+# Explicit hard-deny safety net (even if someone edits allowlist above)
+*.env
+*.env.*
+.env*
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.csv
+*.tsv
+*.blend
+*.blend1
+*.enc
+*.zip
+*.png
+*.jpg
+*.jpeg
+node_modules/
+__pycache__/
+*.pyc
