@@ -35,6 +35,8 @@ function buildCanvasHarnessHtml({
   startFrame,
   endFrame,
   stillFrame = -1,
+  motionStripFrames = [],
+  captureFirstFrame = false,
   captureLoopCheck = false,
   config = {},
 }) {
@@ -75,6 +77,8 @@ function buildCanvasHarnessHtml({
 <script>
 const W = ${width}, H = ${height}, FPS = ${fps}, FRAMES = ${frames};
 const START_FRAME = ${startFrame}, END_FRAME = ${endFrame}, STILL_FRAME = ${stillFrame};
+const MOTION_STRIP_FRAMES = ${JSON.stringify(motionStripFrames)};
+const CAPTURE_FIRST_FRAME = ${captureFirstFrame ? 'true' : 'false'};
 const CAPTURE_LOOP_CHECK = ${captureLoopCheck ? 'true' : 'false'};
 const CONFIG = ${JSON.stringify(config)};
 ${drawScript}
@@ -92,6 +96,49 @@ async function run() {
   ctx.imageSmoothingQuality = 'high';
 
   if (STILL_FRAME >= 0) {
+    if (MOTION_STRIP_FRAMES.length > 0) {
+      const cols = 2;
+      const rows = Math.ceil(MOTION_STRIP_FRAMES.length / cols);
+      const scale = Math.max(W, H) >= 1920 ? 0.25 : 0.5;
+      const pw = Math.round(W * scale);
+      const ph = Math.round(H * scale);
+      const strip = document.createElement('canvas');
+      strip.width = pw * cols;
+      strip.height = ph * rows;
+      const sctx = strip.getContext('2d', { alpha: false });
+      sctx.fillStyle = '#09090b';
+      sctx.fillRect(0, 0, strip.width, strip.height);
+      sctx.imageSmoothingEnabled = true;
+      sctx.imageSmoothingQuality = 'high';
+      const fontPx = Math.max(12, Math.round(Math.min(pw, ph) * 0.042));
+      for (let idx = 0; idx < MOTION_STRIP_FRAMES.length; idx++) {
+        const mf = MOTION_STRIP_FRAMES[idx];
+        drawFrame(ctx, W, H, mf, FRAMES, FPS, CONFIG);
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const ox = col * pw;
+        const oy = row * ph;
+        sctx.drawImage(canvas, 0, 0, W, H, ox, oy, pw, ph);
+        sctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        sctx.lineWidth = 2;
+        sctx.strokeRect(ox + 1, oy + 1, pw - 2, ph - 2);
+        const label = 't=' + (mf / FPS).toFixed(1) + 's (f' + mf + ')';
+        sctx.font = '600 ' + fontPx + 'px monospace';
+        const tw = sctx.measureText(label).width;
+        const padX = Math.round(fontPx * 0.55);
+        const padY = Math.round(fontPx * 0.35);
+        const bx = ox + Math.round(fontPx * 0.6);
+        const by = oy + Math.round(fontPx * 0.6);
+        sctx.fillStyle = 'rgba(0,0,0,0.72)';
+        sctx.fillRect(bx, by, tw + padX * 2, fontPx + padY * 2);
+        sctx.fillStyle = '#f8fafc';
+        sctx.textBaseline = 'top';
+        sctx.fillText(label, bx + padX, by + padY);
+      }
+      const stripBlob = await new Promise((resolve) => strip.toBlob(resolve, 'image/png'));
+      const sres = await fetch('/motion-strip', { method: 'POST', body: stripBlob });
+      if (!sres.ok) throw new Error('Motion strip upload failed');
+    }
     drawFrame(ctx, W, H, STILL_FRAME, FRAMES, FPS, CONFIG);
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     const res = await fetch('/still', { method: 'POST', body: blob });
@@ -102,6 +149,11 @@ async function run() {
 
   for (let f = START_FRAME; f <= END_FRAME; f++) {
     drawFrame(ctx, W, H, f, FRAMES, FPS, CONFIG);
+    if (CAPTURE_FIRST_FRAME && f === START_FRAME) {
+      const f0Blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      const f0Res = await fetch('/first-frame', { method: 'POST', body: f0Blob });
+      if (!f0Res.ok) throw new Error('First frame upload failed');
+    }
     const img = ctx.getImageData(0, 0, W, H);
     const res = await fetch('/frame?i=' + f, { method: 'POST', body: img.data });
     if (!res.ok) throw new Error('Frame upload failed at ' + f);
@@ -134,7 +186,10 @@ export async function renderCanvas4k({
   startFrame,
   endFrame,
   stillFrame = -1,
+  motionStripFrames = [],
+  motionStripOutPath = '',
   losslessShard = false,
+  firstFramePngPath = '',
   loopCheckPngPath = '',
   config = {},
   onProgress = () => {},
@@ -227,6 +282,13 @@ export async function renderCanvas4k({
     });
   }
 
+  const effectiveStripFrames =
+    isStill && motionStripOutPath
+      ? (motionStripFrames.length > 0
+          ? motionStripFrames
+          : [0, Math.round(frames * 0.25), Math.round(frames * 0.5), Math.round(frames * 0.75)])
+      : [];
+
   const html = buildCanvasHarnessHtml({
     drawScript,
     width,
@@ -236,6 +298,8 @@ export async function renderCanvas4k({
     startFrame: actualStart,
     endFrame: actualEnd,
     stillFrame,
+    motionStripFrames: effectiveStripFrames,
+    captureFirstFrame: Boolean(firstFramePngPath && !isStill),
     captureLoopCheck: Boolean(loopCheckPngPath && !isStill),
     config,
   });
@@ -276,11 +340,33 @@ export async function renderCanvas4k({
         }
         return;
       }
+      if (url.pathname === '/motion-strip' && req.method === 'POST') {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          fs.mkdirSync(path.dirname(path.resolve(motionStripOutPath)), { recursive: true });
+          fs.writeFileSync(motionStripOutPath, Buffer.concat(chunks));
+          res.writeHead(200);
+          res.end('ok');
+        });
+        return;
+      }
       if (url.pathname === '/still' && req.method === 'POST') {
         const chunks = [];
         req.on('data', (c) => chunks.push(c));
         req.on('end', () => {
           fs.writeFileSync(outPath, Buffer.concat(chunks));
+          res.writeHead(200);
+          res.end('ok');
+        });
+        return;
+      }
+      if (url.pathname === '/first-frame' && req.method === 'POST') {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          fs.mkdirSync(path.dirname(path.resolve(firstFramePngPath)), { recursive: true });
+          fs.writeFileSync(firstFramePngPath, Buffer.concat(chunks));
           res.writeHead(200);
           res.end('ok');
         });
@@ -334,7 +420,14 @@ export async function renderCanvas4k({
           settled = true;
           try { if (chrome && !chrome.killed) chrome.kill(); } catch {}
           try { server.close(); } catch {}
-          resolve({ outPath, frames: isStill ? 1 : receivedFrames, width, height, fps });
+          resolve({
+            outPath,
+            motionStripOutPath: effectiveStripFrames.length ? motionStripOutPath : '',
+            frames: isStill ? 1 : receivedFrames,
+            width,
+            height,
+            fps,
+          });
         }).catch(cleanup);
         return;
       }
