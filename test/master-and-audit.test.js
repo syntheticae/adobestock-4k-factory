@@ -12,7 +12,7 @@ function makeSyntheticMkvShard(outPath, width, height, fps, frames, startSec = 0
     '-f', 'lavfi', '-i', `color=c=#203048:s=${width}x${height}:r=${fps}:d=${frames / fps}`,
     '-vf', `drawbox=x=100:y=80:w=200:h=120:color=#e0b860@1:t=fill`,
     '-frames:v', String(frames),
-    '-c:v', 'libx264', '-crf', '0', '-preset', 'ultrafast', '-pix_fmt', 'yuv444p',
+    '-c:v', 'libx264rgb', '-crf', '0', '-preset', 'ultrafast', '-pix_fmt', 'rgb24',
     '-an', outPath,
   ]);
 }
@@ -56,8 +56,10 @@ test('stitches 2 lossless mkv shards into 40M CBR BT.709 MP4, verifies SSIM, and
     assert.equal(audit.pass, true, `Expected audit pass, got errors: ${audit.errors.join('; ')}`);
     assert.equal(audit.frameCount, 120);
     assert.equal(audit.colorSpace, 'bt709');
+    assert.equal(audit.colorPrimaries, 'bt709');
+    assert.equal(audit.colorTransfer, 'bt709');
     assert.ok(audit.bitrateMbps >= 38.0, `Bitrate too low: ${audit.bitrateMbps}`);
-    assert.ok(audit.ssim >= 0.99, `SSIM too low: ${audit.ssim}`);
+    assert.equal(audit.ssim, 1.0, `Expected bit-exact lossless RGB SSIM=1.0, got ${audit.ssim}`);
     assert.ok(fs.existsSync(audit.decodedMidPng), 'Missing decoded mid PNG');
     assert.ok(fs.existsSync(audit.decodedCropPng), 'Missing decoded crop PNG');
   } finally {

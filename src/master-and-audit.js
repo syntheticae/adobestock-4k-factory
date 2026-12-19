@@ -81,7 +81,7 @@ export function masterAndAuditVideo({
     '-minrate', '40M',
     '-maxrate', '40M',
     '-bufsize', '40M',
-    '-x264-params', 'nal-hrd=cbr:filler=1',
+    '-x264-params', 'nal-hrd=cbr:filler=1:colorprim=bt709:transfer=bt709:colormatrix=bt709',
     '-preset', 'fast',
     '-movflags', '+faststart',
     '-an',

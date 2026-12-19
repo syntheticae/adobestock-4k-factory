@@ -176,10 +176,10 @@ export async function renderCanvas4k({
           '-s', `${width}x${height}`,
           '-r', String(fps),
           '-i', 'pipe:0',
-          '-c:v', 'libx264',
+          '-c:v', 'libx264rgb',
           '-crf', '0',
           '-preset', 'ultrafast',
-          '-pix_fmt', 'yuv444p',
+          '-pix_fmt', 'rgb24',
           '-an',
           outPath,
         ]

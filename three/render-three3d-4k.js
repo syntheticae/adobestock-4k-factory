@@ -149,7 +149,7 @@ export async function renderThree3d4k({
           '-y', '-v', 'error',
           '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${width}x${height}`, '-r', String(fps), '-i', 'pipe:0',
           '-vf', 'vflip',
-          '-c:v', 'libx264', '-crf', '0', '-preset', 'ultrafast', '-pix_fmt', 'yuv444p',
+          '-c:v', 'libx264rgb', '-crf', '0', '-preset', 'ultrafast', '-pix_fmt', 'rgb24',
           '-an', outPath,
         ]
       : [

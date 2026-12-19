@@ -100,9 +100,11 @@ def apply_cloud_cycles_optimizations(scene, args):
             if node.type == 'TEX_NOISE' and 'Detail' in node.inputs and node.inputs['Detail'].default_value > 4.5:
                 node.inputs['Detail'].default_value = 4.5
 
-    # Blender 5.3 Cinema Compositor Finish (socket-based Glare API)
+    # Blender 5.3 Cinema Compositor Finish (socket-based Glare API on CPU for headless runners)
     if args.cinema_bloom:
         scene.render.use_compositing = True
+        if hasattr(scene.render, 'compositor_device'):
+            scene.render.compositor_device = 'CPU'
         cnt = bpy.data.node_groups.new('CloudCinemaFinish', 'CompositorNodeTree')
         scene.compositing_node_group = cnt
         rl = cnt.nodes.new('CompositorNodeRLayers')
