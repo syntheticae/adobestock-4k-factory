@@ -130,3 +130,36 @@ test('rejects unsafe batchId, job id, path-traversal outputFilename, and disallo
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('expands webgl2 240f job into default 10 shards (24f each = 2 GOPs) with first+loop checks and proof mode', () => {
+  const { dir, file } = writeTempManifest({
+    batchId: 'NonAI_014',
+    jobs: [
+      { id: 'onyx', engine: 'webgl2', entry: 'vector/scene_n14_01_backlit_honey_onyx_bronze_4k.js', outputFilename: 'Onyx 4K loop.mp4', width: 3840, height: 2160, fps: 24, frames: 240 },
+    ],
+  });
+  try {
+    const m = loadAndValidateManifest(file);
+    assert.equal(m.jobs[0].shards, 10);
+    assert.equal(m.jobs[0].wave, 1);
+
+    const full = expandMatrixJobs(m, { mode: 'full', waveFilter: 'all' });
+    assert.equal(full.webShards.length, 10);
+    assert.equal(full.webShards[0].startFrame, 0);
+    assert.equal(full.webShards[0].endFrame, 23);
+    assert.equal(full.webShards[0].includeFirstCheck, true);
+    assert.equal(full.webShards[0].includeLoopCheck, false);
+    assert.equal(full.webShards[9].startFrame, 216);
+    assert.equal(full.webShards[9].endFrame, 239);
+    assert.equal(full.webShards[9].includeFirstCheck, false);
+    assert.equal(full.webShards[9].includeLoopCheck, true);
+
+    const proof = expandMatrixJobs(m, { mode: 'proof', waveFilter: 'all' });
+    assert.equal(proof.webShards.length, 1);
+    assert.equal(proof.webShards[0].mode, 'proof');
+    assert.equal(proof.webShards[0].startFrame, 120);
+    assert.equal(proof.videos.length, 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

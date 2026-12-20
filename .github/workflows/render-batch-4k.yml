@@ -34,6 +34,10 @@ permissions:
   contents: read
   actions: write
 
+concurrency:
+  group: render-farm
+  cancel-in-progress: false
+
 env:
   BLENDER_SHA256: '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe'
 
@@ -130,6 +134,7 @@ jobs:
             fs.mkdirSync(outDir, { recursive: true });
             const pad = String(s.shardIndex).padStart(3, "0");
             const shardMkv = path.join(outDir, `shard_${pad}.mkv`);
+            const firstPng = s.includeFirstCheck ? path.join(outDir, "first_frame.png") : "";
             const loopPng = s.includeLoopCheck ? path.join(outDir, "loop_check.png") : "";
 
             if (s.engine === "canvas2d") {
@@ -149,6 +154,47 @@ jobs:
               const cliArgs = [s.entry];
               if (s.height > s.width) cliArgs.push("--aspect", "9:16");
               execFileSync("node", cliArgs, { env, stdio: "inherit" });
+            } else if (s.engine === "webgl2") {
+              if (s.mode === "proof") {
+                const stillPng = path.join(outDir, `${s.jobId}_proof_4k.png`);
+                const stripPng = path.join(outDir, `${s.jobId}_motion_strip_2x2.png`);
+                const cropPng = path.join(outDir, `${s.jobId}_crop100.png`);
+                const benchJson = path.join(outDir, `bench_${s.jobId}.json`);
+                execFileSync("node", [
+                  "vector/render-webgl2-shard.js",
+                  "--scene", s.entry,
+                  "--job-id", s.jobId,
+                  "--out", stillPng,
+                  "--width", String(s.width),
+                  "--height", String(s.height),
+                  "--fps", String(s.fps),
+                  "--frames", String(s.totalFrames),
+                  "--proof-only",
+                  "--still", String(s.startFrame),
+                  "--strip-out", stripPng,
+                  "--crop-out", cropPng,
+                  "--bench-out", benchJson,
+                ], { stdio: "inherit" });
+              } else {
+                const benchJson = path.join(outDir, `bench_${s.jobId}_s${pad}.json`);
+                const cliArgs = [
+                  "vector/render-webgl2-shard.js",
+                  "--scene", s.entry,
+                  "--job-id", s.jobId,
+                  "--out", shardMkv,
+                  "--width", String(s.width),
+                  "--height", String(s.height),
+                  "--fps", String(s.fps),
+                  "--frames", String(s.totalFrames),
+                  "--start-frame", String(s.startFrame),
+                  "--end-frame", String(s.endFrame),
+                  "--shard-mode", "crf10",
+                  "--bench-out", benchJson,
+                ];
+                if (firstPng) cliArgs.push("--first-frame-png", firstPng);
+                if (loopPng) cliArgs.push("--loop-check-png", loopPng);
+                execFileSync("node", cliArgs, { stdio: "inherit" });
+              }
             } else if (s.engine === "three3d") {
               const cliArgs = [
                 "three/render-three3d-4k.js",
@@ -169,15 +215,25 @@ jobs:
               throw new Error(`Unsupported web engine: ${s.engine}`);
             }
 
-            // Encrypt intermediate shard BEFORE upload so zero plaintext 4K frames ever live on public repo
+            // Encrypt output BEFORE upload so zero plaintext 4K frames ever live on public repo
             fs.mkdirSync("enc_wshard", { recursive: true });
+            const encName = s.mode === "proof"
+              ? `batch-${s.batchId}-wave1-proof-${s.jobId}.tar.enc`
+              : `raw-wshard-${s.jobId}-${s.shardIndex}.tar.enc`;
             execFileSync("node", [
               "src/artifact-crypto.js", "--encrypt", "--dir",
               "--in", outDir,
-              "--out", `enc_wshard/raw-wshard-${s.jobId}-${s.shardIndex}.tar.enc`,
+              "--out", path.join("enc_wshard", encName),
             ], { stdio: "inherit" });
           '
       - uses: actions/upload-artifact@v4
+        if: matrix.shard.mode == 'proof'
+        with:
+          name: batch-${{ needs.plan.outputs.batch_id }}-wave1-proof-${{ matrix.shard.jobId }}
+          path: enc_wshard/
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: matrix.shard.mode == 'full'
         with:
           name: raw-wshard-${{ matrix.shard.jobId }}-${{ matrix.shard.shardIndex }}
           path: enc_wshard/
@@ -217,6 +273,7 @@ jobs:
             fs.mkdirSync("final_mp4s", { recursive: true });
             fs.mkdirSync("final_proofs", { recursive: true });
             const inputs = [];
+            let firstPng = "";
             let loopPng = "";
             for (let i = 0; i < v.shards; i++) {
               const encDir = path.resolve("downloaded_shards", `raw-wshard-${v.jobId}-${i}`);
@@ -225,8 +282,12 @@ jobs:
               execFileSync("node", ["src/artifact-crypto.js", "--decrypt", "--dir", "--in", encFile, "--out", decDir], { stdio: "inherit" });
               const pad = String(i).padStart(3, "0");
               inputs.push(path.join(decDir, `shard_${pad}.mkv`));
+              const fp = path.join(decDir, "first_frame.png");
+              if (fs.existsSync(fp)) firstPng = fp;
               const lp = path.join(decDir, "loop_check.png");
               if (fs.existsSync(lp)) loopPng = lp;
+              const bp = path.join(decDir, `bench_${v.jobId}_s${pad}.json`);
+              if (fs.existsSync(bp)) fs.copyFileSync(bp, path.join("final_proofs", `bench_${v.jobId}_s${pad}.json`));
             }
             const args = [
               "src/master-and-audit.js",
@@ -239,6 +300,7 @@ jobs:
               "--fps", String(v.fps),
               "--frames", String(v.totalFrames),
             ];
+            if (firstPng) args.push("--first-frame-png", firstPng);
             if (loopPng) args.push("--loop-check-png", loopPng);
             execFileSync("node", args, { stdio: "inherit" });
             fs.mkdirSync("enc_mp4s", { recursive: true });

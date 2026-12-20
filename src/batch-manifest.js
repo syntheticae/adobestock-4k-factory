@@ -2,10 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VALID_ENGINES = new Set(['canvas2d', 'three3d', 'blender-cycles']);
+const VALID_ENGINES = new Set(['canvas2d', 'webgl2', 'three3d', 'blender-cycles']);
 const SAFE_ID_RE = /^[A-Za-z0-9_-]+$/;
 const ENGINE_ENTRY_PREFIX = {
   canvas2d: 'vector/',
+  webgl2: 'vector/',
   three3d: 'three/',
   'blender-cycles': 'blender/',
 };
@@ -57,7 +58,8 @@ export function loadAndValidateManifest(manifestPath) {
     if (!Number.isInteger(job.frames) || job.frames < minFrames) {
       errors.push(`${label}: frames must be >= ${minFrames} (min 7.0s @ ${job.fps || 24}fps)`);
     }
-    const shards = job.shards ?? 1;
+    const defaultShards = job.engine === 'webgl2' ? 10 : 1;
+    const shards = job.shards ?? defaultShards;
     if (!Number.isInteger(shards) || shards < 1 || shards > job.frames) {
       errors.push(`${label}: invalid shards (${shards})`);
     }
@@ -73,7 +75,7 @@ export function loadAndValidateManifest(manifestPath) {
     batchId: raw.batchId,
     jobs: raw.jobs.map((j) => ({
       ...j,
-      shards: j.shards ?? 1,
+      shards: j.shards ?? (j.engine === 'webgl2' ? 10 : 1),
       wave: j.wave ?? (j.engine === 'blender-cycles' ? 2 : 1),
     })),
   };
@@ -112,28 +114,53 @@ export function expandMatrixJobs(manifest, { mode = 'full', waveFilter = 'all', 
 
   for (const job of selectedJobs) {
     const isBlender = job.engine === 'blender-cycles';
+    const isWebgl2 = job.engine === 'webgl2';
     if (mode === 'proof') {
-      if (!isBlender) continue;
-      const mid = Math.max(1, Math.round(job.frames / 2));
-      blenderShards.push({
-        batchId: manifest.batchId,
-        jobId: job.id,
-        engine: job.engine,
-        entry: job.entry,
-        outputFilename: job.outputFilename,
-        width: job.width,
-        height: job.height,
-        fps: job.fps,
-        totalFrames: job.frames,
-        wave: job.wave,
-        mode: 'proof',
-        shardIndex: 0,
-        shardCount: 1,
-        startFrame: mid,
-        endFrame: mid,
-        includeLoopCheck: false,
-        blenderParams: job.blenderParams || {},
-      });
+      if (isBlender) {
+        const mid = Math.max(1, Math.round(job.frames / 2));
+        blenderShards.push({
+          batchId: manifest.batchId,
+          jobId: job.id,
+          engine: job.engine,
+          entry: job.entry,
+          outputFilename: job.outputFilename,
+          width: job.width,
+          height: job.height,
+          fps: job.fps,
+          totalFrames: job.frames,
+          wave: job.wave,
+          mode: 'proof',
+          shardIndex: 0,
+          shardCount: 1,
+          startFrame: mid,
+          endFrame: mid,
+          includeFirstCheck: false,
+          includeLoopCheck: false,
+          blenderParams: job.blenderParams || {},
+        });
+      } else if (isWebgl2) {
+        const mid = Math.max(0, Math.round(job.frames / 2));
+        webShards.push({
+          batchId: manifest.batchId,
+          jobId: job.id,
+          engine: job.engine,
+          entry: job.entry,
+          outputFilename: job.outputFilename,
+          width: job.width,
+          height: job.height,
+          fps: job.fps,
+          totalFrames: job.frames,
+          wave: job.wave,
+          mode: 'proof',
+          shardIndex: 0,
+          shardCount: 1,
+          startFrame: mid,
+          endFrame: mid,
+          includeFirstCheck: false,
+          includeLoopCheck: false,
+          config: job.config || {},
+        });
+      }
       continue;
     }
 
@@ -168,6 +195,7 @@ export function expandMatrixJobs(manifest, { mode = 'full', waveFilter = 'all', 
         shardCount: r.shardCount,
         startFrame: r.startFrame,
         endFrame: r.endFrame,
+        includeFirstCheck: r.shardIndex === 0,
         includeLoopCheck: r.shardIndex === r.shardCount - 1,
         config: job.config || {},
         blenderParams: job.blenderParams || {},

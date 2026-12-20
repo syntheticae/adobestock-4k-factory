@@ -56,6 +56,7 @@ export function masterAndAuditVideo({
   expectedHeight,
   expectedFps = 24,
   expectedFrames,
+  firstFramePngPath = '',
   loopCheckPngPath = '',
   minBitrateMbps = 38.0,
   minSsim = 0.999,
@@ -99,10 +100,15 @@ export function masterAndAuditVideo({
       const lines = inputPaths.map((p) => `file '${path.resolve(p).replace(/'/g, "'\\''")}'`);
       fs.writeFileSync(listPath, lines.join('\n') + '\n');
 
-      // Extract lossless frame 0 from first shard before broadcast yuv420p encode for exact loop SSIM
+      // Use lossless RGB first_frame.png when provided (exact SSIM=1.0 even with CRF 10 shards),
+      // otherwise extract frame 0 from first shard (backwards-compatible with FFV1 shards).
       if (loopCheckPngPath) {
-        firstFramePng = path.join(tmpDir, 'first_frame.png');
-        execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.resolve(inputPaths[0]), '-frames:v', '1', firstFramePng]);
+        if (firstFramePngPath && fs.existsSync(firstFramePngPath)) {
+          firstFramePng = path.resolve(firstFramePngPath);
+        } else {
+          firstFramePng = path.join(tmpDir, 'first_frame.png');
+          execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.resolve(inputPaths[0]), '-frames:v', '1', firstFramePng]);
+        }
       }
 
       execFileSync('ffmpeg', [
@@ -198,7 +204,7 @@ function parseCli(argv) {
   const args = {
     inputType: 'mkv-shards', inputs: [], out: '', proofDir: '',
     width: 3840, height: 2160, fps: 24, frames: 240,
-    loopCheckPng: '', minBitrate: 38.0, minSsim: 0.999,
+    firstFramePng: '', loopCheckPng: '', minBitrate: 38.0, minSsim: 0.999,
   };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
@@ -210,6 +216,7 @@ function parseCli(argv) {
     else if (k === '--height') args.height = Number(argv[++i]);
     else if (k === '--fps') args.fps = Number(argv[++i]);
     else if (k === '--frames') args.frames = Number(argv[++i]);
+    else if (k === '--first-frame-png') args.firstFramePng = argv[++i];
     else if (k === '--loop-check-png') args.loopCheckPng = argv[++i];
     else if (k === '--min-bitrate') args.minBitrate = Number(argv[++i]);
     else if (k === '--min-ssim') args.minSsim = Number(argv[++i]);
@@ -232,6 +239,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     expectedHeight: a.height,
     expectedFps: a.fps,
     expectedFrames: a.frames,
+    firstFramePngPath: a.firstFramePng,
     loopCheckPngPath: a.loopCheckPng,
     minBitrateMbps: a.minBitrate,
     minSsim: a.minSsim,

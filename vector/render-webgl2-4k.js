@@ -3,10 +3,23 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { getActiveNonAiBatchDir } from './render-canvas-4k.js';
+import { resolveChromeExecutable, buildChromeArgs } from '../src/chrome-env.js';
 
 export { getActiveNonAiBatchDir };
 
-function buildWebgl2HarnessHtml({ fragmentShader, width, height, fps, frames, stillFrame = -1, motionStripFrames = [], hasFirstFramePng = false, hasLoopCheckPng = false }) {
+function buildWebgl2HarnessHtml({
+  fragmentShader,
+  width,
+  height,
+  fps,
+  frames,
+  startFrame = 0,
+  endFrame = frames - 1,
+  stillFrame = -1,
+  motionStripFrames = [],
+  hasFirstFramePng = false,
+  hasLoopCheckPng = false,
+}) {
   return `<!doctype html>
 <html>
 <head><meta charset="utf-8" /><style>body{margin:0;background:#000;overflow:hidden;}</style></head>
@@ -14,6 +27,7 @@ function buildWebgl2HarnessHtml({ fragmentShader, width, height, fps, frames, st
 <canvas id="c" width="${width}" height="${height}"></canvas>
 <script>
 const W = ${width}, H = ${height}, FPS = ${fps}, FRAMES = ${frames}, STILL_FRAME = ${stillFrame};
+const START_FRAME = ${startFrame}, END_FRAME = ${endFrame};
 const STRIP_FRAMES = ${JSON.stringify(motionStripFrames)};
 const HAS_FIRST_PNG = ${Boolean(hasFirstFramePng)};
 const HAS_LOOP_PNG = ${Boolean(hasLoopCheckPng)};
@@ -130,7 +144,7 @@ async function run() {
   }
 
   const pixelBuf = new Uint8Array(W * H * 4);
-  for (let f = 0; f < FRAMES; f++) {
+  for (let f = START_FRAME; f <= END_FRAME; f++) {
     drawOne(f, 1.0);
     gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pixelBuf);
     const res = await fetch('/frame?i=' + f, { method: 'POST', body: pixelBuf });
@@ -158,11 +172,14 @@ run().catch(async (e) => {
 export async function renderWebgl24k({
   fragmentShader,
   outPath,
-  chromeExe = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  chromeExe = resolveChromeExecutable(),
   width = 3840,
   height = 2160,
   fps = 24,
   frames = 240,
+  startFrame = 0,
+  endFrame = frames - 1,
+  shardMode = '',
   stillFrame = -1,
   motionStripFrames = [],
   motionStripOutPath = '',
@@ -175,6 +192,10 @@ export async function renderWebgl24k({
   if (firstFramePngPath) fs.mkdirSync(path.dirname(path.resolve(firstFramePngPath)), { recursive: true });
   if (loopCheckPngPath) fs.mkdirSync(path.dirname(path.resolve(loopCheckPngPath)), { recursive: true });
   const isStill = stillFrame >= 0;
+  const clampedStart = Math.max(0, Math.min(frames - 1, startFrame));
+  const clampedEnd = Math.max(clampedStart, Math.min(frames - 1, endFrame));
+  const rangeFrames = clampedEnd - clampedStart + 1;
+  const tStartMs = Date.now();
 
   let ff = null;
   let ffErr = '';
@@ -182,35 +203,60 @@ export async function renderWebgl24k({
 
   if (!isStill) {
     const gop = Math.max(12, Math.round(fps / 2));
-    const ffArgs = [
-      '-y',
-      '-v', 'error',
-      '-f', 'rawvideo',
-      '-pix_fmt', 'rgba',
-      '-s', `${width}x${height}`,
-      '-r', String(fps),
-      '-i', 'pipe:0',
-      '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
-      '-c:v', 'libx264',
-      '-profile:v', 'high',
-      '-level:v', '5.1',
-      '-pix_fmt', 'yuv420p',
-      '-colorspace', 'bt709',
-      '-color_primaries', 'bt709',
-      '-color_trc', 'bt709',
-      '-g', String(gop),
-      '-bf', '0',
-      '-b:v', '40M',
-      '-minrate', '40M',
-      '-maxrate', '40M',
-      '-bufsize', '40M',
-      '-x264-params', 'nal-hrd=cbr:filler=1:colorprim=bt709:transfer=bt709:colormatrix=bt709',
-      '-preset', 'faster',
-      '-threads', '4',
-      '-movflags', '+faststart',
-      '-an',
-      outPath,
-    ];
+    const isCrf10Shard = shardMode === 'crf10';
+    const ffArgs = isCrf10Shard
+      ? [
+          '-y',
+          '-v', 'error',
+          '-f', 'rawvideo',
+          '-pix_fmt', 'rgba',
+          '-s', `${width}x${height}`,
+          '-r', String(fps),
+          '-i', 'pipe:0',
+          '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
+          '-c:v', 'libx264',
+          '-crf', '10',
+          '-preset', 'fast',
+          '-pix_fmt', 'yuv444p',
+          '-colorspace', 'bt709',
+          '-color_primaries', 'bt709',
+          '-color_trc', 'bt709',
+          '-g', String(gop),
+          '-bf', '0',
+          '-x264-params', 'colorprim=bt709:transfer=bt709:colormatrix=bt709',
+          '-threads', '4',
+          '-an',
+          outPath,
+        ]
+      : [
+          '-y',
+          '-v', 'error',
+          '-f', 'rawvideo',
+          '-pix_fmt', 'rgba',
+          '-s', `${width}x${height}`,
+          '-r', String(fps),
+          '-i', 'pipe:0',
+          '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
+          '-c:v', 'libx264',
+          '-profile:v', 'high',
+          '-level:v', '5.1',
+          '-pix_fmt', 'yuv420p',
+          '-colorspace', 'bt709',
+          '-color_primaries', 'bt709',
+          '-color_trc', 'bt709',
+          '-g', String(gop),
+          '-bf', '0',
+          '-b:v', '40M',
+          '-minrate', '40M',
+          '-maxrate', '40M',
+          '-bufsize', '40M',
+          '-x264-params', 'nal-hrd=cbr:filler=1:colorprim=bt709:transfer=bt709:colormatrix=bt709',
+          '-preset', 'faster',
+          '-threads', '4',
+          '-movflags', '+faststart',
+          '-an',
+          outPath,
+        ];
     ff = spawn('ffmpeg', ffArgs, { stdio: ['pipe', 'ignore', 'pipe'] });
     ff.stderr.on('data', (d) => { ffErr += d.toString(); });
     ff.stdin.on('error', (e) => { ffErr += `\nstdin error: ${e.message}`; });
@@ -229,6 +275,8 @@ export async function renderWebgl24k({
     height,
     fps,
     frames,
+    startFrame: clampedStart,
+    endFrame: clampedEnd,
     stillFrame,
     motionStripFrames: isStill && motionStripOutPath ? motionStripFrames : [],
     hasFirstFramePng: !isStill && Boolean(firstFramePngPath),
@@ -318,7 +366,7 @@ export async function renderWebgl24k({
             return;
           }
           receivedFrames++;
-          onProgress(receivedFrames, frames);
+          onProgress(receivedFrames, rangeFrames);
           res.writeHead(200, { Connection: 'keep-alive' });
           res.end('ok');
         });
@@ -333,7 +381,21 @@ export async function renderWebgl24k({
           settled = true;
           try { if (chrome && !chrome.killed) chrome.kill(); } catch {}
           try { server.close(); } catch {}
-          resolve({ outPath, frames: isStill ? 1 : receivedFrames, width, height, fps, stillGpuMs });
+          const elapsedSec = Number(((Date.now() - tStartMs) / 1000).toFixed(2));
+          const renderedCount = isStill ? 1 : receivedFrames;
+          resolve({
+            outPath,
+            frames: renderedCount,
+            totalFrames: frames,
+            startFrame: clampedStart,
+            endFrame: clampedEnd,
+            width,
+            height,
+            fps,
+            stillGpuMs,
+            elapsedSec,
+            secPerFrame: Number((elapsedSec / Math.max(1, renderedCount)).toFixed(3)),
+          });
         }).catch(cleanup);
         return;
       }
@@ -351,14 +413,7 @@ export async function renderWebgl24k({
       const { port } = server.address();
       chrome = spawn(
         chromeExe,
-        [
-          '--headless=new',
-          '--disable-background-timer-throttling',
-          '--no-first-run',
-          '--no-default-browser-check',
-          '--window-size=128,128',
-          `http://127.0.0.1:${port}/`,
-        ],
+        buildChromeArgs({ url: `http://127.0.0.1:${port}/`, webgl: true }),
         { stdio: 'ignore' },
       );
       chrome.on('error', cleanup);
