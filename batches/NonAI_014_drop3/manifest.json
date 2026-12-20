@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_014_drop3",
+  "jobs": [
+    {
+      "id": "n14_05_obsidian_guilloche",
+      "engine": "webgl2",
+      "entry": "vector/scene_n14_05_obsidian_guilloche_platinum_4k.js",
+      "outputFilename": "Luxury dark obsidian guilloche sunburst dial platinum sweep 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1
+    },
+    {
+      "id": "n14_06_walnut_brass_light",
+      "engine": "webgl2",
+      "entry": "vector/scene_n14_06_walnut_wood_brass_light_4k.js",
+      "outputFilename": "Luxury warm walnut architectural wood paneling brass light 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1
+    }
+  ]
+}
