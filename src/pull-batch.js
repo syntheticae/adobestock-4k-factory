@@ -302,7 +302,7 @@ function parseCli(argv) {
   const args = {
     batch: '', runId: '', repo: DEFAULT_REPO, mode: 'full',
     outDir: '', proofDir: '', skipCsv: false, watch: true, keepCloud: false,
-    pollSec: 25, concurrency: 4,
+    proofOnly: false, pollSec: 25, concurrency: 4,
   };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
@@ -315,6 +315,7 @@ function parseCli(argv) {
     else if (k === '--skip-csv') args.skipCsv = true;
     else if (k === '--no-watch') args.watch = false;
     else if (k === '--keep-cloud') args.keepCloud = true;
+    else if (k === '--proof-only') args.proofOnly = true;
     else if (k === '--poll-sec') args.pollSec = Math.max(5, Number(argv[++i]) || 25);
     else if (k === '--concurrency') args.concurrency = Math.max(1, Math.min(8, Number(argv[++i]) || 4));
   }
@@ -325,7 +326,7 @@ export async function pullBatch(opts) {
   const {
     batch, runId, repo = DEFAULT_REPO, mode = 'full',
     skipCsv = false, watch = true, keepCloud = false,
-    pollSec = 25, concurrency = 4,
+    proofOnly = false, pollSec = 25, concurrency = 4,
   } = opts;
   if (!batch || !runId) throw new Error('pullBatch requires --batch <batchId> and --run-id <runId>');
 
@@ -350,6 +351,8 @@ export async function pullBatch(opts) {
     const matching = await listMatchingArtifacts(repo, runId, targetPrefix);
     for (const art of matching) {
       if (processedIds.has(art.id)) continue;
+      const dest = classifyArtifactDest(art.name, outDir, proofDir);
+      if (proofOnly && dest === outDir) continue;
       const dlDir = path.join(tmpDir, `${art.name}_${art.id}`);
       const zipPath = path.join(tmpDir, `${art.id}.zip`);
       fs.mkdirSync(dlDir, { recursive: true });
@@ -364,7 +367,6 @@ export async function pullBatch(opts) {
       if (encFiles.length === 0) {
         throw new Error(`Downloaded artifact "${art.name}" contains 0 encrypted .enc files — refusing to delete cloud artifact`);
       }
-      const dest = classifyArtifactDest(art.name, outDir, proofDir);
       const isMp4Bundle = dest === outDir;
       fs.mkdirSync(dest, { recursive: true });
       for (const ef of encFiles) {
