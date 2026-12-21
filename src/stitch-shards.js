@@ -8,7 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STUDIO_DIR = path.resolve(__dirname, '..');
 const WORKSPACE_ROOT = path.resolve(STUDIO_DIR, '..');
 const DEFAULT_IN = path.join(STUDIO_DIR, 'colab', 'shards');
-const DEFAULT_OUT_DIR = path.join(WORKSPACE_ROOT, '02_Export_NonAI_4K');
+const DEFAULT_OUT_DIR = path.join(WORKSPACE_ROOT, 'Final');
 
 function parseArgs(argv) {
   const args = { inDir: DEFAULT_IN, outDir: DEFAULT_OUT_DIR, name: '', fps: 24, expected: 120 };

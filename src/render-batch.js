@@ -13,7 +13,7 @@ const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const STUDIO_DIR = path.resolve(__dirname, '..');
 export const WORKSPACE_ROOT = path.resolve(STUDIO_DIR, '..');
-export const EXPORT_NONAI_DIR = path.join(WORKSPACE_ROOT, '02_Export_NonAI_4K');
+export const EXPORT_NONAI_DIR = path.join(WORKSPACE_ROOT, 'Final');
 export const BLENDER_EXE = 'C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe';
 export const CHROME_EXE = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 

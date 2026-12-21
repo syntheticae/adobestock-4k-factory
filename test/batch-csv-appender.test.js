@@ -30,8 +30,8 @@ function makeValidRow(idx, extra = {}) {
 test('upsertBatchCsv accumulates incrementally 0 -> 2 -> 4 rows idempotently with MP4 parity', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-csv-test-'));
   try {
-    const batchDir = path.join(tmp, '02_Export_NonAI_4K', 'NonAI_099');
-    const uploadedDir = path.join(tmp, '03_Uploaded', 'NonAI_001');
+    const batchDir = path.join(tmp, 'Final', 'NonAI_099');
+    const uploadedDir = path.join(tmp, 'Uploaded', 'NonAI_001');
     fs.mkdirSync(batchDir, { recursive: true });
     fs.mkdirSync(uploadedDir, { recursive: true });
     const csvPath = path.join(batchDir, 'adobe_stock_metadata_NonAI_099.csv');
@@ -44,7 +44,7 @@ test('upsertBatchCsv accumulates incrementally 0 -> 2 -> 4 rows idempotently wit
     const drop1 = upsertBatchCsv({
       csvPath,
       rows: [r1, r2],
-      portfolioRoots: [path.join(tmp, '03_Uploaded'), path.join(tmp, '02_Export_NonAI_4K')],
+      portfolioRoots: [path.join(tmp, 'Uploaded'), path.join(tmp, 'Final')],
       requireMp4Parity: true,
     });
     assert.equal(drop1.ok, true, drop1.errors.join('; '));
@@ -62,7 +62,7 @@ test('upsertBatchCsv accumulates incrementally 0 -> 2 -> 4 rows idempotently wit
     const drop2 = upsertBatchCsv({
       csvPath,
       rows: [r2, r3, r4],
-      portfolioRoots: [path.join(tmp, '03_Uploaded'), path.join(tmp, '02_Export_NonAI_4K')],
+      portfolioRoots: [path.join(tmp, 'Uploaded'), path.join(tmp, 'Final')],
       requireMp4Parity: true,
     });
     assert.equal(drop2.ok, true, drop2.errors.join('; '));
@@ -82,8 +82,8 @@ test('upsertBatchCsv accumulates incrementally 0 -> 2 -> 4 rows idempotently wit
 test('upsertBatchCsv rejects invalid keyword counts, NLE/social trademarks, boilerplate, long titles, and portfolio duplicates', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'batch-csv-reject-'));
   try {
-    const batchDir = path.join(tmp, '02_Export_NonAI_4K', 'NonAI_099');
-    const uploadedDir = path.join(tmp, '03_Uploaded', 'NonAI_001');
+    const batchDir = path.join(tmp, 'Final', 'NonAI_099');
+    const uploadedDir = path.join(tmp, 'Uploaded', 'NonAI_001');
     fs.mkdirSync(batchDir, { recursive: true });
     fs.mkdirSync(uploadedDir, { recursive: true });
     const csvPath = path.join(batchDir, 'adobe_stock_metadata_NonAI_099.csv');
@@ -111,13 +111,13 @@ test('upsertBatchCsv rejects invalid keyword counts, NLE/social trademarks, boil
     const longTitle = validateNonAiMetadataRow(makeValidRow(4, { Title: 'A'.repeat(71) }));
     assert.equal(longTitle.ok, false);
 
-    // Duplicate filename already in 03_Uploaded/
+    // Duplicate filename already in Uploaded/
     const dupRow = makeValidRow(5);
     fs.writeFileSync(path.join(uploadedDir, dupRow.Filename), 'already-uploaded');
     const res = upsertBatchCsv({
       csvPath,
       rows: [dupRow],
-      portfolioRoots: [path.join(tmp, '03_Uploaded'), path.join(tmp, '02_Export_NonAI_4K')],
+      portfolioRoots: [path.join(tmp, 'Uploaded'), path.join(tmp, 'Final')],
       requireMp4Parity: false,
     });
     assert.equal(res.ok, false);

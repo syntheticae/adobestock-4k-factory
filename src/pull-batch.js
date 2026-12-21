@@ -335,7 +335,7 @@ export async function pullBatch(opts) {
     ? path.resolve(opts.outDir)
     : mode === 'proof'
       ? path.join(STUDIO_ROOT, 'renders', `${batch}_cloud_proofs`)
-      : path.join(WORKSPACE_ROOT, '02_Export_NonAI_4K', batch);
+      : path.join(WORKSPACE_ROOT, 'Final', batch);
   const proofDir = opts.proofDir
     ? path.resolve(opts.proofDir)
     : path.join(STUDIO_ROOT, 'renders', `${batch}_decoded_proofs`);
