@@ -107,9 +107,7 @@ async function run() {
       const sctx = strip.getContext('2d');
       sctx.fillStyle = '#08080a';
       sctx.fillRect(0, 0, strip.width, strip.height);
-      for (let idx = 0; idx < STRIP_FRAMES.length; idx++) {
-        const fIdx = STRIP_FRAMES[idx];
-        drawOne(fIdx, 0.0);
+      const stampCell = (idx, fIdx) => {
         const cx = (idx % cols) * cellW;
         const cy = Math.floor(idx / cols) * cellH;
         sctx.drawImage(canvas, 0, 0, W, H, cx, cy, cellW, cellH);
@@ -120,6 +118,16 @@ async function run() {
         sctx.fillStyle = '#ffffff';
         sctx.font = '600 20px monospace';
         sctx.fillText(label, cx + 22, cy + 36);
+      };
+      // Reuse STILL_FRAME already in framebuffer (avoids redundant 5th 4K draw -> 20% faster proof!)
+      for (let idx = 0; idx < STRIP_FRAMES.length; idx++) {
+        if (STRIP_FRAMES[idx] === STILL_FRAME) stampCell(idx, STILL_FRAME);
+      }
+      for (let idx = 0; idx < STRIP_FRAMES.length; idx++) {
+        const fIdx = STRIP_FRAMES[idx];
+        if (fIdx === STILL_FRAME) continue;
+        drawOne(fIdx, 0.0);
+        stampCell(idx, fIdx);
       }
       sctx.strokeStyle = 'rgba(255,255,255,0.22)';
       sctx.lineWidth = 2;

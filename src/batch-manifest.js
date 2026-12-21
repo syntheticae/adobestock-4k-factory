@@ -247,21 +247,33 @@ export function computeWeightedShards(benchSecondsById, totalShards = 20, minSha
 }
 
 function parseCli(argv) {
-  const args = { manifest: '', mode: 'full', wave: 'all', jobFilter: '' };
+  const args = { manifest: '', mode: 'full', wave: 'all', jobFilter: '', weightShards: '', totalShards: 20, minShards: 4 };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (k === '--manifest') args.manifest = argv[++i];
     else if (k === '--mode') args.mode = argv[++i];
     else if (k === '--wave') args.wave = argv[++i];
     else if (k === '--job-filter') args.jobFilter = argv[++i];
+    else if (k === '--weight-shards') args.weightShards = argv[++i];
+    else if (k === '--total-shards') args.totalShards = Number(argv[++i]);
+    else if (k === '--min-shards') args.minShards = Number(argv[++i]);
   }
   return args;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = parseCli(process.argv.slice(2));
+  if (args.weightShards) {
+    const weights = {};
+    for (const pair of args.weightShards.split(',').map((s) => s.trim()).filter(Boolean)) {
+      const [id, sec] = pair.split(':');
+      if (id && Number.isFinite(Number(sec))) weights[id.trim()] = Number(sec);
+    }
+    console.log(JSON.stringify(computeWeightedShards(weights, args.totalShards, args.minShards), null, 2));
+    process.exit(0);
+  }
   if (!args.manifest) {
-    console.error('Usage: node batch-manifest.js --manifest <path> [--mode full|proof] [--wave all|wave1|wave2] [--job-filter id1,id2]');
+    console.error('Usage: node batch-manifest.js --manifest <path> [--mode full|proof] [--wave all|wave1|wave2] [--job-filter id1,id2] | --weight-shards "id1:2.4,id2:3.5" [--total-shards 20]');
     process.exit(1);
   }
   const m = loadAndValidateManifest(path.resolve(args.manifest));

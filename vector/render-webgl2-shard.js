@@ -21,6 +21,7 @@ function parseCli(argv) {
     still: -1,
     stripOut: '',
     cropOut: '',
+    crops: '',
     benchOut: '',
     jobId: '',
   };
@@ -41,6 +42,7 @@ function parseCli(argv) {
     else if (k === '--still') args.still = Number(argv[++i]);
     else if (k === '--strip-out') args.stripOut = argv[++i];
     else if (k === '--crop-out') args.cropOut = argv[++i];
+    else if (k === '--crops') args.crops = argv[++i];
     else if (k === '--bench-out') args.benchOut = argv[++i];
     else if (k === '--job-id') args.jobId = argv[++i];
   }
@@ -83,22 +85,41 @@ export async function runWebgl2Shard(opts) {
       const cy = Math.round((height - ch) * 0.5);
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', opts.out, '-vf', `crop=${cw}:${ch}:${cx}:${cy}`, opts.cropOut]);
     }
+    const cropPaths = {};
+    if (opts.crops) {
+      const stillAbs = path.resolve(opts.out);
+      const dir = path.dirname(stillAbs);
+      const stem = path.basename(stillAbs, path.extname(stillAbs)).replace(/_still$/i, '');
+      for (const spec of String(opts.crops).split(';').map((s) => s.trim()).filter(Boolean)) {
+        const [name, coords] = spec.split(':');
+        const [cx, cy, cw, ch] = (coords || '').split(',').map(Number);
+        if (!name || ![cx, cy, cw, ch].every(Number.isFinite)) {
+          throw new Error(`Invalid --crops entry "${spec}" (expected name:x,y,w,h)`);
+        }
+        const outCrop = path.join(dir, `${stem}_crop_${name}.png`);
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', stillAbs, '-vf', `crop=${cw}:${ch}:${cx}:${cy}`, outCrop]);
+        cropPaths[name] = outCrop;
+      }
+    }
+    const uniqueFramesRendered = opts.stripOut
+      ? new Set([stillFrame, ...stripFrames]).size
+      : 1;
     const bench = {
       jobId: opts.jobId || meta.id || path.basename(sceneAbs, '.js'),
       mode: 'proof',
       platform: process.platform,
       width,
       height,
-      framesRendered: 1 + (opts.stripOut ? stripFrames.length : 0),
+      framesRendered: uniqueFramesRendered,
       stillGpuMs: res.stillGpuMs ? Number(res.stillGpuMs) : null,
       elapsedSec: res.elapsedSec,
-      secPerFrameEst: Number((res.elapsedSec / (1 + (opts.stripOut ? stripFrames.length : 0))).toFixed(3)),
+      secPerFrameEst: Number((res.elapsedSec / Math.max(1, uniqueFramesRendered)).toFixed(3)),
     };
     if (opts.benchOut) {
       fs.mkdirSync(path.dirname(path.resolve(opts.benchOut)), { recursive: true });
       fs.writeFileSync(opts.benchOut, JSON.stringify(bench, null, 2));
     }
-    return { ...res, bench };
+    return { ...res, bench, ...(Object.keys(cropPaths).length ? { cropPaths } : {}) };
   }
 
   const endFrame = opts.endFrame >= 0 ? opts.endFrame : frames - 1;

@@ -113,8 +113,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
-      - run: npm ci
+      - name: Install npm dependencies (three3d only)
+        if: matrix.shard.engine == 'three3d'
+        run: npm ci
       - name: Install FFmpeg & Verify Chrome
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
@@ -274,46 +275,59 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const path = require("node:path");
-            const { execFileSync } = require("node:child_process");
-            const bid = process.env.BATCH_ID;
-            const v = JSON.parse(process.env.VIDEO_JSON);
-            fs.mkdirSync("final_mp4s", { recursive: true });
-            fs.mkdirSync("final_proofs", { recursive: true });
-            const inputs = [];
-            let firstPng = "";
-            let loopPng = "";
-            for (let i = 0; i < v.shards; i++) {
-              const encDir = path.resolve("downloaded_shards", `raw-wshard-${v.jobId}-${i}`);
-              const encFile = path.join(encDir, `raw-wshard-${v.jobId}-${i}.tar.enc`);
-              const decDir = path.resolve("decrypted_shards", `${v.jobId}_${i}`);
-              execFileSync("node", ["src/artifact-crypto.js", "--decrypt", "--dir", "--in", encFile, "--out", decDir], { stdio: "inherit" });
-              const pad = String(i).padStart(3, "0");
-              inputs.push(path.join(decDir, `shard_${pad}.mkv`));
-              const fp = path.join(decDir, "first_frame.png");
-              if (fs.existsSync(fp)) firstPng = fp;
-              const lp = path.join(decDir, "loop_check.png");
-              if (fs.existsSync(lp)) loopPng = lp;
-              const bp = path.join(decDir, `bench_${v.jobId}_s${pad}.json`);
-              if (fs.existsSync(bp)) fs.copyFileSync(bp, path.join("final_proofs", `bench_${v.jobId}_s${pad}.json`));
-            }
-            const args = [
-              "src/master-and-audit.js",
-              "--input-type", "mkv-shards",
-              ...inputs.flatMap((p) => ["--input", p]),
-              "--out", path.resolve("final_mp4s", v.outputFilename),
-              "--proof-dir", path.resolve("final_proofs"),
-              "--width", String(v.width),
-              "--height", String(v.height),
-              "--fps", String(v.fps),
-              "--frames", String(v.totalFrames),
-            ];
-            if (firstPng) args.push("--first-frame-png", firstPng);
-            if (loopPng) args.push("--loop-check-png", loopPng);
-            execFileSync("node", args, { stdio: "inherit" });
-            fs.mkdirSync("enc_mp4s", { recursive: true });
-            fs.mkdirSync("enc_proofs", { recursive: true });
-            execFileSync("node", ["src/artifact-crypto.js", "--encrypt", "--dir", "--in", "final_mp4s", "--out", `enc_mp4s/batch-${bid}-wave1-mp4-${v.jobId}.tar.enc`], { stdio: "inherit" });
-            execFileSync("node", ["src/artifact-crypto.js", "--encrypt", "--dir", "--in", "final_proofs", "--out", `enc_proofs/batch-${bid}-wave1-proof-${v.jobId}.tar.enc`], { stdio: "inherit" });
+            const { execFile, execFileSync } = require("node:child_process");
+            const { promisify } = require("node:util");
+            const execFileAsync = promisify(execFile);
+            (async () => {
+              const bid = process.env.BATCH_ID;
+              const v = JSON.parse(process.env.VIDEO_JSON);
+              fs.mkdirSync("final_mp4s", { recursive: true });
+              fs.mkdirSync("final_proofs", { recursive: true });
+              const shardIndices = Array.from({ length: v.shards }, (_, i) => i);
+              const concurrency = 4;
+              let cursor = 0;
+              await Promise.all(Array.from({ length: Math.min(concurrency, shardIndices.length) }, async () => {
+                while (cursor < shardIndices.length) {
+                  const i = shardIndices[cursor++];
+                  const encDir = path.resolve("downloaded_shards", `raw-wshard-${v.jobId}-${i}`);
+                  const encFile = path.join(encDir, `raw-wshard-${v.jobId}-${i}.tar.enc`);
+                  const decDir = path.resolve("decrypted_shards", `${v.jobId}_${i}`);
+                  await execFileAsync("node", ["src/artifact-crypto.js", "--decrypt", "--dir", "--in", encFile, "--out", decDir]);
+                }
+              }));
+              const inputs = [];
+              let firstPng = "";
+              let loopPng = "";
+              for (let i = 0; i < v.shards; i++) {
+                const decDir = path.resolve("decrypted_shards", `${v.jobId}_${i}`);
+                const pad = String(i).padStart(3, "0");
+                inputs.push(path.join(decDir, `shard_${pad}.mkv`));
+                const fp = path.join(decDir, "first_frame.png");
+                if (fs.existsSync(fp)) firstPng = fp;
+                const lp = path.join(decDir, "loop_check.png");
+                if (fs.existsSync(lp)) loopPng = lp;
+                const bp = path.join(decDir, `bench_${v.jobId}_s${pad}.json`);
+                if (fs.existsSync(bp)) fs.copyFileSync(bp, path.join("final_proofs", `bench_${v.jobId}_s${pad}.json`));
+              }
+              const args = [
+                "src/master-and-audit.js",
+                "--input-type", "mkv-shards",
+                ...inputs.flatMap((p) => ["--input", p]),
+                "--out", path.resolve("final_mp4s", v.outputFilename),
+                "--proof-dir", path.resolve("final_proofs"),
+                "--width", String(v.width),
+                "--height", String(v.height),
+                "--fps", String(v.fps),
+                "--frames", String(v.totalFrames),
+              ];
+              if (firstPng) args.push("--first-frame-png", firstPng);
+              if (loopPng) args.push("--loop-check-png", loopPng);
+              execFileSync("node", args, { stdio: "inherit" });
+              fs.mkdirSync("enc_mp4s", { recursive: true });
+              fs.mkdirSync("enc_proofs", { recursive: true });
+              execFileSync("node", ["src/artifact-crypto.js", "--encrypt", "--dir", "--in", "final_mp4s", "--out", `enc_mp4s/batch-${bid}-wave1-mp4-${v.jobId}.tar.enc`], { stdio: "inherit" });
+              execFileSync("node", ["src/artifact-crypto.js", "--encrypt", "--dir", "--in", "final_proofs", "--out", `enc_proofs/batch-${bid}-wave1-proof-${v.jobId}.tar.enc`], { stdio: "inherit" });
+            })().catch((err) => { console.error(err); process.exit(1); });
           '
       - uses: actions/upload-artifact@v4
         with:

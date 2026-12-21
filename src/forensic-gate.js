@@ -1,0 +1,344 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+function decodeRgb(pngPath, scale = null) {
+  const vf = scale ? ['-vf', `scale=${scale}:flags=lanczos`] : [];
+  const meta = JSON.parse(
+    execFileSync(
+      'ffprobe',
+      ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'json', pngPath],
+      { encoding: 'utf8' },
+    ),
+  );
+  let { width, height } = meta.streams[0];
+  if (scale) {
+    const [sw, sh] = scale.split(':').map(Number);
+    width = sw;
+    height = sh;
+  }
+  const buf = execFileSync(
+    'ffmpeg',
+    ['-v', 'error', '-i', pngPath, ...vf, '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'],
+    { maxBuffer: width * height * 3 + 2 * 1024 * 1024 },
+  );
+  return { width, height, buf };
+}
+
+function srgbToLin(v) {
+  const c = v / 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+function relLum(r, g, b) {
+  return 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b);
+}
+function wcagContrast(L1, L2) {
+  const hi = Math.max(L1, L2);
+  const lo = Math.min(L1, L2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function laplacianHF({ width, height, buf }) {
+  let sum = 0;
+  let cnt = 0;
+  for (let y = 1; y < height - 1; y += 2) {
+    for (let x = 1; x < width - 1; x += 2) {
+      const idx = (y * width + x) * 3;
+      const c = 0.299 * buf[idx] + 0.587 * buf[idx + 1] + 0.114 * buf[idx + 2];
+      const l = 0.299 * buf[idx - 3] + 0.587 * buf[idx - 2] + 0.114 * buf[idx - 1];
+      const r = 0.299 * buf[idx + 3] + 0.587 * buf[idx + 4] + 0.114 * buf[idx + 5];
+      const u = 0.299 * buf[idx - width * 3] + 0.587 * buf[idx - width * 3 + 1] + 0.114 * buf[idx - width * 3 + 2];
+      const d = 0.299 * buf[idx + width * 3] + 0.587 * buf[idx + width * 3 + 1] + 0.114 * buf[idx + width * 3 + 2];
+      sum += Math.abs(4 * c - l - r - u - d);
+      cnt++;
+    }
+  }
+  return sum / Math.max(1, cnt);
+}
+
+export function lintGlslSource(glsl) {
+  const errors = [];
+  const warnings = [];
+  const src = String(glsl || '');
+
+  if (!src.includes('#version 300 es')) errors.push('Missing #version 300 es header');
+  if (!/\buFlipY\b/.test(src)) errors.push('Missing uFlipY uniform (prevents upside-down MP4 output)');
+
+  // Detect non-integer phase multipliers inside sin/cos/fract (breaks SSIM == 1.0 seamless loop!)
+  const lines = src.split(/\r?\n/);
+  lines.forEach((rawLine, i) => {
+    const line = rawLine.replace(/\/\/.*$/, '');
+    if (/cyclic-symmetry/i.test(rawLine)) return;
+    const mulMatch = line.match(/\b(?:uPhase|phase)\s*\*\s*([0-9]*\.[0-9]+)\b/)
+      || line.match(/\b([0-9]*\.[0-9]+)\s*\*\s*(?:uPhase|phase)\b/);
+    if (mulMatch) {
+      const num = Number(mulMatch[1]);
+      if (Number.isFinite(num) && Math.abs(num - Math.round(num)) > 1e-4) {
+        errors.push(`Line ${i + 1}: Non-integer phase multiplier (${num}) breaks exact 2pi loop SSIM==1.0`);
+      }
+    }
+    const divMatch = line.match(/\b(?:uPhase|phase)\s*\/\s*([0-9]+(?:\.[0-9]+)?)\b/);
+    if (divMatch && !/\/\s*TAU\b/.test(line)) {
+      warnings.push(`Line ${i + 1}: Division on uPhase (/${divMatch[1]}) — ensure exact rotational symmetry & add // cyclic-symmetry`);
+    }
+  });
+
+  // Detect duplicate heavy shade*() calls inside main() (ANGLE/SwiftShader LLVM inline spill!)
+  const mainIdx = src.indexOf('void main()');
+  if (mainIdx >= 0) {
+    const mainBody = src.slice(mainIdx);
+    const callCounts = {};
+    for (const m of mainBody.matchAll(/\b(shade[A-Za-z0-9_]*)\s*\(/g)) {
+      callCounts[m[1]] = (callCounts[m[1]] || 0) + 1;
+    }
+    for (const [fn, count] of Object.entries(callCounts)) {
+      if (count >= 3) {
+        warnings.push(`LLVM spill risk: ${fn}() is called ${count}x inside main() — refactor to single-dispatch (<= 1-2x)`);
+      }
+    }
+  }
+
+  // Detect 3x3 Worley nested loops
+  if (/for\s*\([^;]*-1\s*;[^)]*<=\s*1[^)]*\)[\s\S]{0,120}for\s*\([^;]*-1\s*;[^)]*<=\s*1[^)]*\)/.test(src)) {
+    warnings.push('Nested 3x3 cellular loop detected — prefer 1x1 clamped cell cavity for 9x SwiftShader speedup');
+  }
+
+  return { ok: errors.length === 0, errors, warnings };
+}
+
+function measureWallAnisotropy({ width, height, buf }, roiNorm) {
+  const x0 = Math.max(1, Math.round(width * roiNorm[0]));
+  const x1 = Math.min(width - 2, Math.round(width * roiNorm[1]));
+  const y0 = Math.max(1, Math.round(height * roiNorm[2]));
+  const y1 = Math.min(height - 2, Math.round(height * roiNorm[3]));
+  let sumDx = 0, sumDy = 0, cnt = 0;
+  const rowMeans = [];
+  for (let y = y0; y <= y1; y++) {
+    let rowSum = 0, rowCnt = 0;
+    for (let x = x0; x <= x1; x++) {
+      const i = (y * width + x) * 3;
+      const lum = 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+      const ir = i + 3;
+      const id = i + width * 3;
+      const lumR = 0.299 * buf[ir] + 0.587 * buf[ir + 1] + 0.114 * buf[ir + 2];
+      const lumD = 0.299 * buf[id] + 0.587 * buf[id + 1] + 0.114 * buf[id + 2];
+      sumDx += Math.abs(lumR - lum);
+      sumDy += Math.abs(lumD - lum);
+      rowSum += lum;
+      rowCnt++;
+      cnt++;
+    }
+    rowMeans.push(rowSum / Math.max(1, rowCnt));
+  }
+  const meanDx = sumDx / Math.max(1, cnt);
+  const meanDy = sumDy / Math.max(1, cnt);
+  let maxDev = 0;
+  for (let r = 8; r < rowMeans.length - 8; r++) {
+    let localAvg = 0;
+    for (let k = -8; k <= 8; k++) localAvg += rowMeans[r + k];
+    localAvg /= 17;
+    maxDev = Math.max(maxDev, Math.abs(rowMeans[r] - localAvg));
+  }
+  return {
+    meanDx: Number(meanDx.toFixed(3)),
+    meanDy: Number(meanDy.toFixed(3)),
+    dyOverDx: Number((meanDy / Math.max(1e-4, meanDx)).toFixed(2)),
+    detrendedRowRange: Number((maxDev * 2).toFixed(2)),
+  };
+}
+
+function measureMetalRange({ width, height, buf }, roiNorm) {
+  const x0 = Math.max(0, Math.round(width * roiNorm[0]));
+  const x1 = Math.min(width - 1, Math.round(width * roiNorm[1]));
+  const y0 = Math.max(0, Math.round(height * roiNorm[2]));
+  const y1 = Math.min(height - 1, Math.round(height * roiNorm[3]));
+  const rowPeaks = [];
+  for (let y = y0; y <= y1; y += 2) {
+    let peak = 0;
+    for (let x = x0; x <= x1; x++) {
+      const i = (y * width + x) * 3;
+      const lum = 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+      if (lum > peak) peak = lum;
+    }
+    rowPeaks.push(peak);
+  }
+  rowPeaks.sort((a, b) => a - b);
+  const p05 = rowPeaks[Math.floor(rowPeaks.length * 0.05)] || 0;
+  const p95 = rowPeaks[Math.floor(rowPeaks.length * 0.95)] || 0;
+  return {
+    minP05: Number(p05.toFixed(1)),
+    maxP95: Number(p95.toFixed(1)),
+    ratio: Number((p95 / Math.max(1, p05)).toFixed(2)),
+  };
+}
+
+export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox = [0.22, 0.78, 0.14, 0.86], wallRoi = null, metalRoi = null }) {
+  const still = decodeRgb(stillPath);
+  const { width, height, buf } = still;
+  let clip252 = 0, ymin = 255, ymax = 0, sumY = 0, sumSat = 0;
+  const totalPx = width * height;
+  for (let i = 0; i < buf.length; i += 3) {
+    const r = buf[i], g = buf[i + 1], b = buf[i + 2];
+    const y = 0.299 * r + 0.587 * g + 0.114 * b;
+    if (r > 252 || g > 252 || b > 252) clip252++;
+    if (y < ymin) ymin = y;
+    if (y > ymax) ymax = y;
+    sumY += y;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    sumSat += mx > 0 ? (mx - mn) / mx : 0;
+  }
+
+  const isPortrait = height > width;
+  const s1080 = decodeRgb(stillPath, isPortrait ? '1080:1920' : '1920:1080');
+  const s540 = decodeRgb(stillPath, isPortrait ? '540:960' : '960:540');
+  const hf4k = Number(laplacianHF(still).toFixed(2));
+  const hf1080 = Number(laplacianHF(s1080).toFixed(2));
+  const hf540 = Number(laplacianHF(s540).toFixed(2));
+
+  const strip = decodeRgb(stripPath);
+  const cw = strip.width / 2;
+  const ch = strip.height / 2;
+  const textLum = mode === 'light' ? relLum(0x1e, 0x1a, 0x17) : relLum(255, 255, 255);
+  const qMeans = [], qP95s = [], qWcagP05 = [], qCenterMean = [], qCenterStd = [];
+
+  for (let q = 0; q < 4; q++) {
+    const ox = (q % 2) * cw;
+    const oy = Math.floor(q / 2) * ch;
+    const ys = [], copyWcag = [], cYs = [];
+    const x0 = Math.round(cw * copyBox[0]), x1 = Math.round(cw * copyBox[1]);
+    const y0 = Math.round(ch * copyBox[2]), y1 = Math.round(ch * copyBox[3]);
+    for (let y = 52; y < ch - 4; y++) {
+      for (let x = 4; x < cw - 4; x++) {
+        const idx = ((oy + y) * strip.width + (ox + x)) * 3;
+        const r = strip.buf[idx], g = strip.buf[idx + 1], b = strip.buf[idx + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        ys.push(lum);
+        if (x >= x0 && x <= x1 && y >= y0 && y <= y1) {
+          cYs.push(lum);
+          copyWcag.push(wcagContrast(relLum(r, g, b), textLum));
+        }
+      }
+    }
+    ys.sort((a, b) => a - b);
+    copyWcag.sort((a, b) => a - b);
+    const mean = ys.reduce((a, b) => a + b, 0) / Math.max(1, ys.length);
+    const cMean = cYs.reduce((a, b) => a + b, 0) / Math.max(1, cYs.length);
+    const cVar = cYs.reduce((a, b) => a + (b - cMean) ** 2, 0) / Math.max(1, cYs.length);
+    qMeans.push(Number(mean.toFixed(2)));
+    qP95s.push(Number((ys[Math.floor(ys.length * 0.95)] || 0).toFixed(2)));
+    qWcagP05.push(Number((copyWcag[Math.floor(copyWcag.length * 0.05)] || 0).toFixed(2)));
+    qCenterMean.push(Number(cMean.toFixed(2)));
+    qCenterStd.push(Number(Math.sqrt(cVar).toFixed(2)));
+  }
+
+  const mAvg = qMeans.reduce((a, b) => a + b, 0) / 4;
+  const parityMeanPct = Number(((Math.max(...qMeans.map((v) => Math.abs(v - mAvg))) / Math.max(0.1, mAvg)) * 100).toFixed(2));
+  const pAvg = qP95s.reduce((a, b) => a + b, 0) / 4;
+  const parityP95Pct = Number(((Math.max(...qP95s.map((v) => Math.abs(v - pAvg))) / Math.max(0.1, pAvg)) * 100).toFixed(2));
+
+  const wallAnisotropy = wallRoi ? measureWallAnisotropy(still, wallRoi) : null;
+  const metalDynamicRange = metalRoi ? measureMetalRange(still, metalRoi) : null;
+
+  const clip252Pct = Number(((clip252 / totalPx) * 100).toFixed(4));
+  const errors = [];
+  const warnings = [];
+  const minWcag = mode === 'light' ? 9.0 : 10.0;
+  if (clip252Pct >= 0.05) errors.push(`Highlight clipping ${clip252Pct}% >= 0.05%`);
+  if (qWcagP05.some((v) => v < minWcag)) errors.push(`Copy-space WCAG p05 [${qWcagP05.join(', ')}] below ${minWcag}:1`);
+  if (parityMeanPct > 7.5) errors.push(`4-quadrant mean parity ${parityMeanPct}% > 7.5%`);
+  if (parityP95Pct > 11.0) warnings.push(`4-quadrant p95 parity ${parityP95Pct}% > 11.0%`);
+  if (qCenterStd.some((v) => v < 3.5)) warnings.push(`Low copy-space texture variance qCenterStd=[${qCenterStd.join(', ')}] (risk of flat void)`);
+  if (hf540 > hf4k * 3.0 && hf540 > 12.0) warnings.push(`Potential downscale moire: hf4k=${hf4k} -> hf540=${hf540}`);
+  if (wallAnisotropy && (wallAnisotropy.dyOverDx > 1.45 || wallAnisotropy.detrendedRowRange > 5.5)) {
+    errors.push(`Wall scanline/corduroy chatter: dy/dx=${wallAnisotropy.dyOverDx}, rowRange=${wallAnisotropy.detrendedRowRange}`);
+  }
+  if (metalDynamicRange && metalDynamicRange.ratio < 3.0) {
+    errors.push(`Unshadowed flat metal hardware: dynamic range ${metalDynamicRange.ratio}x < 3.0x`);
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    metrics: {
+      mode,
+      clip252Pct,
+      ymin: Number(ymin.toFixed(2)),
+      ymax: Number(ymax.toFixed(2)),
+      meanY: Number((sumY / totalPx).toFixed(2)),
+      meanSat: Number((sumSat / totalPx).toFixed(4)),
+      qMeans,
+      qP95s,
+      parityMeanPct,
+      parityP95Pct,
+      qWcagP05,
+      qCenterMean,
+      qCenterStd,
+      hf4k,
+      hf1080,
+      hf540,
+      ...(wallAnisotropy ? { wallAnisotropy } : {}),
+      ...(metalDynamicRange ? { metalDynamicRange } : {}),
+    },
+  };
+}
+
+function parseBox(raw) {
+  if (!raw) return null;
+  const nums = String(raw).split(',').map(Number);
+  if (nums.length !== 4 || nums.some((n) => !Number.isFinite(n))) {
+    throw new Error(`Invalid ROI box "${raw}" (expected x0,x1,y0,y1)`);
+  }
+  return nums;
+}
+
+function parseCli(argv) {
+  const a = { scene: '', still: '', strip: '', mode: 'dark', copyBox: [0.22, 0.78, 0.14, 0.86], wallRoi: null, metalRoi: null, lintOnly: false };
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i];
+    if (k === '--scene') a.scene = argv[++i];
+    else if (k === '--still') a.still = argv[++i];
+    else if (k === '--strip') a.strip = argv[++i];
+    else if (k === '--mode') a.mode = argv[++i];
+    else if (k === '--copy-box') a.copyBox = parseBox(argv[++i]);
+    else if (k === '--wall-roi') a.wallRoi = parseBox(argv[++i]);
+    else if (k === '--metal-roi') a.metalRoi = parseBox(argv[++i]);
+    else if (k === '--lint-only') a.lintOnly = true;
+  }
+  return a;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const a = parseCli(process.argv.slice(2));
+  if (!a.scene && (!a.still || !a.strip)) {
+    console.error('Usage: node forensic-gate.js [--scene <scene.js>] [--still <png> --strip <png>] [--mode dark|light] [--copy-box x0,x1,y0,y1] [--wall-roi x0,x1,y0,y1] [--metal-roi x0,x1,y0,y1] [--lint-only]');
+    process.exit(1);
+  }
+  (async () => {
+    let staticLint = null;
+    if (a.scene) {
+      const mod = await import(pathToFileURL(path.resolve(a.scene)).href);
+      staticLint = lintGlslSource(mod.FRAGMENT_SHADER || '');
+    }
+    let pixels = null;
+    if (!a.lintOnly && a.still && a.strip) {
+      pixels = auditProofPixels({
+        stillPath: path.resolve(a.still),
+        stripPath: path.resolve(a.strip),
+        mode: a.mode,
+        copyBox: a.copyBox,
+        wallRoi: a.wallRoi,
+        metalRoi: a.metalRoi,
+      });
+    }
+    const errors = [...(staticLint?.errors || []), ...(pixels?.errors || [])];
+    const warnings = [...(staticLint?.warnings || []), ...(pixels?.warnings || [])];
+    const report = { pass: errors.length === 0, errors, warnings, staticLint, pixels: pixels?.metrics || null };
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.pass) process.exit(1);
+  })().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

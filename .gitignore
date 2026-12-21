@@ -19,6 +19,8 @@
 !src/*.js
 !vector/
 !vector/*.js
+!vector/lib/
+!vector/lib/*.js
 !three/
 !three/*.js
 !blender/
