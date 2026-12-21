@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_017_drop2",
+  "jobs": [
+    {
+      "id": "n17_03_dark_volcanic_slate_monoliths_copper",
+      "engine": "webgl2",
+      "entry": "vector/scene_n17_03_dark_volcanic_slate_monoliths_copper_4k.js",
+      "outputFilename": "Luxury dark volcanic slate monoliths burnished copper light 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 7,
+      "wave": 1
+    },
+    {
+      "id": "n17_04_sand_travertine_column",
+      "engine": "webgl2",
+      "entry": "vector/scene_n17_04_sand_travertine_fluted_column_bronze_v4k.js",
+      "outputFilename": "Sunlit sand travertine fluted column bronze light vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 13,
+      "wave": 1
+    }
+  ]
+}
