@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_017_drop4",
+  "jobs": [
+    {
+      "id": "n17_07_sunlit_alabaster_fluted_pilasters",
+      "engine": "webgl2",
+      "entry": "vector/scene_n17_07_sunlit_alabaster_fluted_pilasters_4k.js",
+      "outputFilename": "Luxury sunlit alabaster fluted stone pilasters shadow wall 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 11,
+      "wave": 1
+    },
+    {
+      "id": "n17_08_midnight_navy_stepped_arch_gold",
+      "engine": "webgl2",
+      "entry": "vector/scene_n17_08_midnight_navy_stepped_arch_gold_4k.js",
+      "outputFilename": "Luxury midnight navy stepped architectural arch gold light 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 9,
+      "wave": 1
+    }
+  ]
+}
