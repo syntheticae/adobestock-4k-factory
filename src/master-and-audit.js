@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { measureCambi } from './cambi-gate.js';
 
 function probeVideo(mp4Path) {
   const raw = execFileSync(
@@ -184,6 +185,15 @@ export function masterAndAuditVideo({
       execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', decodedMidPng, '-vf', `crop=${cw}:${ch}:${cx}:${cy}`, decodedCropPng]);
     }
 
+    const cambi = measureCambi(absOut, { maxCambi: 5.0, sampleStride: Math.max(1, Math.floor(expectedFrames / 8)) });
+    if (!cambi.skipped && !cambi.ok) {
+      errors.push(
+        cambi.error
+          ? `CAMBI banding audit error: ${cambi.error}`
+          : `8-bit color banding detected: CAMBI max ${cambi.cambiMax} > ${cambi.maxCambi}`,
+      );
+    }
+
     const report = {
       pass: errors.length === 0,
       errors,
@@ -191,6 +201,9 @@ export function masterAndAuditVideo({
       decodedMidPng,
       decodedCropPng,
       ssim,
+      cambiMean: cambi.cambiMean,
+      cambiMax: cambi.cambiMax,
+      cambiSkipped: cambi.skipped,
       ...probe,
     };
     fs.writeFileSync(path.join(absProofDir, `${baseName}_audit.json`), JSON.stringify(report, null, 2));

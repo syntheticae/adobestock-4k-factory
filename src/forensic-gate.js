@@ -2,6 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { validateGlslWithGlslang } from './glsl-validator.js';
+import { measureCambi } from './cambi-gate.js';
+import { diffImages } from './pixel-diff.js';
 
 function decodeRgb(pngPath, scale = null) {
   const vf = scale ? ['-vf', `scale=${scale}:flags=lanczos`] : [];
@@ -294,7 +297,11 @@ function parseBox(raw) {
 }
 
 function parseCli(argv) {
-  const a = { scene: '', still: '', strip: '', mode: 'dark', copyBox: [0.22, 0.78, 0.14, 0.86], wallRoi: null, metalRoi: null, lintOnly: false };
+  const a = {
+    scene: '', still: '', strip: '', mode: 'dark', copyBox: [0.22, 0.78, 0.14, 0.86],
+    wallRoi: null, metalRoi: null, lintOnly: false,
+    diffA: '', diffB: '', diffOut: '', maxDiffPct: 1.5,
+  };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (k === '--scene') a.scene = argv[++i];
@@ -305,23 +312,30 @@ function parseCli(argv) {
     else if (k === '--wall-roi') a.wallRoi = parseBox(argv[++i]);
     else if (k === '--metal-roi') a.metalRoi = parseBox(argv[++i]);
     else if (k === '--lint-only') a.lintOnly = true;
+    else if (k === '--diff') { a.diffA = argv[++i]; a.diffB = argv[++i]; }
+    else if (k === '--diff-out') a.diffOut = argv[++i];
+    else if (k === '--max-diff-pct') a.maxDiffPct = Number(argv[++i]);
   }
   return a;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = parseCli(process.argv.slice(2));
-  if (!a.scene && (!a.still || !a.strip)) {
-    console.error('Usage: node forensic-gate.js [--scene <scene.js>] [--still <png> --strip <png>] [--mode dark|light] [--copy-box x0,x1,y0,y1] [--wall-roi x0,x1,y0,y1] [--metal-roi x0,x1,y0,y1] [--lint-only]');
+  if (!a.scene && (!a.still || !a.strip) && (!a.diffA || !a.diffB)) {
+    console.error('Usage: node forensic-gate.js [--scene <scene.js>] [--still <png> --strip <png>] [--diff <imgA> <imgB> --diff-out <png>] [--mode dark|light] [--copy-box x0,x1,y0,y1] [--wall-roi ...] [--metal-roi ...] [--lint-only]');
     process.exit(1);
   }
   (async () => {
     let staticLint = null;
+    let glslang = null;
     if (a.scene) {
       const mod = await import(pathToFileURL(path.resolve(a.scene)).href);
-      staticLint = lintGlslSource(mod.FRAGMENT_SHADER || '');
+      const shaderSrc = mod.FRAGMENT_SHADER || '';
+      staticLint = lintGlslSource(shaderSrc);
+      glslang = validateGlslWithGlslang(shaderSrc);
     }
     let pixels = null;
+    let cambi = null;
     if (!a.lintOnly && a.still && a.strip) {
       pixels = auditProofPixels({
         stillPath: path.resolve(a.still),
@@ -331,10 +345,25 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         wallRoi: a.wallRoi,
         metalRoi: a.metalRoi,
       });
+      cambi = measureCambi(path.resolve(a.still), { maxCambi: 5.0 });
     }
-    const errors = [...(staticLint?.errors || []), ...(pixels?.errors || [])];
-    const warnings = [...(staticLint?.warnings || []), ...(pixels?.warnings || [])];
-    const report = { pass: errors.length === 0, errors, warnings, staticLint, pixels: pixels?.metrics || null };
+    let pixelDiff = null;
+    if (a.diffA && a.diffB) {
+      pixelDiff = diffImages(a.diffA, a.diffB, { maxDiffPct: a.maxDiffPct, outDiffPath: a.diffOut });
+    }
+    const errors = [
+      ...(staticLint?.errors || []),
+      ...(glslang && !glslang.ok ? glslang.errors : []),
+      ...(pixels?.errors || []),
+      ...(cambi && !cambi.skipped && !cambi.ok ? [`CAMBI banding ${cambi.cambiMax} > ${cambi.maxCambi}`] : []),
+      ...(pixelDiff && !pixelDiff.ok ? [pixelDiff.error || `Pixel diff ${pixelDiff.diffPct}% > ${pixelDiff.maxDiffPct}%`] : []),
+    ];
+    const warnings = [
+      ...(staticLint?.warnings || []),
+      ...(pixels?.warnings || []),
+      ...(cambi && !cambi.skipped && cambi.ok && cambi.cambiMax > 3.0 ? [`Elevated CAMBI banding ${cambi.cambiMax} (> 3.0)`] : []),
+    ];
+    const report = { pass: errors.length === 0, errors, warnings, staticLint, glslang, cambi, pixelDiff, pixels: pixels?.metrics || null };
     console.log(JSON.stringify(report, null, 2));
     if (!report.pass) process.exit(1);
   })().catch((err) => {
