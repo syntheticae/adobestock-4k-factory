@@ -193,6 +193,7 @@ export async function renderWebgl24k({
   motionStripOutPath = '',
   firstFramePngPath = '',
   loopCheckPngPath = '',
+  maxSecPerFrame = 0,
   onProgress = () => {},
 }) {
   fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
@@ -297,9 +298,11 @@ export async function renderWebgl24k({
   return new Promise((resolve, reject) => {
     let chrome = null;
     let settled = false;
+    let watchdog = null;
     const cleanup = (err) => {
       if (settled) return;
       settled = true;
+      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
       try { if (chrome && !chrome.killed) chrome.kill(); } catch {}
       try { server.close(); } catch {}
       if (err) {
@@ -307,6 +310,13 @@ export async function renderWebgl24k({
         reject(err);
       }
     };
+    if (isStill && maxSecPerFrame > 0) {
+      const stripCount = motionStripOutPath ? motionStripFrames.length : 0;
+      const proofWatchdogMs = Math.max(45000, Math.round(maxSecPerFrame * 1000 * (stripCount + 2) + 25000));
+      watchdog = setTimeout(() => {
+        cleanup(new Error(`[RENDER_BUDGET_EXCEEDED] Proof render exceeded watchdog ${proofWatchdogMs}ms`));
+      }, proofWatchdogMs);
+    }
 
     const server = http.createServer((req, res) => {
       const url = new URL(req.url, 'http://127.0.0.1');
@@ -321,6 +331,13 @@ export async function renderWebgl24k({
         req.on('data', (c) => chunks.push(c));
         req.on('end', () => {
           fs.writeFileSync(outPath, Buffer.concat(chunks));
+          const firstFrameSec = Number(stillGpuMs) / 1000;
+          if (maxSecPerFrame > 0 && Number.isFinite(firstFrameSec) && firstFrameSec > maxSecPerFrame) {
+            res.writeHead(500);
+            res.end('budget exceeded');
+            cleanup(new Error(`[RENDER_BUDGET_EXCEEDED] First frame took ${firstFrameSec.toFixed(2)}s > ${maxSecPerFrame}s budget`));
+            return;
+          }
           res.writeHead(200);
           res.end('ok');
         });
@@ -387,6 +404,7 @@ export async function renderWebgl24k({
         ffDone.then(() => {
           if (settled) return;
           settled = true;
+          if (watchdog) { clearTimeout(watchdog); watchdog = null; }
           try { if (chrome && !chrome.killed) chrome.kill(); } catch {}
           try { server.close(); } catch {}
           const elapsedSec = Number(((Date.now() - tStartMs) / 1000).toFixed(2));

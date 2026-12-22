@@ -21,6 +21,8 @@
 !vector/*.js
 !vector/lib/
 !vector/lib/*.js
+!vector/archetypes/
+!vector/archetypes/*.json
 !three/
 !three/*.js
 !blender/

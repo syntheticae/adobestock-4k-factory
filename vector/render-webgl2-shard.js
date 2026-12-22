@@ -24,6 +24,8 @@ function parseCli(argv) {
     crops: '',
     benchOut: '',
     jobId: '',
+    draftScale: 1,
+    maxSecPerFrame: 0,
   };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
@@ -45,6 +47,8 @@ function parseCli(argv) {
     else if (k === '--crops') args.crops = argv[++i];
     else if (k === '--bench-out') args.benchOut = argv[++i];
     else if (k === '--job-id') args.jobId = argv[++i];
+    else if (k === '--draft-scale') args.draftScale = Number(argv[++i]);
+    else if (k === '--max-sec-per-frame') args.maxSecPerFrame = Number(argv[++i]);
   }
   return args;
 }
@@ -64,25 +68,32 @@ export async function runWebgl2Shard(opts) {
   const frames = opts.frames || meta.frames || 240;
 
   if (opts.proofOnly) {
+    const rawScale = Number(opts.draftScale ?? 1);
+    const scale = Number.isFinite(rawScale) && rawScale > 0 && rawScale < 1
+      ? Math.max(0.15, Math.min(1, rawScale))
+      : 1;
+    const proofW = scale < 1 ? Math.max(64, Math.round((width * scale) / 2) * 2) : width;
+    const proofH = scale < 1 ? Math.max(64, Math.round((height * scale) / 2) * 2) : height;
     const stillFrame = opts.still >= 0 ? opts.still : Math.round(frames / 2);
     const stripFrames = [0, Math.round(frames * 0.25), Math.round(frames * 0.5), Math.round(frames * 0.75)];
     const res = await renderWebgl24k({
       fragmentShader,
       outPath: opts.out,
-      width,
-      height,
+      width: proofW,
+      height: proofH,
       fps,
       frames,
       stillFrame,
       motionStripFrames: opts.stripOut ? stripFrames : [],
       motionStripOutPath: opts.stripOut || '',
+      maxSecPerFrame: Number(opts.maxSecPerFrame || 0),
     });
     if (opts.cropOut) {
       fs.mkdirSync(path.dirname(path.resolve(opts.cropOut)), { recursive: true });
-      const cw = Math.min(960, Math.round(width * 0.35));
-      const ch = Math.min(960, Math.round(height * 0.35));
-      const cx = Math.round((width - cw) * 0.5);
-      const cy = Math.round((height - ch) * 0.5);
+      const cw = Math.min(960, Math.max(16, Math.round(proofW * 0.35)));
+      const ch = Math.min(960, Math.max(16, Math.round(proofH * 0.35)));
+      const cx = Math.max(0, Math.round((proofW - cw) * 0.5));
+      const cy = Math.max(0, Math.round((proofH - ch) * 0.5));
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', opts.out, '-vf', `crop=${cw}:${ch}:${cx}:${cy}`, opts.cropOut]);
     }
     const cropPaths = {};
@@ -92,9 +103,15 @@ export async function runWebgl2Shard(opts) {
       const stem = path.basename(stillAbs, path.extname(stillAbs)).replace(/_still$/i, '');
       for (const spec of String(opts.crops).split(';').map((s) => s.trim()).filter(Boolean)) {
         const [name, coords] = spec.split(':');
-        const [cx, cy, cw, ch] = (coords || '').split(',').map(Number);
+        let [cx, cy, cw, ch] = (coords || '').split(',').map(Number);
         if (!name || ![cx, cy, cw, ch].every(Number.isFinite)) {
           throw new Error(`Invalid --crops entry "${spec}" (expected name:x,y,w,h)`);
+        }
+        if (scale < 1) {
+          cx = Math.max(0, Math.min(proofW - 16, Math.round(cx * scale)));
+          cy = Math.max(0, Math.min(proofH - 16, Math.round(cy * scale)));
+          cw = Math.max(16, Math.min(proofW - cx, Math.round(cw * scale)));
+          ch = Math.max(16, Math.min(proofH - cy, Math.round(ch * scale)));
         }
         const outCrop = path.join(dir, `${stem}_crop_${name}.png`);
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', stillAbs, '-vf', `crop=${cw}:${ch}:${cx}:${cy}`, outCrop]);
@@ -108,8 +125,9 @@ export async function runWebgl2Shard(opts) {
       jobId: opts.jobId || meta.id || path.basename(sceneAbs, '.js'),
       mode: 'proof',
       platform: process.platform,
-      width,
-      height,
+      width: proofW,
+      height: proofH,
+      draftScale: Number(scale.toFixed(3)),
       framesRendered: uniqueFramesRendered,
       stillGpuMs: res.stillGpuMs ? Number(res.stillGpuMs) : null,
       elapsedSec: res.elapsedSec,

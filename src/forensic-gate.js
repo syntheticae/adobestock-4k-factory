@@ -107,7 +107,62 @@ export function lintGlslSource(glsl) {
     warnings.push('Nested 3x3 cellular loop detected — prefer 1x1 clamped cell cavity for 9x SwiftShader speedup');
   }
 
+  // V3 Anti-Stall: strip comments before structural shader checks
+  const stripped = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+
+  // Hard error: full-frame high-frequency gyroid/domain-warp raymarching loop (>= 28 steps)
+  const hasLongLoop = /for\s*\(\s*int\s+\w+\s*=\s*0\s*;\s*\w+\s*<\s*(?:2[89]|[3-9]\d|\d{3,})\b/.test(stripped);
+  const hasGyroidFn = /\b(?:gyroid\w*|gyVal)\s*\(/i.test(stripped)
+    || /sin\s*\([^)]+\)\s*\*\s*cos\s*\([^)]+\)\s*\+\s*sin\s*\(/.test(stripped);
+  const hasGyroidInSdf = /\b(?:sd[A-Z]\w*|map\w*)\s*\([\s\S]{0,1400}(?:\b(?:gyroid\w*|gyVal)\s*\(|sin\s*\([^)]+\)\s*\*\s*cos\s*\([^)]+\)\s*\+\s*sin\s*\()/.test(stripped)
+    || /\bt(?:Ray)?\s*\+=\s*max\s*\(/.test(stripped);
+  if (hasLongLoop && hasGyroidFn && hasGyroidInSdf && !/\/\/\s*bounded-corridor-sdf\b/i.test(src)) {
+    errors.push('Full-frame high-frequency gyroid raymarching loop (>=28 steps) is banned on CPU SwiftShader (Lipschitz>1 / stall risk). Use O(1) analytical geometry or narrow-corridor smooth tubes with // bounded-corridor-sdf.');
+  }
+
+  // Hard error: multi-pass / backbuffer sampler2D
+  if (/\buniform\s+sampler2D\s+\w+/.test(stripped) && !/\/\/\s*allow-texture\b/i.test(src)) {
+    errors.push('Multi-pass / backbuffer sampler2D is disallowed in single-pass 4K WebGL2 factory (add // allow-texture only for approved static LUTs).');
+  }
+
+  // Warning: all trigonometric uPhase/phase references use even multipliers (>=2x) -> risk of T/2 repetition
+  const trigPhaseMatches = [...stripped.matchAll(/(?:sin|cos|fract)\s*\(([^;\n)]*\b(?:uPhase|phase)\b[^;\n)]*)\)/g)];
+  if (trigPhaseMatches.length > 0) {
+    const hasEven = trigPhaseMatches.some((m) => /\b(?:uPhase|phase)\s*\*\s*(?:[2468]|\d*[02468])(?:\.0+)?\b|\b(?:[2468]|\d*[02468])(?:\.0+)?\s*\*\s*(?:uPhase|phase)\b/.test(m[1]));
+    const hasOddOrUnit = trigPhaseMatches.some((m) => {
+      const cleaned = m[1]
+        .replace(/\b(?:uPhase|phase)\s*\*\s*(?:[2468]|\d*[02468])(?:\.0+)?\b/g, '')
+        .replace(/\b(?:[2468]|\d*[02468])(?:\.0+)?\s*\*\s*(?:uPhase|phase)\b/g, '');
+      return /\b(?:uPhase|phase)\b/.test(cleaned);
+    });
+    if (hasEven && !hasOddOrUnit) {
+      warnings.push('All trigonometric uPhase/phase references use even harmonics (>=2x) — risk of visible T/2 loop repetition.');
+    }
+  }
+
   return { ok: errors.length === 0, errors, warnings };
+}
+
+export function auditBenchSpeed(bench, { maxSecPerFrame = 7.5, warnSecPerFrame = 5.0 } = {}) {
+  if (!bench || typeof bench !== 'object') {
+    return { ok: true, skipped: true, errors: [], warnings: [] };
+  }
+  const draftScale = Number(bench.draftScale ?? 1);
+  if (Number.isFinite(draftScale) && draftScale > 0 && draftScale < 0.99) {
+    return { ok: true, skipped: true, reason: 'draft-scale', draftScale, errors: [], warnings: [] };
+  }
+  const sec = Number(bench.secPerFrameEst ?? bench.secPerFrame);
+  if (!Number.isFinite(sec) || sec <= 0) {
+    return { ok: true, skipped: true, reason: 'missing-sec', errors: [], warnings: [] };
+  }
+  const errors = [];
+  const warnings = [];
+  if (sec > maxSecPerFrame) {
+    errors.push(`Render speed ${sec}s/frame exceeds hard cap ${maxSecPerFrame}s/frame (target <= ${warnSecPerFrame}s/frame)`);
+  } else if (sec > warnSecPerFrame) {
+    warnings.push(`Render speed ${sec}s/frame exceeds target ${warnSecPerFrame}s/frame`);
+  }
+  return { ok: errors.length === 0, skipped: false, secPerFrame: sec, maxSecPerFrame, errors, warnings };
 }
 
 function measureWallAnisotropy({ width, height, buf }, roiNorm) {
@@ -299,7 +354,7 @@ function parseBox(raw) {
 function parseCli(argv) {
   const a = {
     scene: '', still: '', strip: '', mode: 'dark', copyBox: [0.22, 0.78, 0.14, 0.86],
-    wallRoi: null, metalRoi: null, lintOnly: false,
+    wallRoi: null, metalRoi: null, lintOnly: false, benchPath: '', maxSecPerFrame: 7.5,
     diffA: '', diffB: '', diffOut: '', maxDiffPct: 1.5,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -312,6 +367,8 @@ function parseCli(argv) {
     else if (k === '--wall-roi') a.wallRoi = parseBox(argv[++i]);
     else if (k === '--metal-roi') a.metalRoi = parseBox(argv[++i]);
     else if (k === '--lint-only') a.lintOnly = true;
+    else if (k === '--bench') a.benchPath = argv[++i];
+    else if (k === '--max-sec-per-frame') a.maxSecPerFrame = Number(argv[++i]);
     else if (k === '--diff') { a.diffA = argv[++i]; a.diffB = argv[++i]; }
     else if (k === '--diff-out') a.diffOut = argv[++i];
     else if (k === '--max-diff-pct') a.maxDiffPct = Number(argv[++i]);
@@ -321,8 +378,8 @@ function parseCli(argv) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = parseCli(process.argv.slice(2));
-  if (!a.scene && (!a.still || !a.strip) && (!a.diffA || !a.diffB)) {
-    console.error('Usage: node forensic-gate.js [--scene <scene.js>] [--still <png> --strip <png>] [--diff <imgA> <imgB> --diff-out <png>] [--mode dark|light] [--copy-box x0,x1,y0,y1] [--wall-roi ...] [--metal-roi ...] [--lint-only]');
+  if (!a.scene && (!a.still || !a.strip) && (!a.diffA || !a.diffB) && !a.benchPath) {
+    console.error('Usage: node forensic-gate.js [--scene <scene.js>] [--still <png> --strip <png>] [--bench <bench.json> --max-sec-per-frame 7.5] [--diff <imgA> <imgB> --diff-out <png>] [--mode dark|light] [--copy-box x0,x1,y0,y1] [--wall-roi ...] [--metal-roi ...] [--lint-only]');
     process.exit(1);
   }
   (async () => {
@@ -347,6 +404,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       });
       cambi = measureCambi(path.resolve(a.still), { maxCambi: 5.0 });
     }
+    let bench = null;
+    if (a.benchPath) {
+      const benchData = JSON.parse(fs.readFileSync(path.resolve(a.benchPath), 'utf8'));
+      bench = auditBenchSpeed(benchData, { maxSecPerFrame: a.maxSecPerFrame });
+    }
     let pixelDiff = null;
     if (a.diffA && a.diffB) {
       pixelDiff = diffImages(a.diffA, a.diffB, { maxDiffPct: a.maxDiffPct, outDiffPath: a.diffOut });
@@ -355,15 +417,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       ...(staticLint?.errors || []),
       ...(glslang && !glslang.ok ? glslang.errors : []),
       ...(pixels?.errors || []),
-      ...(cambi && !cambi.skipped && !cambi.ok ? [`CAMBI banding ${cambi.cambiMax} > ${cambi.maxCambi}`] : []),
+      ...(cambi && !cambi.skipped && !cambi.ok ? [cambi.error || `CAMBI banding ${cambi.cambiMax} > ${cambi.maxCambi}`] : []),
+      ...(bench && !bench.ok ? bench.errors : []),
       ...(pixelDiff && !pixelDiff.ok ? [pixelDiff.error || `Pixel diff ${pixelDiff.diffPct}% > ${pixelDiff.maxDiffPct}%`] : []),
     ];
     const warnings = [
       ...(staticLint?.warnings || []),
       ...(pixels?.warnings || []),
+      ...(bench?.warnings || []),
       ...(cambi && !cambi.skipped && cambi.ok && cambi.cambiMax > 3.0 ? [`Elevated CAMBI banding ${cambi.cambiMax} (> 3.0)`] : []),
     ];
-    const report = { pass: errors.length === 0, errors, warnings, staticLint, glslang, cambi, pixelDiff, pixels: pixels?.metrics || null };
+    const report = { pass: errors.length === 0, errors, warnings, staticLint, glslang, cambi, bench, pixelDiff, pixels: pixels?.metrics || null };
     console.log(JSON.stringify(report, null, 2));
     if (!report.pass) process.exit(1);
   })().catch((err) => {
