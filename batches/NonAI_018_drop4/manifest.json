@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_018_drop4",
+  "jobs": [
+    {
+      "id": "n18_07_financial_analytics_glowing_area_curves",
+      "engine": "webgl2",
+      "entry": "vector/scene_n18_07_financial_analytics_glowing_area_curves_4k.js",
+      "outputFilename": "Executive financial analytics glowing area curves blue gold 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 7,
+      "wave": 1
+    },
+    {
+      "id": "n18_08_corporate_finance_golden_data_wave_stream",
+      "engine": "webgl2",
+      "entry": "vector/scene_n18_08_corporate_finance_golden_data_wave_stream_4k.js",
+      "outputFilename": "Corporate finance glowing golden data wave particle stream 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 13,
+      "wave": 1
+    }
+  ]
+}
