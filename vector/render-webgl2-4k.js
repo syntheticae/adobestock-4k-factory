@@ -89,8 +89,11 @@ async function run() {
   };
 
   if (STILL_FRAME >= 0) {
+    const syncPx = new Uint8Array(4);
     const t0 = performance.now();
     drawOne(STILL_FRAME, 0.0);
+    // Force synchronous SwiftShader rasterization completion before measuring stillGpuMs
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, syncPx);
     const gpuMs = (performance.now() - t0).toFixed(1);
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     const res = await fetch('/still?gpuMs=' + gpuMs, { method: 'POST', body: blob });
@@ -299,11 +302,35 @@ export async function renderWebgl24k({
     let chrome = null;
     let settled = false;
     let watchdog = null;
+    const killChromeTree = () => {
+      if (!chrome || chrome.killed || !chrome.pid) return;
+      if (process.platform !== 'win32') {
+        const pid = chrome.pid;
+        try { process.kill(-pid, 'SIGTERM'); } catch {
+          try { chrome.kill('SIGTERM'); } catch {}
+        }
+        const tk = setTimeout(() => {
+          try { process.kill(-pid, 'SIGKILL'); } catch {}
+        }, 1500);
+        if (tk.unref) tk.unref();
+      } else {
+        try { chrome.kill(); } catch {}
+      }
+    };
+    const onSig = () => cleanup(new Error('Render interrupted by signal'));
+    const detachSignals = () => {
+      process.removeListener('SIGINT', onSig);
+      process.removeListener('SIGTERM', onSig);
+    };
+    process.once('SIGINT', onSig);
+    process.once('SIGTERM', onSig);
+
     const cleanup = (err) => {
       if (settled) return;
       settled = true;
+      detachSignals();
       if (watchdog) { clearTimeout(watchdog); watchdog = null; }
-      try { if (chrome && !chrome.killed) chrome.kill(); } catch {}
+      killChromeTree();
       try { server.close(); } catch {}
       if (err) {
         try { if (ff) ff.stdin.destroy(); } catch {}
@@ -404,8 +431,9 @@ export async function renderWebgl24k({
         ffDone.then(() => {
           if (settled) return;
           settled = true;
+          detachSignals();
           if (watchdog) { clearTimeout(watchdog); watchdog = null; }
-          try { if (chrome && !chrome.killed) chrome.kill(); } catch {}
+          killChromeTree();
           try { server.close(); } catch {}
           const elapsedSec = Number(((Date.now() - tStartMs) / 1000).toFixed(2));
           const renderedCount = isStill ? 1 : receivedFrames;
@@ -440,7 +468,7 @@ export async function renderWebgl24k({
       chrome = spawn(
         chromeExe,
         buildChromeArgs({ url: `http://127.0.0.1:${port}/`, webgl: true }),
-        { stdio: 'ignore' },
+        { stdio: 'ignore', detached: process.platform !== 'win32' },
       );
       chrome.on('error', cleanup);
     });

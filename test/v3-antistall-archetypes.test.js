@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { lintGlslSource, auditBenchSpeed } from '../src/forensic-gate.js';
+import { lintGlslSource, auditBenchSpeed, quadrantPairLumaDiff, boxDownscaleRgb } from '../src/forensic-gate.js';
 import { validateGlslWithGlslang, resolveGlslangBin } from '../src/glsl-validator.js';
 import { composeOpticsFragmentShader } from '../vector/lib/optics-kit.glsl.js';
 import { runWebgl2Shard } from '../vector/render-webgl2-shard.js';
@@ -105,7 +105,7 @@ test('V3 vector/archetypes/index.json has 6 valid archetypes with existing donor
   const data = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
   assert.equal(data.antiSimilarityPolicy.minAxesChanged, 4);
   assert.equal(data.antiSimilarityPolicy.totalAxes, 6);
-  assert.equal(data.archetypes.length, 6);
+  assert.equal(data.archetypes.length >= 9, true, `expected >= 9 archetypes, got ${data.archetypes.length}`);
   for (const arch of data.archetypes) {
     assert.ok(arch.donors.length >= 1, `${arch.id} missing donors`);
     for (const d of arch.donors) {
@@ -139,4 +139,56 @@ test('V3 fast draft-scale 0.25 renders 540x960 proof for 9:16 scene quickly', as
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('V6 lintGlslSource warns on >=4x custom eval* inline spill but ignores kit primitives', () => {
+  const customSpill = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform float uPhase; uniform float uFlipY;
+out vec4 fragColor;
+float evalHeavyBezel(vec2 p) { return p.x + p.y; }
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float v = evalHeavyBezel(uv) + evalHeavyBezel(uv * 2.0) + evalHeavyBezel(uv * 3.0) + evalHeavyBezel(uv * 4.0);
+  fragColor = vec4(vec3(v), 1.0);
+}`;
+  const resBad = lintGlslSource(customSpill);
+  assert.ok(resBad.warnings.some((w) => /evalHeavyBezel/.test(w)));
+
+  const safePrims = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform float uPhase; uniform float uFlipY;
+out vec4 fragColor;
+float evalSpecularGlideBand(vec2 uv, vec2 d, float c, float w, float p) { return 0.5; }
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float v = evalSpecularGlideBand(uv, vec2(1,0), 1.0, 0.1, uPhase)
+          + evalSpecularGlideBand(uv, vec2(0,1), 1.0, 0.1, uPhase)
+          + evalSpecularGlideBand(uv, vec2(1,1), 1.0, 0.1, uPhase)
+          + evalSpecularGlideBand(uv, vec2(1,-1), 1.0, 0.1, uPhase);
+  fragColor = vec4(vec3(v), 1.0);
+}`;
+  const resSafe = lintGlslSource(safePrims);
+  assert.equal(resSafe.warnings.some((w) => /evalSpecularGlideBand/.test(w)), false);
+});
+
+test('V6 quadrantPairLumaDiff catches T/2 repeat and boxDownscaleRgb halves dims cleanly', () => {
+  const w = 160, h = 160;
+  const buf = Buffer.alloc(w * h * 3);
+  const paintQuad = (q, val) => {
+    const ox = (q % 2) * (w / 2), oy = Math.floor(q / 2) * (h / 2);
+    for (let y = 0; y < h / 2; y++) {
+      for (let x = 0; x < w / 2; x++) {
+        const i = ((oy + y) * w + (ox + x)) * 3;
+        buf[i] = val; buf[i + 1] = val; buf[i + 2] = val;
+      }
+    }
+  };
+  paintQuad(0, 40); paintQuad(2, 40); // identical T/2
+  paintQuad(1, 30); paintQuad(3, 180); // distinct
+  assert.equal(quadrantPairLumaDiff({ width: w, height: h, buf }, 0, 2).mean, 0);
+  assert.ok(quadrantPairLumaDiff({ width: w, height: h, buf }, 1, 3).mean > 100);
+  const half = boxDownscaleRgb({ width: w, height: h, buf }, 2);
+  assert.equal(half.width, 80);
+  assert.equal(half.height, 80);
 });

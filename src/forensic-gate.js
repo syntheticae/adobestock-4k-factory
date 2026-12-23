@@ -42,6 +42,64 @@ function wcagContrast(L1, L2) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+const SAFE_EVAL_PRIMITIVES = new Set([
+  'evalPureSunShaft', 'evalSpecularGlideBand', 'evalSplitMetalGlint',
+  'evalRotatingButterflyAniso', 'evalRotatingRimGlint', 'evalFacetShimmerWave',
+  'evalGrazingDomeArc', 'evalBeerLambert', 'evalFilamentGlow',
+]);
+
+export function boxDownscaleRgb({ width, height, buf }, factor = 2) {
+  const ow = Math.max(1, Math.floor(width / factor));
+  const oh = Math.max(1, Math.floor(height / factor));
+  const out = Buffer.allocUnsafe(ow * oh * 3);
+  const area = factor * factor;
+  for (let y = 0; y < oh; y++) {
+    const sy0 = y * factor;
+    for (let x = 0; x < ow; x++) {
+      const sx0 = x * factor;
+      let r = 0, g = 0, b = 0;
+      for (let dy = 0; dy < factor; dy++) {
+        let row = ((sy0 + dy) * width + sx0) * 3;
+        for (let dx = 0; dx < factor; dx++) {
+          r += buf[row];
+          g += buf[row + 1];
+          b += buf[row + 2];
+          row += 3;
+        }
+      }
+      const oi = (y * ow + x) * 3;
+      out[oi] = Math.round(r / area);
+      out[oi + 1] = Math.round(g / area);
+      out[oi + 2] = Math.round(b / area);
+    }
+  }
+  return { width: ow, height: oh, buf: out };
+}
+
+export function quadrantPairLumaDiff({ width, height, buf }, qA, qB) {
+  const cw = Math.floor(width / 2);
+  const ch = Math.floor(height / 2);
+  const oxA = (qA % 2) * cw, oyA = Math.floor(qA / 2) * ch;
+  const oxB = (qB % 2) * cw, oyB = Math.floor(qB / 2) * ch;
+  const diffs = [];
+  let sum = 0;
+  for (let y = 52; y < ch - 4; y += 2) {
+    for (let x = 4; x < cw - 4; x += 2) {
+      const iA = ((oyA + y) * width + (oxA + x)) * 3;
+      const iB = ((oyB + y) * width + (oxB + x)) * 3;
+      const lA = 0.299 * buf[iA] + 0.587 * buf[iA + 1] + 0.114 * buf[iA + 2];
+      const lB = 0.299 * buf[iB] + 0.587 * buf[iB + 1] + 0.114 * buf[iB + 2];
+      const d = Math.abs(lA - lB);
+      diffs.push(d);
+      sum += d;
+    }
+  }
+  diffs.sort((a, b) => a - b);
+  const mean = diffs.length ? sum / diffs.length : 0;
+  const p98 = diffs.length ? diffs[Math.floor(diffs.length * 0.98)] : 0;
+  return { mean: Number(mean.toFixed(3)), p98: Number(p98.toFixed(3)) };
+}
+
 function laplacianHF({ width, height, buf }) {
   let sum = 0;
   let cnt = 0;
@@ -87,17 +145,20 @@ export function lintGlslSource(glsl) {
     }
   });
 
-  // Detect duplicate heavy shade*() calls inside main() (ANGLE/SwiftShader LLVM inline spill!)
+  // Detect duplicate heavy shade*() (>=3x) or custom eval*() (>=4x) calls inside main() (ANGLE/SwiftShader LLVM inline spill!)
   const mainIdx = src.indexOf('void main()');
   if (mainIdx >= 0) {
     const mainBody = src.slice(mainIdx);
     const callCounts = {};
-    for (const m of mainBody.matchAll(/\b(shade[A-Za-z0-9_]*)\s*\(/g)) {
-      callCounts[m[1]] = (callCounts[m[1]] || 0) + 1;
+    for (const m of mainBody.matchAll(/\b((?:shade|eval)[A-Za-z0-9_]*)\s*\(/g)) {
+      const fn = m[1];
+      if (SAFE_EVAL_PRIMITIVES.has(fn)) continue;
+      callCounts[fn] = (callCounts[fn] || 0) + 1;
     }
     for (const [fn, count] of Object.entries(callCounts)) {
-      if (count >= 3) {
-        warnings.push(`LLVM spill risk: ${fn}() is called ${count}x inside main() — refactor to single-dispatch (<= 1-2x)`);
+      const isShade = fn.startsWith('shade');
+      if ((isShade && count >= 3) || (!isShade && count >= 4)) {
+        warnings.push(`LLVM spill risk: ${fn}() is called ${count}x inside main() — refactor to single-dispatch (<= ${isShade ? '1-2x' : '2-3x'})`);
       }
     }
   }
@@ -248,13 +309,19 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
   }
 
   const isPortrait = height > width;
-  const s1080 = decodeRgb(stillPath, isPortrait ? '1080:1920' : '1920:1080');
-  const s540 = decodeRgb(stillPath, isPortrait ? '540:960' : '960:540');
+  const s1080 = (width >= 4 && height >= 4)
+    ? boxDownscaleRgb(still, 2)
+    : decodeRgb(stillPath, isPortrait ? '1080:1920' : '1920:1080');
+  const s540 = (s1080.width >= 4 && s1080.height >= 4)
+    ? boxDownscaleRgb(s1080, 2)
+    : decodeRgb(stillPath, isPortrait ? '540:960' : '960:540');
   const hf4k = Number(laplacianHF(still).toFixed(2));
   const hf1080 = Number(laplacianHF(s1080).toFixed(2));
   const hf540 = Number(laplacianHF(s540).toFixed(2));
 
   const strip = decodeRgb(stripPath);
+  const q02Diff = quadrantPairLumaDiff(strip, 0, 2);
+  const q13Diff = quadrantPairLumaDiff(strip, 1, 3);
   const cw = strip.width / 2;
   const ch = strip.height / 2;
   const textLum = mode === 'light' ? relLum(0x1e, 0x1a, 0x17) : relLum(255, 255, 255);
@@ -308,6 +375,9 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
   if (parityP95Pct > 11.0) warnings.push(`4-quadrant p95 parity ${parityP95Pct}% > 11.0%`);
   if (qCenterStd.some((v) => v < 3.5)) warnings.push(`Low copy-space texture variance qCenterStd=[${qCenterStd.join(', ')}] (risk of flat void)`);
   if (hf540 > hf4k * 3.0 && hf540 > 12.0) warnings.push(`Potential downscale moire: hf4k=${hf4k} -> hf540=${hf540}`);
+  if ((q02Diff.mean < 1.0 && q02Diff.p98 < 4.0) || (q13Diff.mean < 1.0 && q13Diff.p98 < 4.0)) {
+    errors.push(`T/2 half-period loop repetition detected (Q0-Q2 mean=${q02Diff.mean}/p98=${q02Diff.p98}, Q1-Q3 mean=${q13Diff.mean}/p98=${q13Diff.p98})`);
+  }
   if (wallAnisotropy && (wallAnisotropy.dyOverDx > 1.45 || wallAnisotropy.detrendedRowRange > 5.5)) {
     errors.push(`Wall scanline/corduroy chatter: dy/dx=${wallAnisotropy.dyOverDx}, rowRange=${wallAnisotropy.detrendedRowRange}`);
   }
@@ -336,6 +406,10 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
       hf4k,
       hf1080,
       hf540,
+      tHalfDiffQ02: q02Diff.mean,
+      tHalfDiffQ13: q13Diff.mean,
+      tHalfP98Q02: q02Diff.p98,
+      tHalfP98Q13: q13Diff.p98,
       ...(wallAnisotropy ? { wallAnisotropy } : {}),
       ...(metalDynamicRange ? { metalDynamicRange } : {}),
     },

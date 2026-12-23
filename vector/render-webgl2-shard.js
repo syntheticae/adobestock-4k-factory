@@ -22,6 +22,7 @@ function parseCli(argv) {
     stripOut: '',
     cropOut: '',
     crops: '',
+    previewOut: '',
     benchOut: '',
     jobId: '',
     draftScale: 1,
@@ -45,6 +46,7 @@ function parseCli(argv) {
     else if (k === '--strip-out') args.stripOut = argv[++i];
     else if (k === '--crop-out') args.cropOut = argv[++i];
     else if (k === '--crops') args.crops = argv[++i];
+    else if (k === '--preview-out') args.previewOut = argv[++i];
     else if (k === '--bench-out') args.benchOut = argv[++i];
     else if (k === '--job-id') args.jobId = argv[++i];
     else if (k === '--draft-scale') args.draftScale = Number(argv[++i]);
@@ -121,6 +123,16 @@ export async function runWebgl2Shard(opts) {
     const uniqueFramesRendered = opts.stripOut
       ? new Set([stillFrame, ...stripFrames]).size
       : 1;
+    let previewPath = '';
+    if (scale >= 0.99 || opts.previewOut) {
+      const stillAbs = path.resolve(opts.out);
+      const dir = path.dirname(stillAbs);
+      const stem = path.basename(stillAbs, path.extname(stillAbs)).replace(/_still$/i, '');
+      previewPath = opts.previewOut ? path.resolve(opts.previewOut) : path.join(dir, `${stem}_preview_1080p.jpg`);
+      fs.mkdirSync(path.dirname(previewPath), { recursive: true });
+      const targetScale = proofW >= proofH ? '1920:1080' : '1080:1920';
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', stillAbs, '-vf', `scale=${targetScale}:flags=lanczos`, '-q:v', '4', previewPath]);
+    }
     const bench = {
       jobId: opts.jobId || meta.id || path.basename(sceneAbs, '.js'),
       mode: 'proof',
@@ -137,7 +149,7 @@ export async function runWebgl2Shard(opts) {
       fs.mkdirSync(path.dirname(path.resolve(opts.benchOut)), { recursive: true });
       fs.writeFileSync(opts.benchOut, JSON.stringify(bench, null, 2));
     }
-    return { ...res, bench, ...(Object.keys(cropPaths).length ? { cropPaths } : {}) };
+    return { ...res, bench, ...(previewPath ? { previewPath } : {}), ...(Object.keys(cropPaths).length ? { cropPaths } : {}) };
   }
 
   const endFrame = opts.endFrame >= 0 ? opts.endFrame : frames - 1;
