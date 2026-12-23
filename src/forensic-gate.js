@@ -312,7 +312,7 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
     errors.push(`Wall scanline/corduroy chatter: dy/dx=${wallAnisotropy.dyOverDx}, rowRange=${wallAnisotropy.detrendedRowRange}`);
   }
   if (metalDynamicRange && metalDynamicRange.ratio < 3.0) {
-    errors.push(`Unshadowed flat metal hardware: dynamic range ${metalDynamicRange.ratio}x < 3.0x`);
+    errors.push(`Low metal tonal range ${metalDynamicRange.ratio}x < 3.0x (increase specular/aniso contrast or motivated key light)`);
   }
 
   return {

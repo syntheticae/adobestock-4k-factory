@@ -47,9 +47,10 @@ vec3 applyFilmicDither(vec3 linearCol, vec2 px, float exposure) {
 `;
 
 export const GLSL_SKYLIGHT = `
-// Pure [0.0..1.0] direct-sun architectural skylight shaft with physical 3D Z-parallax.
-// CRITICAL LAW: Pass pure directSun [0..1] (ZERO lifted ambient floor!) into ALL metallic hardware IBLs
-// so gold/brass/silver plunges into deep shadow and ignites in sunlit shafts (>= 4.5x-9x swing).
+// L6_ARCHITECTURAL_SUNBEAM — Pure [0.0..1.0] direct-sun architectural skylight shaft with physical 3D Z-parallax.
+// SCOPED RULE (V5): Use ONLY on literal sunlit architectural walls, wood paneling, stone, and louvers (HARD CAP: <= 2/8 per batch).
+// NEVER put linear gobo shadows on watch dials/CNC, silk/velvet, dark sculptures, optical glass, filigree, science, or finance.
+// When L6 IS motivated, pass pure directSun [0..1] into architectural hardware IBLs for >= 4.5x-9x sunlit swing.
 float evalPureSunShaft(vec2 uv, float zHeight, vec3 Lkey, float cycles, float phase, out float lightCoord) {
   float tNorm = phase / TAU;
   vec2 uvProj = uv - (Lkey.xy / max(Lkey.z, 0.42)) * zHeight * 0.48;
@@ -61,6 +62,48 @@ float evalPureSunShaft(vec2 uv, float zHeight, vec3 Lkey, float cycles, float ph
   float shaft    = clamp(max(mainBeam, secSlit), 0.0, 1.0);
   float vertEnv  = 0.88 + 0.12 * exp(-pow((uvProj.y - 0.10) * 1.8, 2.0));
   return clamp(shaft * vertEnv, 0.0, 1.0);
+}
+`;
+
+export const GLSL_SPECULAR_GLIDE = `
+// L1_SPECULAR_GLIDE — Smooth periodic traveling specular sheen (zero dark shadow bar, exact SSIM==1.0 loop).
+// Derived from classic N11-N15 filigree/arc/wave donors (n11_02, n12_09, n12_15, n15_01).
+float evalSpecularGlideBand(vec2 uv, vec2 sweepDir, float cycles, float width, float phase) {
+  float c = dot(uv, normalize(sweepDir)) * cycles - phase / TAU;
+  float d = abs(fract(c + 0.5) - 0.5);
+  return exp(-(d * d) / max(width * width, 1e-4));
+}
+
+// Split-metalness sheen: illuminates ONLY carved metal/bevel/filigree while keeping dark enamel/velvet/stone clean & un-fogged.
+vec3 evalSplitMetalGlint(vec3 metalBase, vec3 metalBright, float glide, float bevelMask, float fresnel) {
+  return metalBase * (0.35 + 0.65 * clamp(fresnel, 0.0, 1.0))
+       + metalBright * (clamp(glide, 0.0, 1.0) * (0.55 + 0.45 * clamp(bevelMask, 0.0, 1.0)));
+}
+`;
+
+export const GLSL_HOROLOGY_ROTATING = `
+// L2_ROTATING_HOROLOGY — Seam-free 360 deg rotating twin-opposing butterfly sunray sweep (ZERO linear gobo shadow).
+// Derived from classic horology donors (n14_05, n15_04). Use integer lobes (e.g. 2.0) and integer uPhase harmonics.
+float evalRotatingButterflyAniso(float theta, float phase, float lobes, float sharpness) {
+  float c = cos((theta - phase) * lobes);
+  return pow(clamp(0.5 + 0.5 * c, 0.0, 1.0), max(sharpness, 1.0));
+}
+
+// Rotating directional chamfer/bezel glint locked to horology key azimuth.
+float evalRotatingRimGlint(float theta, float phase, float sharpness) {
+  return pow(clamp(0.5 + 0.5 * cos(theta - phase), 0.0, 1.0), max(sharpness, 1.0));
+}
+`;
+
+export const GLSL_FACET_SHIMMER = `
+// L4_MICRO_FACET_SHIMMER — Organic liquid diagonal shimmer wave across sequins, mosaics, and micro-facets.
+// Derived from classic sequin shimmer wall donor (n12_11). Exact integer uPhase closure, C1 smooth rolloff.
+float evalFacetShimmerWave(vec2 uv, vec2 cellHash, float phase) {
+  float waveCoord = (uv.x * 0.82 - uv.y * 0.42 + 0.14 * sin(uv.y * 5.0 + phase)) * 1.0 - phase / TAU;
+  float d = abs(fract(waveCoord + 0.5) - 0.5);
+  float env = exp(-(d * d) / 0.032);
+  float micro = 0.55 + 0.45 * sin(phase * 2.0 + cellHash.x * TAU + cellHash.y * 6.28318);
+  return env * micro;
 }
 `;
 
