@@ -1,0 +1,17 @@
+{
+  "batchId": "NonAI_020_drop5",
+  "jobs": [
+    {
+      "id": "n20_09_smoky_quartz_crystal_bronze_prism",
+      "engine": "webgl2",
+      "entry": "vector/scene_n20_09_smoky_quartz_crystal_bronze_prism_4k.js",
+      "outputFilename": "Luxury dark smoky quartz faceted crystal bronze prism wall 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 20,
+      "wave": 1
+    }
+  ]
+}
