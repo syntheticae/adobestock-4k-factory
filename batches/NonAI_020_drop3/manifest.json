@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_020_drop3",
+  "jobs": [
+    {
+      "id": "n20_05_frosted_champagne_fluted_glass_pearl",
+      "engine": "webgl2",
+      "entry": "vector/scene_n20_05_frosted_champagne_fluted_glass_pearl_4k.js",
+      "outputFilename": "Luxury frosted champagne architectural fluted glass pearl 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 12,
+      "wave": 1
+    },
+    {
+      "id": "n20_06_garnet_mahogany_velvet_satin_gold_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n20_06_garnet_mahogany_velvet_satin_gold_vertical_4k.js",
+      "outputFilename": "Luxury deep garnet mahogany velvet satin folds gold vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 8,
+      "wave": 1
+    }
+  ]
+}
