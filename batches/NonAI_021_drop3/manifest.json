@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_021_drop3",
+  "jobs": [
+    {
+      "id": "n21_05_corporate_strategy_sapphire_bronze_gauge",
+      "engine": "webgl2",
+      "entry": "vector/scene_n21_05_corporate_strategy_sapphire_bronze_gauge_4k.js",
+      "outputFilename": "Corporate strategy dark sapphire bronze precision gauge dial 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1
+    },
+    {
+      "id": "n21_06_capital_flow_emerald_gold_bar_horizon",
+      "engine": "webgl2",
+      "entry": "vector/scene_n21_06_capital_flow_emerald_gold_bar_horizon_4k.js",
+      "outputFilename": "Corporate capital flow emerald gold glowing bar horizon 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1
+    }
+  ]
+}
