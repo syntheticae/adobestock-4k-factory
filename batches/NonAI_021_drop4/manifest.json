@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_021_drop4",
+  "jobs": [
+    {
+      "id": "n21_07_fintech_slate_teal_kinetic_matrix_tiles",
+      "engine": "webgl2",
+      "entry": "vector/scene_n21_07_fintech_slate_teal_kinetic_matrix_tiles_4k.js",
+      "outputFilename": "Corporate fintech dark slate teal kinetic matrix tiles 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 8,
+      "wave": 1
+    },
+    {
+      "id": "n21_08_monochrome_financial_silver_trend_curves",
+      "engine": "webgl2",
+      "entry": "vector/scene_n21_08_monochrome_financial_silver_trend_curves_4k.js",
+      "outputFilename": "Monochrome financial analytics glowing silver trend curves 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 12,
+      "wave": 1
+    }
+  ]
+}
