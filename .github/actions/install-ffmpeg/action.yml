@@ -1,0 +1,61 @@
+name: Install FFmpeg (Cached Official Ubuntu .deb)
+description: Restores cached official Ubuntu ffmpeg .deb packages and installs offline, with mirror fallback.
+
+inputs:
+  cache-key:
+    description: 'Cache key produced by plan job (ImageOS-ImageVersion)'
+    required: true
+  verify-chrome:
+    description: 'Whether to verify google-chrome / chromium-browser after install'
+    required: false
+    default: 'false'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Restore FFmpeg .deb cache
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/.cache/ffmpeg-debs
+        key: ${{ inputs.cache-key }}
+
+    - name: Install FFmpeg Offline (with fallback)
+      shell: bash
+      run: |
+        set -e
+        if ! command -v ffmpeg >/dev/null 2>&1; then
+          if compgen -G "$HOME/.cache/ffmpeg-debs/*.deb" >/dev/null; then
+            DEB_COUNT=$(ls -1 "$HOME/.cache/ffmpeg-debs/"*.deb | wc -l)
+            echo "Installing $DEB_COUNT cached official Ubuntu .deb packages offline..."
+            sudo DEBIAN_FRONTEND=noninteractive apt-get -qq install -y --no-download --no-install-recommends \
+              -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+              "$HOME"/.cache/ffmpeg-debs/*.deb \
+              || (sudo DEBIAN_FRONTEND=noninteractive dpkg -i --force-confdef --force-confold "$HOME"/.cache/ffmpeg-debs/*.deb; sudo DEBIAN_FRONTEND=noninteractive dpkg --configure -a) \
+              || true
+          fi
+        fi
+
+        if ! command -v ffmpeg >/dev/null 2>&1; then
+          echo "Cache miss or offline install incomplete; falling back to apt-get..." >&2
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+          APT_OPTS="-o Acquire::ForceIPv4=true -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=3 -o DPkg::Lock::Timeout=60"
+          for attempt in 1 2 3; do
+            if [ "$attempt" -ge 2 ]; then
+              echo "Switching Ubuntu apt mirror from azure.archive.ubuntu.com to archive.ubuntu.com..." >&2
+              for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do
+                [ -f "$f" ] && sudo sed -i 's|http://azure\.archive\.ubuntu\.com/ubuntu|http://archive.ubuntu.com/ubuntu|g' "$f" || true
+              done
+            fi
+            if timeout 60 sudo apt-get $APT_OPTS -qq update && timeout 120 sudo DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS -qq install -y --no-install-recommends -f ffmpeg; then
+              break
+            fi
+            echo "apt fallback attempt $attempt failed/timed out, retrying..." >&2
+            sudo dpkg --configure -a || true
+            sleep 3
+          done
+        fi
+
+        ffmpeg -version | head -n 1
+        if [ "${{ inputs.verify-chrome }}" = "true" ]; then
+          google-chrome --version || chromium-browser --version
+        fi

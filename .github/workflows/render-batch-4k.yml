@@ -54,11 +54,72 @@ jobs:
       has_blender: ${{ steps.expand.outputs.has_blender }}
       has_wave1_videos: ${{ steps.expand.outputs.has_wave1_videos }}
       has_wave2_videos: ${{ steps.expand.outputs.has_wave2_videos }}
+      ffmpeg_cache_key: ${{ steps.ffmpeg-key.outputs.key }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - id: ffmpeg-key
+        name: Compute Runner FFmpeg Cache Key
+        run: echo "key=ffmpeg-apt-debs-${ImageOS:-ubuntu}-${ImageVersion:-latest}-v1" >> "$GITHUB_OUTPUT"
+      - id: cache-ffmpeg-debs
+        name: Cache Official Ubuntu FFmpeg .deb Archive
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ffmpeg-debs
+          key: ${{ steps.ffmpeg-key.outputs.key }}
+      - name: Download & Verify Official Ubuntu FFmpeg .deb Archive (1x on cache miss)
+        if: steps.cache-ffmpeg-debs.outputs.cache-hit != 'true'
+        timeout-minutes: 6
+        run: |
+          set -e
+          mkdir -p "$HOME/.cache/ffmpeg-debs"
+          if command -v ffmpeg >/dev/null 2>&1; then
+            touch "$HOME/.cache/ffmpeg-debs/.preinstalled"
+            ffmpeg -version | head -n 1
+            exit 0
+          fi
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+          sudo apt-get clean
+          APT_OPTS="-o Acquire::ForceIPv4=true -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=3 -o DPkg::Lock::Timeout=60"
+          DOWNLOADED=0
+          for attempt in 1 2 3; do
+            if [ "$attempt" -ge 2 ]; then
+              echo "Switching Ubuntu apt mirror from azure.archive.ubuntu.com to archive.ubuntu.com..." >&2
+              for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do
+                [ -f "$f" ] && sudo sed -i 's|http://azure\.archive\.ubuntu\.com/ubuntu|http://archive.ubuntu.com/ubuntu|g' "$f" || true
+              done
+            fi
+            if timeout 60 sudo apt-get $APT_OPTS -qq update && timeout 180 sudo DEBIAN_FRONTEND=noninteractive apt-get $APT_OPTS -qq install -d -y --no-install-recommends ffmpeg; then
+              DOWNLOADED=1
+              break
+            fi
+            echo "apt download attempt $attempt failed/timed out, retrying..." >&2
+            sudo dpkg --configure -a || true
+            sleep 3
+          done
+          if [ "$DOWNLOADED" != "1" ]; then
+            echo "Failed to download official Ubuntu ffmpeg .deb packages after 3 attempts." >&2
+            exit 1
+          fi
+          rm -f "$HOME/.cache/ffmpeg-debs/"*.deb
+          cp /var/cache/apt/archives/*.deb "$HOME/.cache/ffmpeg-debs/"
+          DEB_COUNT=$(ls -1 "$HOME/.cache/ffmpeg-debs/"*.deb | wc -l)
+          if [ "$DEB_COUNT" -eq 0 ]; then
+            echo "No .deb packages found in /var/cache/apt/archives." >&2
+            exit 1
+          fi
+          echo "Cached $DEB_COUNT official Ubuntu .deb packages; verifying offline install..."
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -qq install -y --no-download --no-install-recommends \
+            -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+            "$HOME"/.cache/ffmpeg-debs/*.deb
+          ffmpeg -version | head -n 1
+          if ffmpeg -hide_banner -filters | grep -q '\blibvmaf\b'; then
+            echo "libvmaf=OK"
+          else
+            echo "::warning::libvmaf filter not found in cached ffmpeg build"
+          fi
       - id: expand
         env:
           BATCH_ID: ${{ inputs.batch_id }}
@@ -119,21 +180,10 @@ jobs:
         run: npm ci
       - name: Install FFmpeg & Verify Chrome
         timeout-minutes: 5
-        run: |
-          if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
-            APT_OPTS="-o Acquire::ForceIPv4=true -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=3 -o DPkg::Lock::Timeout=60"
-            for attempt in 1 2 3; do
-              if timeout 50 sudo apt-get $APT_OPTS -qq update && timeout 90 sudo apt-get $APT_OPTS -qq install -y ffmpeg; then
-                break
-              fi
-              echo "apt attempt $attempt failed/timed out, retrying..." >&2
-              sudo dpkg --configure -a || true
-              sleep 3
-            done
-          fi
-          google-chrome --version || chromium-browser --version
-          ffmpeg -version | head -n 1
+        uses: ./.github/actions/install-ffmpeg
+        with:
+          cache-key: ${{ needs.plan.outputs.ffmpeg_cache_key }}
+          verify-chrome: 'true'
       - name: Render & Encrypt Web Shard (${{ matrix.shard.jobId }} #${{ matrix.shard.shardIndex }})
         env:
           SHARD_JSON: ${{ toJson(matrix.shard) }}
@@ -272,20 +322,9 @@ jobs:
           path: downloaded_shards
       - name: Install FFmpeg
         timeout-minutes: 5
-        run: |
-          if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
-            APT_OPTS="-o Acquire::ForceIPv4=true -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=3 -o DPkg::Lock::Timeout=60"
-            for attempt in 1 2 3; do
-              if timeout 50 sudo apt-get $APT_OPTS -qq update && timeout 90 sudo apt-get $APT_OPTS -qq install -y ffmpeg; then
-                break
-              fi
-              echo "apt attempt $attempt failed/timed out, retrying..." >&2
-              sudo dpkg --configure -a || true
-              sleep 3
-            done
-          fi
-          ffmpeg -version | head -n 1
+        uses: ./.github/actions/install-ffmpeg
+        with:
+          cache-key: ${{ needs.plan.outputs.ffmpeg_cache_key }}
       - name: Decrypt Shards, Master Wave 1 Video (${{ matrix.video.jobId }}) & Encrypt Outputs
         env:
           BATCH_ID: ${{ needs.plan.outputs.batch_id }}
@@ -518,20 +557,9 @@ jobs:
           path: downloaded_bshards
       - name: Install FFmpeg
         timeout-minutes: 5
-        run: |
-          if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
-            APT_OPTS="-o Acquire::ForceIPv4=true -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=3 -o DPkg::Lock::Timeout=60"
-            for attempt in 1 2 3; do
-              if timeout 50 sudo apt-get $APT_OPTS -qq update && timeout 90 sudo apt-get $APT_OPTS -qq install -y ffmpeg; then
-                break
-              fi
-              echo "apt attempt $attempt failed/timed out, retrying..." >&2
-              sudo dpkg --configure -a || true
-              sleep 3
-            done
-          fi
-          ffmpeg -version | head -n 1
+        uses: ./.github/actions/install-ffmpeg
+        with:
+          cache-key: ${{ needs.plan.outputs.ffmpeg_cache_key }}
       - name: Decrypt Shards, Master Wave 2 Video (${{ matrix.video.jobId }}) & Encrypt Outputs
         env:
           BATCH_ID: ${{ needs.plan.outputs.batch_id }}
