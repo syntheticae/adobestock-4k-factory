@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_021_drop2",
+  "jobs": [
+    {
+      "id": "n21_03_financial_volatility_blue_crimson_spectrum",
+      "engine": "webgl2",
+      "entry": "vector/scene_n21_03_financial_volatility_blue_crimson_spectrum_4k.js",
+      "outputFilename": "Financial volatility glowing blue crimson wave spectrum dark 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 11,
+      "wave": 1
+    },
+    {
+      "id": "n21_04_corporate_royal_blue_gold_stepped_blocks",
+      "engine": "webgl2",
+      "entry": "vector/scene_n21_04_corporate_royal_blue_gold_stepped_blocks_vertical_4k.js",
+      "outputFilename": "Corporate wealth dark royal blue gold stepped blocks vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 9,
+      "wave": 1
+    }
+  ]
+}
