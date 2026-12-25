@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_023_drop1",
+  "jobs": [
+    {
+      "id": "n23_01_fintech_obsidian_amber_hexagon_matrix",
+      "engine": "webgl2",
+      "entry": "vector/scene_n23_01_fintech_obsidian_amber_hexagon_matrix_4k.js",
+      "outputFilename": "Corporate fintech dark obsidian amber hexagon grid matrix 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1
+    },
+    {
+      "id": "n23_02_vertical_fintech_cobalt_gold_growth_bars",
+      "engine": "webgl2",
+      "entry": "vector/scene_n23_02_vertical_fintech_cobalt_gold_growth_bars_4k.js",
+      "outputFilename": "Vertical fintech dark cobalt gold glowing growth bars 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1
+    }
+  ]
+}
