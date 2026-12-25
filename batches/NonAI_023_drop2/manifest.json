@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_023_drop2",
+  "jobs": [
+    {
+      "id": "n23_03_monochrome_titanium_radial_telemetry_gauge",
+      "engine": "webgl2",
+      "entry": "vector/scene_n23_03_monochrome_titanium_radial_telemetry_gauge_4k.js",
+      "outputFilename": "Monochrome corporate dark titanium radial telemetry gauge 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 11,
+      "wave": 1
+    },
+    {
+      "id": "n23_04_global_economy_burgundy_amber_market_curves",
+      "engine": "webgl2",
+      "entry": "vector/scene_n23_04_global_economy_burgundy_amber_market_curves_4k.js",
+      "outputFilename": "Global economy dark burgundy amber luminous market curves 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 9,
+      "wave": 1
+    }
+  ]
+}
