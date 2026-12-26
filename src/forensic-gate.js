@@ -46,6 +46,7 @@ const SAFE_EVAL_PRIMITIVES = new Set([
   'evalPureSunShaft', 'evalSpecularGlideBand', 'evalSplitMetalGlint',
   'evalRotatingButterflyAniso', 'evalRotatingRimGlint', 'evalFacetShimmerWave',
   'evalGrazingDomeArc', 'evalBeerLambert', 'evalFilamentGlow',
+  'evalOpticalHalation', 'evalAnalogFilmOptics',
 ]);
 
 export function boxDownscaleRgb({ width, height, buf }, factor = 2) {
@@ -118,32 +119,35 @@ function laplacianHF({ width, height, buf }) {
   return sum / Math.max(1, cnt);
 }
 
-export function lintGlslSource(glsl) {
+export function lintGlslSource(glsl, { profile = 'pbr_loop' } = {}) {
   const errors = [];
   const warnings = [];
   const src = String(glsl || '');
+  const isProgressive = profile === 'progressive_utility' || /\/\/\s*non-loop-progressive\b/i.test(src);
 
   if (!src.includes('#version 300 es')) errors.push('Missing #version 300 es header');
   if (!/\buFlipY\b/.test(src)) errors.push('Missing uFlipY uniform (prevents upside-down MP4 output)');
 
   // Detect non-integer phase multipliers inside sin/cos/fract (breaks SSIM == 1.0 seamless loop!)
   const lines = src.split(/\r?\n/);
-  lines.forEach((rawLine, i) => {
-    const line = rawLine.replace(/\/\/.*$/, '');
-    if (/cyclic-symmetry/i.test(rawLine)) return;
-    const mulMatch = line.match(/\b(?:uPhase|phase)\s*\*\s*([0-9]*\.[0-9]+)\b/)
-      || line.match(/\b([0-9]*\.[0-9]+)\s*\*\s*(?:uPhase|phase)\b/);
-    if (mulMatch) {
-      const num = Number(mulMatch[1]);
-      if (Number.isFinite(num) && Math.abs(num - Math.round(num)) > 1e-4) {
-        errors.push(`Line ${i + 1}: Non-integer phase multiplier (${num}) breaks exact 2pi loop SSIM==1.0`);
+  if (!isProgressive) {
+    lines.forEach((rawLine, i) => {
+      const line = rawLine.replace(/\/\/.*$/, '');
+      if (/cyclic-symmetry/i.test(rawLine)) return;
+      const mulMatch = line.match(/\b(?:uPhase|phase)\s*\*\s*([0-9]*\.[0-9]+)\b/)
+        || line.match(/\b([0-9]*\.[0-9]+)\s*\*\s*(?:uPhase|phase)\b/);
+      if (mulMatch) {
+        const num = Number(mulMatch[1]);
+        if (Number.isFinite(num) && Math.abs(num - Math.round(num)) > 1e-4) {
+          errors.push(`Line ${i + 1}: Non-integer phase multiplier (${num}) breaks exact 2pi loop SSIM==1.0`);
+        }
       }
-    }
-    const divMatch = line.match(/\b(?:uPhase|phase)\s*\/\s*([0-9]+(?:\.[0-9]+)?)\b/);
-    if (divMatch && !/\/\s*TAU\b/.test(line)) {
-      warnings.push(`Line ${i + 1}: Division on uPhase (/${divMatch[1]}) — ensure exact rotational symmetry & add // cyclic-symmetry`);
-    }
-  });
+      const divMatch = line.match(/\b(?:uPhase|phase)\s*\/\s*([0-9]+(?:\.[0-9]+)?)\b/);
+      if (divMatch && !/\/\s*TAU\b/.test(line)) {
+        warnings.push(`Line ${i + 1}: Division on uPhase (/${divMatch[1]}) — ensure exact rotational symmetry & add // cyclic-symmetry`);
+      }
+    });
+  }
 
   // Detect duplicate heavy shade*() (>=3x) or custom eval*() (>=4x) calls inside main() (ANGLE/SwiftShader LLVM inline spill!)
   const mainIdx = src.indexOf('void main()');
@@ -187,7 +191,7 @@ export function lintGlslSource(glsl) {
   }
 
   // Warning: all trigonometric uPhase/phase references use even multipliers (>=2x) -> risk of T/2 repetition
-  const trigPhaseMatches = [...stripped.matchAll(/(?:sin|cos|fract)\s*\(([^;\n)]*\b(?:uPhase|phase)\b[^;\n)]*)\)/g)];
+  const trigPhaseMatches = isProgressive ? [] : [...stripped.matchAll(/(?:sin|cos|fract)\s*\(([^;\n)]*\b(?:uPhase|phase)\b[^;\n)]*)\)/g)];
   if (trigPhaseMatches.length > 0) {
     const hasEven = trigPhaseMatches.some((m) => /\b(?:uPhase|phase)\s*\*\s*(?:[2468]|\d*[02468])(?:\.0+)?\b|\b(?:[2468]|\d*[02468])(?:\.0+)?\s*\*\s*(?:uPhase|phase)\b/.test(m[1]));
     const hasOddOrUnit = trigPhaseMatches.some((m) => {
@@ -292,14 +296,28 @@ function measureMetalRange({ width, height, buf }, roiNorm) {
   };
 }
 
-export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox = [0.22, 0.78, 0.14, 0.86], wallRoi = null, metalRoi = null }) {
+export function auditProofPixels({
+  stillPath,
+  stripPath,
+  mode = 'dark',
+  profile = 'pbr_loop',
+  overlayBg = 'none',
+  loop = true,
+  copyBox = [0.22, 0.78, 0.14, 0.86],
+  wallRoi = null,
+  metalRoi = null,
+}) {
   const still = decodeRgb(stillPath);
   const { width, height, buf } = still;
-  let clip252 = 0, ymin = 255, ymax = 0, sumY = 0, sumSat = 0;
+  let clip252 = 0, ymin = 255, ymax = 0, sumY = 0, sumSat = 0, activePx = 0;
   const totalPx = width * height;
+  const lumaHist = new Uint32Array(256);
   for (let i = 0; i < buf.length; i += 3) {
     const r = buf[i], g = buf[i + 1], b = buf[i + 2];
     const y = 0.299 * r + 0.587 * g + 0.114 * b;
+    const yi = Math.max(0, Math.min(255, Math.round(y)));
+    lumaHist[yi]++;
+    if (y >= 16) activePx++;
     if (r > 252 || g > 252 || b > 252) clip252++;
     if (y < ymin) ymin = y;
     if (y > ymax) ymax = y;
@@ -307,6 +325,19 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
     sumSat += mx > 0 ? (mx - mn) / mx : 0;
   }
+  const histPercentile = (pct) => {
+    const target = totalPx * pct;
+    let acc = 0;
+    for (let v = 0; v < 256; v++) {
+      acc += lumaHist[v];
+      if (acc >= target) return v;
+    }
+    return 255;
+  };
+  const p05Luma = histPercentile(0.05);
+  const p95Luma = histPercentile(0.95);
+  const p98Luma = histPercentile(0.98);
+  const activePixelsPct = Number(((activePx / Math.max(1, totalPx)) * 100).toFixed(2));
 
   const isPortrait = height > width;
   const s1080 = (width >= 4 && height >= 4)
@@ -322,10 +353,15 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
   const strip = decodeRgb(stripPath);
   const q02Diff = quadrantPairLumaDiff(strip, 0, 2);
   const q13Diff = quadrantPairLumaDiff(strip, 1, 3);
+  const q01Diff = quadrantPairLumaDiff(strip, 0, 1);
+  const q12Diff = quadrantPairLumaDiff(strip, 1, 2);
+  const q23Diff = quadrantPairLumaDiff(strip, 2, 3);
   const cw = strip.width / 2;
   const ch = strip.height / 2;
-  const textLum = mode === 'light' ? relLum(0x1e, 0x1a, 0x17) : relLum(255, 255, 255);
-  const qMeans = [], qP95s = [], qWcagP05 = [], qCenterMean = [], qCenterStd = [];
+  const whiteLum = relLum(255, 255, 255);
+  const darkLum = relLum(0x1e, 0x1a, 0x17);
+  const textLum = mode === 'light' ? darkLum : whiteLum;
+  const qMeans = [], qP05s = [], qP95s = [], qWcagP05 = [], qCenterMean = [], qCenterStd = [];
 
   for (let q = 0; q < 4; q++) {
     const ox = (q % 2) * cw;
@@ -341,7 +377,11 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
         ys.push(lum);
         if (x >= x0 && x <= x1 && y >= y0 && y <= y1) {
           cYs.push(lum);
-          copyWcag.push(wcagContrast(relLum(r, g, b), textLum));
+          const rl = relLum(r, g, b);
+          const cVal = mode === 'vibrant'
+            ? Math.max(wcagContrast(rl, whiteLum), wcagContrast(rl, darkLum))
+            : wcagContrast(rl, textLum);
+          copyWcag.push(cVal);
         }
       }
     }
@@ -351,6 +391,7 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
     const cMean = cYs.reduce((a, b) => a + b, 0) / Math.max(1, cYs.length);
     const cVar = cYs.reduce((a, b) => a + (b - cMean) ** 2, 0) / Math.max(1, cYs.length);
     qMeans.push(Number(mean.toFixed(2)));
+    qP05s.push(Number((ys[Math.floor(ys.length * 0.05)] || 0).toFixed(2)));
     qP95s.push(Number((ys[Math.floor(ys.length * 0.95)] || 0).toFixed(2)));
     qWcagP05.push(Number((copyWcag[Math.floor(copyWcag.length * 0.05)] || 0).toFixed(2)));
     qCenterMean.push(Number(cMean.toFixed(2)));
@@ -368,16 +409,49 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
   const clip252Pct = Number(((clip252 / totalPx) * 100).toFixed(4));
   const errors = [];
   const warnings = [];
-  const minWcag = mode === 'light' ? 9.0 : 10.0;
-  if (clip252Pct >= 0.05) errors.push(`Highlight clipping ${clip252Pct}% >= 0.05%`);
-  if (qWcagP05.some((v) => v < minWcag)) errors.push(`Copy-space WCAG p05 [${qWcagP05.join(', ')}] below ${minWcag}:1`);
-  if (parityMeanPct > 7.5) errors.push(`4-quadrant mean parity ${parityMeanPct}% > 7.5%`);
-  if (parityP95Pct > 11.0) warnings.push(`4-quadrant p95 parity ${parityP95Pct}% > 11.0%`);
-  if (qCenterStd.some((v) => v < 3.5)) warnings.push(`Low copy-space texture variance qCenterStd=[${qCenterStd.join(', ')}] (risk of flat void)`);
-  if (hf540 > hf4k * 3.0 && hf540 > 12.0) warnings.push(`Potential downscale moire: hf4k=${hf4k} -> hf540=${hf540}`);
-  if ((q02Diff.mean < 1.0 && q02Diff.p98 < 4.0) || (q13Diff.mean < 1.0 && q13Diff.p98 < 4.0)) {
-    errors.push(`T/2 half-period loop repetition detected (Q0-Q2 mean=${q02Diff.mean}/p98=${q02Diff.p98}, Q1-Q3 mean=${q13Diff.mean}/p98=${q13Diff.p98})`);
+  const isVfx = profile === 'vfx_overlay';
+  const isProgressive = profile === 'progressive_utility';
+  const isLumaMatte = overlayBg === 'luma_matte';
+
+  if (isLumaMatte) {
+    const stripMinP05 = Math.min(...qP05s);
+    const stripMaxP95 = Math.max(...qP95s);
+    if (stripMinP05 > 5.0 || stripMaxP95 < 245.0) {
+      errors.push(`Luma matte dynamic range incomplete across strip: minP05=${stripMinP05} (<=5), maxP95=${stripMaxP95} (>=245)`);
+    }
+  } else {
+    const clipCap = isVfx ? 0.35 : 0.05;
+    if (clip252Pct >= clipCap) errors.push(`Highlight clipping ${clip252Pct}% >= ${clipCap}%`);
   }
+
+  if (isVfx) {
+    if (overlayBg === 'black' && p05Luma > 3.0) {
+      errors.push(`VFX black overlay floor too bright: p05Luma=${p05Luma} > 3.0 (must be pure #000000 for Screen blend)`);
+    }
+    if (p98Luma < 90 || activePixelsPct < 1.5) {
+      errors.push(`VFX overlay energy too low: p98Luma=${p98Luma} (>=90), activePixels=${activePixelsPct}% (>=1.5%)`);
+    }
+    if (loop !== false && ((q02Diff.mean < 1.0 && q02Diff.p98 < 4.0) || (q13Diff.mean < 1.0 && q13Diff.p98 < 4.0))) {
+      errors.push(`T/2 half-period loop repetition detected (Q0-Q2 mean=${q02Diff.mean}/p98=${q02Diff.p98}, Q1-Q3 mean=${q13Diff.mean}/p98=${q13Diff.p98})`);
+    }
+  } else if (isProgressive) {
+    const adjMeans = [q01Diff.mean, q12Diff.mean, q23Diff.mean];
+    const movingSteps = adjMeans.filter((m) => m >= 0.5).length;
+    if (movingSteps < 2) {
+      errors.push(`Progressive utility appears frozen across 4-frame strip: adjacent diffs=[${adjMeans.join(', ')}] (need >=2 steps >=0.5)`);
+    }
+  } else {
+    const minWcag = mode === 'vibrant' ? 4.5 : (mode === 'light' ? 9.0 : 10.0);
+    if (qWcagP05.some((v) => v < minWcag)) errors.push(`Copy-space WCAG p05 [${qWcagP05.join(', ')}] below ${minWcag}:1`);
+    if (parityMeanPct > 7.5) errors.push(`4-quadrant mean parity ${parityMeanPct}% > 7.5%`);
+    if (parityP95Pct > 11.0) warnings.push(`4-quadrant p95 parity ${parityP95Pct}% > 11.0%`);
+    if (qCenterStd.some((v) => v < 3.5)) warnings.push(`Low copy-space texture variance qCenterStd=[${qCenterStd.join(', ')}] (risk of flat void)`);
+    if ((q02Diff.mean < 1.0 && q02Diff.p98 < 4.0) || (q13Diff.mean < 1.0 && q13Diff.p98 < 4.0)) {
+      errors.push(`T/2 half-period loop repetition detected (Q0-Q2 mean=${q02Diff.mean}/p98=${q02Diff.p98}, Q1-Q3 mean=${q13Diff.mean}/p98=${q13Diff.p98})`);
+    }
+  }
+
+  if (hf540 > hf4k * 3.0 && hf540 > 12.0) warnings.push(`Potential downscale moire: hf4k=${hf4k} -> hf540=${hf540}`);
   if (wallAnisotropy && (wallAnisotropy.dyOverDx > 1.45 || wallAnisotropy.detrendedRowRange > 5.5)) {
     errors.push(`Wall scanline/corduroy chatter: dy/dx=${wallAnisotropy.dyOverDx}, rowRange=${wallAnisotropy.detrendedRowRange}`);
   }
@@ -390,13 +464,20 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
     errors,
     warnings,
     metrics: {
+      profile,
+      overlayBg,
       mode,
       clip252Pct,
       ymin: Number(ymin.toFixed(2)),
       ymax: Number(ymax.toFixed(2)),
+      p05Luma,
+      p95Luma,
+      p98Luma,
+      activePixelsPct,
       meanY: Number((sumY / totalPx).toFixed(2)),
       meanSat: Number((sumSat / totalPx).toFixed(4)),
       qMeans,
+      qP05s,
       qP95s,
       parityMeanPct,
       parityP95Pct,
@@ -410,6 +491,7 @@ export function auditProofPixels({ stillPath, stripPath, mode = 'dark', copyBox 
       tHalfDiffQ13: q13Diff.mean,
       tHalfP98Q02: q02Diff.p98,
       tHalfP98Q13: q13Diff.p98,
+      adjacentQuadDiffs: [q01Diff.mean, q12Diff.mean, q23Diff.mean],
       ...(wallAnisotropy ? { wallAnisotropy } : {}),
       ...(metalDynamicRange ? { metalDynamicRange } : {}),
     },
@@ -427,7 +509,7 @@ function parseBox(raw) {
 
 function parseCli(argv) {
   const a = {
-    scene: '', still: '', strip: '', mode: 'dark', copyBox: [0.22, 0.78, 0.14, 0.86],
+    scene: '', still: '', strip: '', mode: '', profile: '', overlayBg: '', copyBox: [0.22, 0.78, 0.14, 0.86],
     wallRoi: null, metalRoi: null, lintOnly: false, benchPath: '', maxSecPerFrame: 7.5,
     diffA: '', diffB: '', diffOut: '', maxDiffPct: 1.5,
   };
@@ -437,6 +519,8 @@ function parseCli(argv) {
     else if (k === '--still') a.still = argv[++i];
     else if (k === '--strip') a.strip = argv[++i];
     else if (k === '--mode') a.mode = argv[++i];
+    else if (k === '--profile') a.profile = argv[++i];
+    else if (k === '--overlay-bg') a.overlayBg = argv[++i];
     else if (k === '--copy-box') a.copyBox = parseBox(argv[++i]);
     else if (k === '--wall-roi') a.wallRoi = parseBox(argv[++i]);
     else if (k === '--metal-roi') a.metalRoi = parseBox(argv[++i]);
@@ -453,25 +537,35 @@ function parseCli(argv) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = parseCli(process.argv.slice(2));
   if (!a.scene && (!a.still || !a.strip) && (!a.diffA || !a.diffB) && !a.benchPath) {
-    console.error('Usage: node forensic-gate.js [--scene <scene.js>] [--still <png> --strip <png>] [--bench <bench.json> --max-sec-per-frame 7.5] [--diff <imgA> <imgB> --diff-out <png>] [--mode dark|light] [--copy-box x0,x1,y0,y1] [--wall-roi ...] [--metal-roi ...] [--lint-only]');
+    console.error('Usage: node forensic-gate.js [--scene <scene.js>] [--still <png> --strip <png>] [--bench <bench.json> --max-sec-per-frame 7.5] [--diff <imgA> <imgB> --diff-out <png>] [--profile pbr_loop|vfx_overlay|progressive_utility] [--overlay-bg black|luma_matte|none] [--mode dark|light|vibrant] [--copy-box x0,x1,y0,y1] [--wall-roi ...] [--metal-roi ...] [--lint-only]');
     process.exit(1);
   }
   (async () => {
     let staticLint = null;
     let glslang = null;
+    let sceneMeta = {};
     if (a.scene) {
       const mod = await import(pathToFileURL(path.resolve(a.scene)).href);
+      sceneMeta = mod.SCENE_META || {};
       const shaderSrc = mod.FRAGMENT_SHADER || '';
-      staticLint = lintGlslSource(shaderSrc);
+      const effProfile = a.profile || sceneMeta.profile || 'pbr_loop';
+      staticLint = lintGlslSource(shaderSrc, { profile: effProfile });
       glslang = validateGlslWithGlslang(shaderSrc);
     }
+    const effProfile = a.profile || sceneMeta.profile || 'pbr_loop';
+    const effMode = a.mode || sceneMeta.mode || 'dark';
+    const effOverlayBg = a.overlayBg || sceneMeta.overlayBg || (effProfile === 'vfx_overlay' ? 'black' : 'none');
+    const effLoop = sceneMeta.loop !== false;
     let pixels = null;
     let cambi = null;
     if (!a.lintOnly && a.still && a.strip) {
       pixels = auditProofPixels({
         stillPath: path.resolve(a.still),
         stripPath: path.resolve(a.strip),
-        mode: a.mode,
+        mode: effMode,
+        profile: effProfile,
+        overlayBg: effOverlayBg,
+        loop: effLoop,
         copyBox: a.copyBox,
         wallRoi: a.wallRoi,
         metalRoi: a.metalRoi,

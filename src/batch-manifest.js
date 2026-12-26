@@ -65,6 +65,9 @@ export function loadAndValidateManifest(manifestPath) {
     }
     const wave = job.wave ?? (job.engine === 'blender-cycles' ? 2 : 1);
     if (wave !== 1 && wave !== 2) errors.push(`${label}: wave must be 1 or 2`);
+    if (job.loop !== undefined && typeof job.loop !== 'boolean') {
+      errors.push(`${label}: loop must be boolean when provided`);
+    }
   }
 
   if (errors.length > 0) {
@@ -75,6 +78,7 @@ export function loadAndValidateManifest(manifestPath) {
     batchId: raw.batchId,
     jobs: raw.jobs.map((j) => ({
       ...j,
+      loop: j.loop !== false,
       shards: j.shards ?? (j.engine === 'webgl2' ? 10 : 1),
       wave: j.wave ?? (j.engine === 'blender-cycles' ? 2 : 1),
     })),
@@ -177,6 +181,7 @@ export function expandMatrixJobs(manifest, { mode = 'full', waveFilter = 'all', 
       wave: job.wave,
     });
 
+    const isLoop = job.loop !== false;
     const ranges = partitionRange(isBlender ? 1 : 0, job.frames, job.shards);
     for (const r of ranges) {
       const entry = {
@@ -191,12 +196,13 @@ export function expandMatrixJobs(manifest, { mode = 'full', waveFilter = 'all', 
         totalFrames: job.frames,
         wave: job.wave,
         mode: 'full',
+        loop: isLoop,
         shardIndex: r.shardIndex,
         shardCount: r.shardCount,
         startFrame: r.startFrame,
         endFrame: r.endFrame,
-        includeFirstCheck: r.shardIndex === 0,
-        includeLoopCheck: r.shardIndex === r.shardCount - 1,
+        includeFirstCheck: isLoop && r.shardIndex === 0,
+        includeLoopCheck: isLoop && r.shardIndex === r.shardCount - 1,
         config: job.config || {},
         blenderParams: job.blenderParams || {},
       };

@@ -1,5 +1,17 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
+  "cooldownPolicy": {
+    "frozenArchetypes": {
+      "arch_radial_precision": {
+        "untilBatch": "NonAI_031",
+        "reason": "Overused 14x across NonAI_011..026; frozen 4 batches (NonAI_027..030) to prevent Adobe Stock Similar-Content risk."
+      }
+    },
+    "maxPerArchetypePerBatch": 1,
+    "maxPerGenrePerBatch": 2,
+    "maxDarkLuxuryPerBatch": 2,
+    "minLightOrVibrantPerBatch": 2
+  },
   "antiSimilarityPolicy": {
     "minAxesChanged": 4,
     "totalAxes": 6,
@@ -18,9 +30,13 @@
     "L2_ROTATING_HOROLOGY": { "maxPerBatch": 2, "kitBlock": "GLSL_HOROLOGY_ROTATING", "bestFor": "Watch dials, guilloche sunbursts, CNC radial rings, precision apertures (zero linear gobo)" },
     "L3_FLOWING_CLOTH_SHEEN": { "maxPerBatch": 2, "kitBlock": "pbr-kit.glsl.js", "bestFor": "Liquid silk, satin drapery, fluted velvet, sculpted fluid metallic waves" },
     "L4_MICRO_FACET_SHIMMER": { "maxPerBatch": 2, "kitBlock": "GLSL_FACET_SHIMMER", "bestFor": "Kinetic sequin walls, hammered gold mosaics, faceted mineral walls" },
-    "L5_OPTICAL_REFRACTION": { "maxPerBatch": 2, "kitBlock": "optics-kit.glsl.js", "bestFor": "Fluted glass panels, smoked amber prisms, crystal/serum spheres" },
+    "L5_OPTICAL_REFRACTION": { "maxPerBatch": 2, "kitBlock": "optics-kit.glsl.js", "bestFor": "Fluted glass panels, smoked amber prisms, crystal/serum spheres, orbital planetary horizons" },
     "L6_ARCHITECTURAL_SUNBEAM": { "maxPerBatch": 2, "kitBlock": "GLSL_SKYLIGHT", "bestFor": "ONLY literal sunlit architectural walls, wood paneling, stone, and louvers (banned on dials, silk, velvet, sculptures, glass, science, finance)" },
-    "L0_EMISSIVE_DATA": { "maxPerBatch": 8, "kitBlock": "optics-kit.glsl.js", "bestFor": "Business/finance emissive waves, curves, and horizons" },
+    "L7_HIGHKEY_SOFTBOX": { "maxPerBatch": 3, "kitBlock": "pbr-kit.glsl.js", "bestFor": "High-key daylight matte porcelain, plaster, ceramic, clean white corporate sculptural waves (zero harsh dark shadows)" },
+    "L8_EMISSIVE_OVERLAY_BLACK": { "maxPerBatch": 3, "kitBlock": "optics-kit.glsl.js", "bestFor": "Pure #000000 Screen/Add blend VFX overlays: optical AI waveforms, lens bokeh, anamorphic streaks, wind-slanted rain, snow, sparks" },
+    "L9_ANALOG_OPTICAL_OSD": { "maxPerBatch": 2, "kitBlock": "hybrid-canvas-kit.js", "bestFor": "Hybrid Canvas2D->WebGL2 35mm cinema countdown leaders, mechanical split-flap macro clocks, CRT/VHS OSD & editorial cards" },
+    "L10_LUMA_MATTE_GRADIENT": { "maxPerBatch": 3, "kitBlock": "optics-kit.glsl.js", "bestFor": "Organic pure #000000->#FFFFFF ink luma track mattes and vibrant/pastel 10-bit dithered architectural fluted-glass aurora gradients" },
+    "L0_EMISSIVE_DATA": { "maxPerBatch": 8, "kitBlock": "optics-kit.glsl.js + hybrid-canvas-kit.js", "bestFor": "Business/finance emissive waves, curves, horizons, and macro oblique OLED trading telemetry HUDs" },
     "L0_OPTICAL_CLINICAL": { "maxPerBatch": 8, "kitBlock": "optics-kit.glsl.js", "bestFor": "Clean biotech/medical bounded corridors and helices" }
   },
   "archetypes": [
@@ -138,6 +154,95 @@
       "typicalSecPerFrame": 3.5,
       "bestFor": "Fintech data waves, analytics curves, network horizons, O(1) synaptic axon glows",
       "safeLimits": "Single-pass analytical curves/grids O(1) + blendHorizonC1; NEVER dual-pass FBO or heavy per-pixel loops"
+    },
+    {
+      "id": "arch_highkey_corporate",
+      "lightingGrammar": "L7_HIGHKEY_SOFTBOX",
+      "profile": "pbr_loop",
+      "donors": [
+        { "path": "vector/scene_v7_donor_highkey_porcelain_ribs_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.573 }
+      ],
+      "kit": "pbr-kit.glsl.js",
+      "typicalSecPerFrame": 0.7,
+      "bestFor": "High-key daylight matte porcelain architectural ribs, clean corporate sculptural waves, pearl-white presentation loops",
+      "safeLimits": "Use C-infinity smooth pow(base, >= 1.25) valley profiles (NEVER pow < 1 which creates infinite-slope hairlines), Oren-Nayar matte scatter, subtle world-space mineral gesso, WCAG dark-text >= 9:1"
+    },
+    {
+      "id": "arch_vfx_black_overlay",
+      "lightingGrammar": "L8_EMISSIVE_OVERLAY_BLACK",
+      "profile": "vfx_overlay",
+      "overlayBg": "black",
+      "donors": [
+        { "path": "vector/scene_v7_donor_optical_waveform_black_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.625 },
+        { "path": "vector/scene_v7_donor_rain_bokeh_vertical_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 1.028 }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 0.9,
+      "bestFor": "Pure #000000 Screen/Add blend overlays: optical AI voice/audio waveforms, 9:16 raindrop bokeh & warm anamorphic streaks, snow, embers",
+      "safeLimits": "Strict pure #000000 floor (p05Luma <= 3.0), full-bleed edge-to-edge without black vignette box, non-wrapping anamorphic flares, zero-windowed rain tips & bokeh halos"
+    },
+    {
+      "id": "arch_retro_cinema_osd",
+      "lightingGrammar": "L9_ANALOG_OPTICAL_OSD",
+      "profile": "progressive_utility",
+      "loop": false,
+      "donors": [
+        { "path": "vector/scene_v7_donor_35mm_countdown_leader_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.688 }
+      ],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 0.8,
+      "bestFor": "Non-looping 35mm vintage film countdown leaders (10->0), archival cinema projection gates, VHS/CRT viewfinder OSDs",
+      "safeLimits": "Bundled StudioMontserrat font only; convert Canvas2D sRGB to linear (pow 2.2) before ACES Filmic; use mipmapped textureLod for halation; clip sweep/trail cleanly inside 4-sided gate; zero trademarked film names"
+    },
+    {
+      "id": "arch_luma_matte_gradient",
+      "lightingGrammar": "L10_LUMA_MATTE_GRADIENT",
+      "profile": "progressive_utility",
+      "donors": [
+        { "path": "vector/scene_v7_donor_ink_luma_matte_pack_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 1.410 },
+        { "path": "vector/scene_v7_donor_aurora_mesh_gradient_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 0.640 }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 1.0,
+      "bestFor": "Pure #000000->#FFFFFF organic cotton-paper ink luma track matte transitions (loop: false) and vibrant 10-bit dithered fluted-glass aurora gradients (loop: true)",
+      "safeLimits": "Luma mattes must start pure #000000 at f0, sweep ~35-55% at f120, lock pure #FFFFFF at f180 with pinhole-free interior; vibrant gradients require CAMBI <= 5.0, unidirectional traveling waves, and WCAG >= 4.5:1"
+    },
+    {
+      "id": "arch_cyber_hud_dof",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "donors": [
+        { "path": "vector/scene_v7_donor_cyber_hud_dof_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.792 }
+      ],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 0.9,
+      "bestFor": "Steep oblique macro cinema shots of physical dark-glass OLED financial trading displays (candlesticks, order book, volume, shallow optical DOF)",
+      "safeLimits": "Use canvas2dScale: 1.0 (native 4K vector typography), WebGL2 mipmap textureLod Vogel-disc DOF & bloom (zero discrete ghost copies), right-to-left price scroll, and integrated dark-glass copy-space"
+    },
+    {
+      "id": "arch_orbital_sphere",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "donors": [
+        { "path": "vector/scene_v7_donor_earth_orbital_sunrise_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 2.397 }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 2.4,
+      "bestFor": "Analytic O(1) ISS orbital Earth sunrise horizons, atmospheric Rayleigh limb scatter, satellite cloud decks with shadows & NASA Black-Marble night cities",
+      "safeLimits": "Rotate sphere normal 90 deg so poles sit off-screen (zero polar pinch), use true 3D isotropic vnoise3 with fwidth() octave LOD, smooth NdotV limb fade, and discrete 1-2.5px city pinpricks (zero isoline worms)"
+    },
+    {
+      "id": "arch_editorial_card",
+      "lightingGrammar": "L9_ANALOG_OPTICAL_OSD",
+      "profile": "progressive_utility",
+      "loop": false,
+      "donors": [
+        { "path": "vector/scene_v7_donor_flip_clock_macro_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.740 }
+      ],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 0.8,
+      "bestFor": "Tactile 3D macro mechanical split-flap flip clock countdowns, Braun/Solari desk instruments, and minimal editorial broadcast reveals",
+      "safeLimits": "Match 3D extrusion walls strictly to camera tiltY convergence, convert sRGB to linear (pow 2.2), use Canvas2D alpha silhouette for seamless studio bokeh masking, and clip glass reflections inside window bay"
     }
   ]
 }

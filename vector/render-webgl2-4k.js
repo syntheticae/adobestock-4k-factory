@@ -3,7 +3,8 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { getActiveNonAiBatchDir } from './render-canvas-4k.js';
-import { resolveChromeExecutable, buildChromeArgs } from '../src/chrome-env.js';
+import { resolveChromeExecutable, resolveDefaultFontsDir, buildChromeArgs } from '../src/chrome-env.js';
+import { HYBRID_FONT_CSS } from './lib/hybrid-canvas-kit.js';
 
 export { getActiveNonAiBatchDir };
 
@@ -19,10 +20,15 @@ function buildWebgl2HarnessHtml({
   motionStripFrames = [],
   hasFirstFramePng = false,
   hasLoopCheckPng = false,
+  drawCanvas2dSource = '',
+  canvas2dWidth = 0,
+  canvas2dHeight = 0,
+  loop = true,
 }) {
+  const hasCanvas2d = Boolean(drawCanvas2dSource);
   return `<!doctype html>
 <html>
-<head><meta charset="utf-8" /><style>body{margin:0;background:#000;overflow:hidden;}</style></head>
+<head><meta charset="utf-8" /><style>${hasCanvas2d ? HYBRID_FONT_CSS : ''}body{margin:0;background:#000;overflow:hidden;}</style></head>
 <body>
 <canvas id="c" width="${width}" height="${height}"></canvas>
 <script>
@@ -31,6 +37,10 @@ const START_FRAME = ${startFrame}, END_FRAME = ${endFrame};
 const STRIP_FRAMES = ${JSON.stringify(motionStripFrames)};
 const HAS_FIRST_PNG = ${Boolean(hasFirstFramePng)};
 const HAS_LOOP_PNG = ${Boolean(hasLoopCheckPng)};
+const IS_LOOP = ${Boolean(loop)};
+const HAS_C2D = ${hasCanvas2d};
+const C2D_W = ${canvas2dWidth || width}, C2D_H = ${canvas2dHeight || height};
+const DRAW_C2D = ${hasCanvas2d ? `(${drawCanvas2dSource})` : 'null'};
 const FS_SRC = ${JSON.stringify(fragmentShader)};
 const VS_SRC = \`#version 300 es
 void main() {
@@ -72,17 +82,58 @@ async function run() {
   gl.useProgram(prog);
   gl.viewport(0, 0, W, H);
 
-  const locRes   = gl.getUniformLocation(prog, 'uRes');
-  const locPhase = gl.getUniformLocation(prog, 'uPhase');
-  const locFrame = gl.getUniformLocation(prog, 'uFrame');
-  const locFlipY = gl.getUniformLocation(prog, 'uFlipY');
+  const locRes    = gl.getUniformLocation(prog, 'uRes');
+  const locPhase  = gl.getUniformLocation(prog, 'uPhase');
+  const locFrame  = gl.getUniformLocation(prog, 'uFrame');
+  const locFrames = gl.getUniformLocation(prog, 'uFrames');
+  const locFlipY  = gl.getUniformLocation(prog, 'uFlipY');
+  const locTex    = gl.getUniformLocation(prog, 'uCanvasTex');
+
+  let c2d = null, ctx2d = null, tex2d = null;
+  if (HAS_C2D) {
+    await document.fonts.ready;
+    await Promise.all([
+      document.fonts.load('300 120px StudioMontserrat'),
+      document.fonts.load('400 120px StudioMontserrat'),
+      document.fonts.load('500 120px StudioMontserrat'),
+      document.fonts.load('600 120px StudioMontserrat'),
+    ]);
+    c2d = document.createElement('canvas');
+    c2d.width = C2D_W;
+    c2d.height = C2D_H;
+    ctx2d = c2d.getContext('2d', { alpha: true, willReadFrequently: false });
+    ctx2d.imageSmoothingEnabled = true;
+    ctx2d.imageSmoothingQuality = 'high';
+    tex2d = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex2d);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (locTex !== null) gl.uniform1i(locTex, 0);
+  }
 
   const drawOne = (frameIdx, flipY) => {
-    const u = (frameIdx % FRAMES) / FRAMES;
+    const fEffective = IS_LOOP ? (frameIdx % FRAMES) : Math.max(0, Math.min(FRAMES - 1, frameIdx));
+    const u = IS_LOOP ? (fEffective / FRAMES) : (fEffective / Math.max(1, FRAMES - 1));
     const phase = u * Math.PI * 2.0;
+    if (HAS_C2D && DRAW_C2D) {
+      ctx2d.save();
+      ctx2d.setTransform(1, 0, 0, 1, 0, 0);
+      ctx2d.clearRect(0, 0, C2D_W, C2D_H);
+      DRAW_C2D(ctx2d, C2D_W, C2D_H, fEffective, FRAMES, phase);
+      ctx2d.restore();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex2d);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2d);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
     gl.uniform2f(locRes, W, H);
     gl.uniform1f(locPhase, phase);
-    gl.uniform1f(locFrame, frameIdx % FRAMES);
+    gl.uniform1f(locFrame, fEffective);
+    if (locFrames !== null) gl.uniform1f(locFrames, FRAMES);
     gl.uniform1f(locFlipY, flipY);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.finish();
@@ -184,6 +235,7 @@ export async function renderWebgl24k({
   fragmentShader,
   outPath,
   chromeExe = resolveChromeExecutable(),
+  fontsDir = resolveDefaultFontsDir(),
   width = 3840,
   height = 2160,
   fps = 24,
@@ -197,6 +249,9 @@ export async function renderWebgl24k({
   firstFramePngPath = '',
   loopCheckPngPath = '',
   maxSecPerFrame = 0,
+  drawCanvas2d = null,
+  canvas2dScale = 0.5,
+  loop = true,
   onProgress = () => {},
 }) {
   fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
@@ -281,6 +336,13 @@ export async function renderWebgl24k({
     });
   }
 
+  const drawCanvas2dSource = typeof drawCanvas2d === 'function'
+    ? drawCanvas2d.toString()
+    : (typeof drawCanvas2d === 'string' ? drawCanvas2d.trim() : '');
+  const c2dScale = Math.max(0.25, Math.min(1.0, Number(canvas2dScale) || 0.5));
+  const canvas2dWidth = drawCanvas2dSource ? Math.max(64, Math.round((width * c2dScale) / 2) * 2) : 0;
+  const canvas2dHeight = drawCanvas2dSource ? Math.max(64, Math.round((height * c2dScale) / 2) * 2) : 0;
+
   const html = buildWebgl2HarnessHtml({
     fragmentShader,
     width,
@@ -292,7 +354,11 @@ export async function renderWebgl24k({
     stillFrame,
     motionStripFrames: isStill && motionStripOutPath ? motionStripFrames : [],
     hasFirstFramePng: !isStill && Boolean(firstFramePngPath),
-    hasLoopCheckPng: !isStill && Boolean(loopCheckPngPath),
+    hasLoopCheckPng: !isStill && Boolean(loopCheckPngPath) && loop !== false,
+    drawCanvas2dSource,
+    canvas2dWidth,
+    canvas2dHeight,
+    loop: loop !== false,
   });
   const expectedBytes = width * height * 4;
   let receivedFrames = 0;
@@ -350,6 +416,20 @@ export async function renderWebgl24k({
       if (url.pathname === '/') {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(html);
+        return;
+      }
+      if (url.pathname.startsWith('/font/')) {
+        const fname = path.basename(url.pathname);
+        const fpath = path.join(fontsDir, fname);
+        if (fs.existsSync(fpath)) {
+          const ext = path.extname(fname).toLowerCase();
+          const mime = ext === '.ttf' ? 'font/ttf' : ext === '.woff2' ? 'font/woff2' : 'font/otf';
+          res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'public, max-age=3600' });
+          fs.createReadStream(fpath).pipe(res);
+        } else {
+          res.writeHead(404);
+          res.end('font not found');
+        }
         return;
       }
       if (url.pathname === '/still' && req.method === 'POST') {

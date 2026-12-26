@@ -100,12 +100,13 @@ void main() {
   assert.equal(check.ok, true, check.errors.join('; '));
 });
 
-test('V3 vector/archetypes/index.json has 6 valid archetypes with existing donor files', () => {
+test('V7 vector/archetypes/index.json has 16 valid archetypes with existing donor files and cooldown policy', () => {
   const idxPath = path.join(ROOT, 'vector', 'archetypes', 'index.json');
   const data = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
   assert.equal(data.antiSimilarityPolicy.minAxesChanged, 4);
   assert.equal(data.antiSimilarityPolicy.totalAxes, 6);
-  assert.equal(data.archetypes.length >= 9, true, `expected >= 9 archetypes, got ${data.archetypes.length}`);
+  assert.equal(data.archetypes.length >= 16, true, `expected >= 16 archetypes, got ${data.archetypes.length}`);
+  assert.equal(data.cooldownPolicy?.frozenArchetypes?.arch_radial_precision?.untilBatch, 'NonAI_031');
   for (const arch of data.archetypes) {
     assert.ok(arch.donors.length >= 1, `${arch.id} missing donors`);
     for (const d of arch.donors) {

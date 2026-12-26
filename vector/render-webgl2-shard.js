@@ -68,6 +68,9 @@ export async function runWebgl2Shard(opts) {
   const height = opts.height || meta.height || 2160;
   const fps = opts.fps || meta.fps || 24;
   const frames = opts.frames || meta.frames || 240;
+  const drawCanvas2d = typeof mod.drawCanvas2d === 'function' ? mod.drawCanvas2d : null;
+  const canvas2dScale = Number.isFinite(Number(meta.canvas2dScale)) ? Number(meta.canvas2dScale) : 0.5;
+  const isLoop = meta.loop !== false;
 
   if (opts.proofOnly) {
     const rawScale = Number(opts.draftScale ?? 1);
@@ -89,6 +92,9 @@ export async function runWebgl2Shard(opts) {
       motionStripFrames: opts.stripOut ? stripFrames : [],
       motionStripOutPath: opts.stripOut || '',
       maxSecPerFrame: Number(opts.maxSecPerFrame || 0),
+      drawCanvas2d,
+      canvas2dScale,
+      loop: isLoop,
     });
     if (opts.cropOut) {
       fs.mkdirSync(path.dirname(path.resolve(opts.cropOut)), { recursive: true });
@@ -164,8 +170,11 @@ export async function runWebgl2Shard(opts) {
     startFrame: opts.startFrame,
     endFrame,
     shardMode: opts.shardMode,
-    firstFramePngPath: opts.firstFramePng || '',
-    loopCheckPngPath: opts.loopCheckPng || '',
+    firstFramePngPath: isLoop ? (opts.firstFramePng || '') : '',
+    loopCheckPngPath: isLoop ? (opts.loopCheckPng || '') : '',
+    drawCanvas2d,
+    canvas2dScale,
+    loop: isLoop,
     onProgress: (done, total) => {
       if (done === 1 || done % 6 === 0 || done === total) {
         const sec = ((Date.now() - t0) / 1000).toFixed(1);
