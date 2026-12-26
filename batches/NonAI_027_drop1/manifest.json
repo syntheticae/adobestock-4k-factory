@@ -1,0 +1,31 @@
+{
+    "batchId":  "NonAI_027_drop1",
+    "jobs":  [
+                 {
+                     "width":  3840,
+                     "outputFilename":  "Clean white sculpted porcelain ribs soft daylight corporate 4K loop.mp4",
+                     "id":  "n27_01_highkey_porcelain_ribs",
+                     "wave":  1,
+                     "engine":  "webgl2",
+                     "loop":  true,
+                     "shards":  9,
+                     "frames":  240,
+                     "height":  2160,
+                     "fps":  24,
+                     "entry":  "vector/scene_n27_01_highkey_porcelain_ribs_4k.js"
+                 },
+                 {
+                     "width":  3840,
+                     "outputFilename":  "Vintage 35mm cinema film leader countdown 10 to 0 halation grain 4K.mp4",
+                     "id":  "n27_02_35mm_countdown_leader",
+                     "wave":  1,
+                     "engine":  "webgl2",
+                     "loop":  false,
+                     "shards":  11,
+                     "frames":  240,
+                     "height":  2160,
+                     "fps":  24,
+                     "entry":  "vector/scene_n27_02_35mm_countdown_leader_4k.js"
+                 }
+             ]
+}
