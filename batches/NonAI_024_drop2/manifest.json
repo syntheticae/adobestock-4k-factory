@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_024_drop2",
+  "jobs": [
+    {
+      "id": "n24_03_sapphire_rose_gold_art_deco_fan_arches",
+      "engine": "webgl2",
+      "entry": "vector/scene_n24_03_sapphire_rose_gold_art_deco_fan_arches_4k.js",
+      "outputFilename": "Luxury deep sapphire rose gold art deco fan arches dark 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 13,
+      "wave": 1
+    },
+    {
+      "id": "n24_04_sunlit_blush_travertine_arch_brass_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n24_04_sunlit_blush_travertine_arch_brass_vertical_4k.js",
+      "outputFilename": "Luxury sunlit blush travertine recessed arch brass vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 7,
+      "wave": 1
+    }
+  ]
+}
