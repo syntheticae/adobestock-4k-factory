@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_026_drop2",
+  "jobs": [
+    {
+      "id": "n26_03_forest_jade_gold_geometric_cube_relief",
+      "engine": "webgl2",
+      "entry": "vector/scene_n26_03_forest_jade_gold_geometric_cube_relief_4k.js",
+      "outputFilename": "Luxury deep forest jade gold geometric cube relief wall 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 11,
+      "wave": 1
+    },
+    {
+      "id": "n26_04_monochrome_obsidian_platinum_art_deco_arch_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n26_04_monochrome_obsidian_platinum_art_deco_arch_vertical_4k.js",
+      "outputFilename": "Luxury monochrome obsidian platinum art deco arch vertical 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 9,
+      "wave": 1
+    }
+  ]
+}
