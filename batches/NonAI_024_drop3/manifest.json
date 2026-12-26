@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_024_drop3",
+  "jobs": [
+    {
+      "id": "n24_05_midnight_bronze_kinetic_louvers_gold",
+      "engine": "webgl2",
+      "entry": "vector/scene_n24_05_midnight_bronze_kinetic_louvers_gold_4k.js",
+      "outputFilename": "Luxury midnight bronze anodized aluminum kinetic louvers gold 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1
+    },
+    {
+      "id": "n24_06_deep_emerald_cut_crystal_prism_gold",
+      "engine": "webgl2",
+      "entry": "vector/scene_n24_06_deep_emerald_cut_crystal_prism_gold_4k.js",
+      "outputFilename": "Luxury deep teal emerald cut crystal prism gold facets 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1
+    }
+  ]
+}
