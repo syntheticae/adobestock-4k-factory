@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_026_drop3",
+  "jobs": [
+    {
+      "id": "n26_05_midnight_cobalt_rose_gold_ribbons",
+      "engine": "webgl2",
+      "entry": "vector/scene_n26_05_midnight_cobalt_rose_gold_ribbons_4k.js",
+      "outputFilename": "Luxury midnight cobalt brushed rose gold sculpted ribbons 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1
+    },
+    {
+      "id": "n26_06_sunlit_walnut_blocks_plaster_shadow",
+      "engine": "webgl2",
+      "entry": "vector/scene_n26_06_sunlit_walnut_blocks_plaster_shadow_4k.js",
+      "outputFilename": "Luxury sunlit warm walnut geometric blocks plaster shadow 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1
+    }
+  ]
+}
