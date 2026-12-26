@@ -1,0 +1,29 @@
+{
+  "batchId": "NonAI_025_drop4",
+  "jobs": [
+    {
+      "id": "n25_07_fintech_emerald_cyan_candlestick_waves",
+      "engine": "webgl2",
+      "entry": "vector/scene_n25_07_fintech_emerald_cyan_candlestick_waves_4k.js",
+      "outputFilename": "Fintech trading glowing emerald cyan market candlestick waves 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 14,
+      "wave": 1
+    },
+    {
+      "id": "n25_08_corporate_wealth_smoked_bronze_fluted_glass",
+      "engine": "webgl2",
+      "entry": "vector/scene_n25_08_corporate_wealth_smoked_bronze_fluted_glass_4k.js",
+      "outputFilename": "Corporate wealth smoked bronze fluted crystal glass prism 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 6,
+      "wave": 1
+    }
+  ]
+}
