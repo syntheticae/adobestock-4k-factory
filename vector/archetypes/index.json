@@ -71,13 +71,14 @@
       "lightingGrammar": "L1_SPECULAR_GLIDE",
       "donors": [
         { "path": "vector/scene_n15_01_petrol_teal_copper_waves_4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 3.9 },
+        { "path": "vector/scene_n28_08_dark_slate_bronze_sculpted_waves_4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 5.431 },
         { "path": "vector/scene_n12_09_sapphire_gold_arcs_4k.js", "score": 96, "engine": "canvas2d_blueprint", "cloudSecPerFrame": 3.2 },
         { "path": "vector/scene_n12_12_alabaster_bronze_louvers_4k.js", "score": 96, "engine": "canvas2d_blueprint", "cloudSecPerFrame": 3.2 }
       ],
       "kit": "pbr-kit.glsl.js (GLSL_SPECULAR_GLIDE)",
-      "typicalSecPerFrame": 3.5,
-      "bestFor": "Layered curved luxury arcs, sculpted metallic waves, bronze relief sweep bands",
-      "safeLimits": "Adapt canvas2d_blueprint designs in WebGL2 with GLSL_SPECULAR_GLIDE along curved rims; zero flat background fog"
+      "typicalSecPerFrame": 3.8,
+      "bestFor": "Layered curved luxury arcs, asymmetric single-flank vertical-S slate/bronze terraces, sculpted metallic waves, bronze relief sweep bands",
+      "safeLimits": "Adapt canvas2d_blueprint designs in WebGL2 with GLSL_SPECULAR_GLIDE along curved rims; use Jacobian-normalized Euclidean curve distance + selective 4x sub-pixel AA strictly on narrow chamfer mask pixels + multiplicative cross-tier cast shadows (j>i) + isotropic slate tooth (dy/dx=1.00) for R1 Gold at <=5.4s/f cloud; zero flat background fog"
     },
     {
       "id": "arch_filigree_shimmer_wall",
@@ -111,13 +112,14 @@
       "donors": [
         { "path": "vector/scene_n14_06_walnut_wood_brass_light_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 3.8 },
         { "path": "vector/scene_n16_06_sunlit_ivory_limestone_curved_vault_4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 6.70 },
+        { "path": "vector/scene_n28_07_sunlit_limestone_gallery_arch_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 4.118 },
         { "path": "vector/scene_n16_08_emerald_gold_kinetic_louvers_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 3.46 },
         { "path": "vector/scene_n16_03_charcoal_basalt_silver_ashlar_4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 4.13 }
       ],
       "kit": "pbr-kit.glsl.js (GLSL_SKYLIGHT)",
       "typicalSecPerFrame": 4.1,
-      "bestFor": "ONLY literal sunlit architectural reliefs, walnut paneling, kinetic louvers, stone vaults",
-      "safeLimits": "HARD CAP <= 2/8 videos per batch. Single-dispatch main(); pure [0..1] skylight mask on architectural metal; min() shadow compositing"
+      "bestFor": "ONLY literal sunlit architectural reliefs, stepped gallery arch portals, walnut paneling, kinetic louvers, stone vaults",
+      "safeLimits": "HARD CAP <= 2/8 videos per batch. Single-dispatch main(); unify multi-tier overhang shadow SDF via C1 sminPoly before single wide Euclidean penumbra (zero 45-deg Mach bands); fixed-Z continuous per-plane RGB compositing (1.85px AA); warm ivory indirect bounce floor (Y 65-95) on shadowed light-mode bronze reveals; min() shadow compositing"
     },
     {
       "id": "arch_optical_crystal_spheres",
