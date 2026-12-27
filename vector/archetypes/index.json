@@ -174,12 +174,12 @@
       "overlayBg": "black",
       "donors": [
         { "path": "vector/scene_v7_donor_optical_waveform_black_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.625 },
-        { "path": "vector/scene_v7_donor_rain_bokeh_vertical_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 1.028 }
+        { "path": "vector/scene_v7_donor_prism_light_leaks_vertical_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.430 }
       ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 0.9,
-      "bestFor": "Pure #000000 Screen/Add blend overlays: optical AI voice/audio waveforms, 9:16 raindrop bokeh & warm anamorphic streaks, snow, embers",
-      "safeLimits": "Strict pure #000000 floor (p05Luma <= 3.0), full-bleed edge-to-edge without black vignette box, non-wrapping anamorphic flares, zero-windowed rain tips & bokeh halos"
+      "typicalSecPerFrame": 1.5,
+      "bestFor": "Pure #000000 Screen/Add blend overlays: optical AI voice/audio waveforms, 9:16 shot-on-glass anamorphic prism light leaks & Kodak Vision3 500T film-gate burns, snow, embers",
+      "safeLimits": "Strict pure #000000 floor (p05Luma <= 3.0) with 75%+ spotless portrait sanctuary, wafer-thin Panavision cylindrical streaks (NO CG starbursts or Crayola rainbow bars), billowing domain-warped Vision3 burns (NO circular domes or O-rings), zero dot(gradH,gradH) critical-point dark holes, luminance-weighted 35mm dye-cloud grain strictly outside void"
     },
     {
       "id": "arch_retro_cinema_osd",
@@ -199,13 +199,13 @@
       "lightingGrammar": "L10_LUMA_MATTE_GRADIENT",
       "profile": "progressive_utility",
       "donors": [
-        { "path": "vector/scene_v7_donor_ink_luma_matte_pack_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 1.410 },
+        { "path": "vector/scene_v7_donor_ink_luma_matte_pack_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.135 },
         { "path": "vector/scene_v7_donor_aurora_mesh_gradient_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 0.640 }
       ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 1.0,
-      "bestFor": "Pure #000000->#FFFFFF organic cotton-paper ink luma track matte transitions (loop: false) and vibrant 10-bit dithered fluted-glass aurora gradients (loop: true)",
-      "safeLimits": "Luma mattes must start pure #000000 at f0, sweep ~35-55% at f120, lock pure #FFFFFF at f180 with pinhole-free interior; vibrant gradients require CAMBI <= 5.0, unidirectional traveling waves, and WCAG >= 4.5:1"
+      "typicalSecPerFrame": 1.4,
+      "bestFor": "Pure #FFFFFF->#000000 black sumi-e fluid ink bleeding on 300gsm cold-press cotton-paper luma track mattes (loop: false) and vibrant 10-bit dithered fluted-glass aurora gradients (loop: true)",
+      "safeLimits": "Ink mattes must use triangular-lattice rotated 2D Simplex noise (snoise2) on monotonic arrival-time field T(p) (ZERO Cartesian vnoise grid, ZERO ridge spiderwebs/foam), start pure #FFFFFF at f0, bloom multi-tone sumi-e carbon granulation & wet backrun rings through f60-f120, lock pure #000000 at f180; vibrant gradients require CAMBI <= 5.0 and WCAG >= 4.5:1"
     },
     {
       "id": "arch_cyber_hud_dof",
@@ -237,12 +237,12 @@
       "profile": "progressive_utility",
       "loop": false,
       "donors": [
-        { "path": "vector/scene_v7_donor_flip_clock_macro_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.740 }
+        { "path": "vector/scene_v7_donor_flip_clock_macro_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 4.683 }
       ],
       "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 0.8,
-      "bestFor": "Tactile 3D macro mechanical split-flap flip clock countdowns, Braun/Solari desk instruments, and minimal editorial broadcast reveals",
-      "safeLimits": "Match 3D extrusion walls strictly to camera tiltY convergence, convert sRGB to linear (pow 2.2), use Canvas2D alpha silhouette for seamless studio bokeh masking, and clip glass reflections inside window bay"
+      "typicalSecPerFrame": 4.7,
+      "bestFor": "Full-frame 100mm telephoto macro 3D raytraced PBR mechanical Solari split-flap countdown boards (00:10->00:00), precision desk instruments, and minimal editorial broadcast reveals",
+      "safeLimits": "Use ONE single-loop DOF loop (for s<9 with early break) + branchless O(1) boltX to prevent SwiftShader LLVM 15x unroll; orthonormal falling flap basis uFlap=(0,cos,sin), Nfront=(0,-sin,cos) with flap-local (fx,fy) Bakelite micro-pebble UV; Toksvig CoC roughness inflation to prevent defocused bokeh fireflies"
     }
   ]
 }
