@@ -1,10 +1,14 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "cooldownPolicy": {
     "frozenArchetypes": {
       "arch_radial_precision": {
         "untilBatch": "NonAI_031",
         "reason": "Overused 14x across NonAI_011..026; frozen 4 batches (NonAI_027..030) to prevent Adobe Stock Similar-Content risk."
+      },
+      "arch_highkey_corporate": {
+        "untilBatch": "NonAI_040",
+        "reason": "Opaque matte white porcelain/ceramic geometric reliefs retired in Studio V8 (dull/kusam & overused in NonAI_029..031); replaced by arch_luminous_caustics_white."
       }
     },
     "maxPerArchetypePerBatch": 1,
@@ -32,7 +36,7 @@
     "L4_MICRO_FACET_SHIMMER": { "maxPerBatch": 2, "kitBlock": "GLSL_FACET_SHIMMER", "bestFor": "Kinetic sequin walls, hammered gold mosaics, faceted mineral walls" },
     "L5_OPTICAL_REFRACTION": { "maxPerBatch": 2, "kitBlock": "optics-kit.glsl.js", "bestFor": "Fluted glass panels, smoked amber prisms, crystal/serum spheres, orbital planetary horizons" },
     "L6_ARCHITECTURAL_SUNBEAM": { "maxPerBatch": 2, "kitBlock": "GLSL_SKYLIGHT", "bestFor": "ONLY literal sunlit architectural walls, wood paneling, stone, and louvers (banned on dials, silk, velvet, sculptures, glass, science, finance)" },
-    "L7_HIGHKEY_SOFTBOX": { "maxPerBatch": 3, "kitBlock": "pbr-kit.glsl.js", "bestFor": "High-key daylight matte porcelain, plaster, ceramic, clean white corporate sculptural waves (zero harsh dark shadows)" },
+    "L7_HIGHKEY_SOFTBOX": { "maxPerBatch": 3, "kitBlock": "optics-kit.glsl.js", "bestFor": "V8 luminous pure-white sunlit water caustics & pearlescent liquid glass ripples (--highkey mandatory; opaque matte porcelain reliefs retired)" },
     "L8_EMISSIVE_OVERLAY_BLACK": { "maxPerBatch": 3, "kitBlock": "optics-kit.glsl.js", "bestFor": "Pure #000000 Screen/Add blend VFX overlays: optical AI waveforms, lens bokeh, anamorphic streaks, wind-slanted rain, snow, sparks" },
     "L9_ANALOG_OPTICAL_OSD": { "maxPerBatch": 2, "kitBlock": "hybrid-canvas-kit.js", "bestFor": "Hybrid Canvas2D->WebGL2 35mm cinema countdown leaders, mechanical split-flap macro clocks, CRT/VHS OSD & editorial cards" },
     "L10_LUMA_MATTE_GRADIENT": { "maxPerBatch": 3, "kitBlock": "optics-kit.glsl.js", "bestFor": "Organic pure #000000->#FFFFFF ink luma track mattes and vibrant/pastel 10-bit dithered architectural fluted-glass aurora gradients" },
@@ -252,6 +256,61 @@
       "typicalSecPerFrame": 4.7,
       "bestFor": "Full-frame 100mm telephoto macro 3D raytraced PBR mechanical Solari split-flap countdown boards (00:10->00:00), precision desk instruments, and minimal editorial broadcast reveals",
       "safeLimits": "Use ONE single-loop DOF loop (for s<9 with early break) + branchless O(1) boltX to prevent SwiftShader LLVM 15x unroll; orthonormal falling flap basis uFlap=(0,cos,sin), Nfront=(0,-sin,cos) with flap-local (fx,fy) Bakelite micro-pebble UV; Toksvig CoC roughness inflation to prevent defocused bokeh fireflies"
+    },
+    {
+      "id": "arch_luminous_caustics_white",
+      "lightingGrammar": "L7_HIGHKEY_SOFTBOX",
+      "profile": "pbr_loop",
+      "mode": "light",
+      "highkey": true,
+      "donors": [
+        { "path": "vector/scene_v8_donor_luminous_white_caustics_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 1.22 }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 1.3,
+      "bestFor": "Sun-drenched pure-white sunlit water caustics & pearlescent liquid glass ripples (replaces retired matte porcelain as sole highkey_corporate engine)",
+      "safeLimits": "Mandatory --highkey forensic gate (p98Luma >= 238, meanY >= 210, meanSat >= 0.012 unless --monochrome, clip252 < 0.05%, CAMBI <= 5.0); use iterative optical wave-folding caustics (ZERO straight Voronoi polygons), screen-blended ribbons (zero white junction blobs), upper-horizon shallow DOF mist, whisper dispersion <= 0.0020 UV (zero rainbow oil-slick)"
+    },
+    {
+      "id": "arch_macro_clinical_oled",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "mode": "dark",
+      "donors": [
+        { "path": "vector/scene_v8_donor_macro_clinical_ecg_oled_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 1.212 }
+      ],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 1.3,
+      "bestFor": "Steep oblique macro dark-glass clinical/scientific OLED monitors (ICU cardiology ECG/SpO2/ABP, EEG neuro, genomic lab telemetry, respiratory monitor)",
+      "safeLimits": "Bundled StudioMontserrat only (zero trademarked medical brands), batched Canvas2D linear-gradient continuous phosphor splines (3 sweeps/10s for 4 distinct strip positions), unified Nyquist LOD across dark-glass early-out & 12-tap Vogel DOF disc (zero split-plane sharp grid under blurred text), steady AR-glass sheen (parity < 5%)"
+    },
+    {
+      "id": "arch_volumetric_ai_cloud",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "mode": "dark",
+      "donors": [
+        { "path": "vector/scene_v8_donor_volumetric_ai_cloud_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 4.89 }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 4.9,
+      "bestFor": "Volumetric Houdini-grade off-center AI neural filament & stream-clustered 3D particle cloud spheres over deep obsidian left copy-space (business_finance & science_medical)",
+      "safeLimits": "Sphere-tangent gradient normalization gradTan = g3 - qw*dot(g3,qw) + saddleGate smoothstep(0.32,0.82,|gradTan|) to eliminate oblique ribbon bloat; C2-zero silhouette fade pow(ndv,2.2)*smoothstep(0.10,0.50,ndv) (zero circular shell seams); deep obsidian-sapphire core cavity (nucleus <= 11% orb radius, zero milky wash); Cube-Sphere 2x2 swarm bounded by maxSafeR compact window & particle pFace fade (zero clipped bokeh halos) + silky Gaussian outer lens bokeh"
+    },
+    {
+      "id": "arch_multicut_luma_pack",
+      "lightingGrammar": "L10_LUMA_MATTE_GRADIENT",
+      "profile": "progressive_utility",
+      "overlayBg": "luma_matte",
+      "loop": false,
+      "stripFrames": [28, 88, 146, 208],
+      "donors": [
+        { "path": "vector/scene_v8_donor_multicut_luma_pack_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 1.792 }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 1.8,
+      "bestFor": "4-in-1 non-ink rapid editorial B&W luma matte transition packs (torn deckled paper, curved dry-bristle swipes, diagonal architectural shutters, 12-blade iris + hex halftone aperture)",
+      "safeLimits": "ZERO dark-ink blossom overlap; set SCENE_META.stripFrames=[28,88,146,208] & stillFrame=28 so strip previews all 4 cuts; lock bit-exact #000000 for localF<=3 and #FFFFFF for localF>=55 per 60f cut; triangular-lattice Simplex snoise2 (zero Cartesian grid); gate halftone dot smoothstep with step(0.055, dotR) so outer black stays bit-exact #000000"
     }
   ]
 }

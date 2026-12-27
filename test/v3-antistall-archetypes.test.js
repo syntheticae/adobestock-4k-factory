@@ -100,13 +100,19 @@ void main() {
   assert.equal(check.ok, true, check.errors.join('; '));
 });
 
-test('V7 vector/archetypes/index.json has 16 valid archetypes with existing donor files and cooldown policy', () => {
+test('V8 vector/archetypes/index.json has 20 valid archetypes with existing donor files and cooldown policy', () => {
   const idxPath = path.join(ROOT, 'vector', 'archetypes', 'index.json');
   const data = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
+  assert.equal(data.schemaVersion, 4);
   assert.equal(data.antiSimilarityPolicy.minAxesChanged, 4);
   assert.equal(data.antiSimilarityPolicy.totalAxes, 6);
-  assert.equal(data.archetypes.length >= 16, true, `expected >= 16 archetypes, got ${data.archetypes.length}`);
+  assert.equal(data.archetypes.length >= 20, true, `expected >= 20 archetypes, got ${data.archetypes.length}`);
   assert.equal(data.cooldownPolicy?.frozenArchetypes?.arch_radial_precision?.untilBatch, 'NonAI_031');
+  assert.equal(data.cooldownPolicy?.frozenArchetypes?.arch_highkey_corporate?.untilBatch, 'NonAI_040');
+  const ids = new Set(data.archetypes.map((a) => a.id));
+  for (const v8Id of ['arch_luminous_caustics_white', 'arch_macro_clinical_oled', 'arch_volumetric_ai_cloud', 'arch_multicut_luma_pack']) {
+    assert.ok(ids.has(v8Id), `Missing V8 archetype: ${v8Id}`);
+  }
   for (const arch of data.archetypes) {
     assert.ok(arch.donors.length >= 1, `${arch.id} missing donors`);
     for (const d of arch.donors) {
