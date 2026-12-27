@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_028_drop4",
+  "jobs": [
+    {
+      "id": "n28_07_sunlit_limestone_gallery_arch",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n28_07_sunlit_limestone_gallery_arch_4k.js",
+      "outputFilename": "Sunlit warm limestone stepped gallery arch soft shadow wall 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 9
+    },
+    {
+      "id": "n28_08_dark_slate_bronze_sculpted_waves",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n28_08_dark_slate_bronze_sculpted_waves_4k.js",
+      "outputFilename": "Luxury dark slate brushed bronze sculpted wave bands 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 11
+    }
+  ]
+}
