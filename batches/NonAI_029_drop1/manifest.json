@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_029_drop1",
+  "jobs": [
+    {
+      "id": "n29_01_white_kinetic_diamond_wall",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n29_01_white_kinetic_diamond_wall_4k.js",
+      "outputFilename": "Clean white sculptural kinetic diamond relief wall daylight 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 6
+    },
+    {
+      "id": "n29_02_blue_amber_anamorphic_leaks",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n29_02_blue_amber_anamorphic_leaks_4k.js",
+      "outputFilename": "Cinematic blue amber anamorphic glass light leaks on black 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 14
+    }
+  ]
+}
