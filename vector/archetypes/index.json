@@ -148,24 +148,26 @@
       "donors": [
         { "path": "vector/scene_n18_08_corporate_finance_golden_data_wave_stream_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 3.5 },
         { "path": "vector/scene_n18_07_financial_analytics_glowing_area_curves_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 3.5 },
-        { "path": "vector/scene_n18_03_global_finance_dotted_network_horizon_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 11.89 }
+        { "path": "vector/scene_n18_03_global_finance_dotted_network_horizon_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 11.89 },
+        { "path": "vector/scene_n28_04_fintech_teal_gold_spline_horizon_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.681 }
       ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 3.5,
+      "typicalSecPerFrame": 3.0,
       "bestFor": "Fintech data waves, analytics curves, network horizons, O(1) synaptic axon glows",
-      "safeLimits": "Single-pass analytical curves/grids O(1) + blendHorizonC1; NEVER dual-pass FBO or heavy per-pixel loops"
+      "safeLimits": "Single-pass analytical curves/grids O(1) + blendHorizonC1 + zero-pow() multiplications (~2.7s/f cloud); NEVER use multiple-of-4 scroll cycles (4/8/12) which phase-lock f0/f60/f120/f180 strips; decouple gold/teal overlap via dark-obsidian occlusion to prevent olive mud"
     },
     {
       "id": "arch_highkey_corporate",
       "lightingGrammar": "L7_HIGHKEY_SOFTBOX",
       "profile": "pbr_loop",
       "donors": [
-        { "path": "vector/scene_v7_donor_highkey_porcelain_ribs_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.573 }
+        { "path": "vector/scene_v7_donor_highkey_porcelain_ribs_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 1.04 },
+        { "path": "vector/scene_n28_03_ivory_porcelain_curved_arcs_vertical_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 1.624 }
       ],
       "kit": "pbr-kit.glsl.js",
-      "typicalSecPerFrame": 0.7,
-      "bestFor": "High-key daylight matte porcelain architectural ribs, clean corporate sculptural waves, pearl-white presentation loops",
-      "safeLimits": "Use C-infinity smooth pow(base, >= 1.25) valley profiles (NEVER pow < 1 which creates infinite-slope hairlines), Oren-Nayar matte scatter, subtle world-space mineral gesso, WCAG dark-text >= 9:1"
+      "typicalSecPerFrame": 1.3,
+      "bestFor": "High-key daylight matte porcelain architectural ribs, curved stepped-bevel arcs, clean corporate sculptural waves, pearl-white presentation loops",
+      "safeLimits": "Use C-infinity smooth pow(base, >= 1.25) valley profiles or crisp C2 stepped-bevel treads with solid AA portal rims (zero wide radial fade smudge rings), fine bisque tooth micro-grain (not coarse watercolor mottle), airy warm ivory-peach GI troughs (R>G>B, ymin>=150), WCAG dark-text >= 9.5:1"
     },
     {
       "id": "arch_vfx_black_overlay",
