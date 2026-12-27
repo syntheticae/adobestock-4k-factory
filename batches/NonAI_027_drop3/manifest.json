@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_027_drop3",
+  "jobs": [
+    {
+      "id": "n27_05_macro_oled_trading_terminal",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n27_05_macro_oled_trading_terminal_4k.js",
+      "outputFilename": "Macro oblique OLED financial trading chart candlesticks DOF 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 6
+    },
+    {
+      "id": "n27_06_iss_orbital_earth_sunrise",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n27_06_iss_orbital_earth_sunrise_4k.js",
+      "outputFilename": "Orbital Earth sunrise horizon blue atmosphere night cities 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 14
+    }
+  ]
+}
