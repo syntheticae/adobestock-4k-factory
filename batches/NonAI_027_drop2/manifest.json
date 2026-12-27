@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_027_drop2",
+  "jobs": [
+    {
+      "id": "n27_03_prism_light_leaks_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n27_03_prism_light_leaks_vertical_4k.js",
+      "outputFilename": "Cinema anamorphic prism light leaks warm film burn vertical black 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 11
+    },
+    {
+      "id": "n27_04_sumie_ink_luma_matte",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n27_04_sumie_ink_luma_matte_4k.js",
+      "outputFilename": "Black sumi-e ink bleeding white cotton paper luma matte reveal 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": false,
+      "shards": 9
+    }
+  ]
+}
