@@ -34,7 +34,13 @@ export function resolveChromeExecutable(platform = process.platform, env = proce
   return candidates[0];
 }
 
-export function buildChromeArgs({ url, platform = process.platform, webgl = false }) {
+export function buildChromeArgs({
+  url,
+  platform = process.platform,
+  webgl = false,
+  forceSwiftShader = false,
+  env = process.env,
+}) {
   const args = [
     '--headless=new',
     '--disable-background-timer-throttling',
@@ -44,14 +50,19 @@ export function buildChromeArgs({ url, platform = process.platform, webgl = fals
   ];
   if (platform === 'linux') {
     args.push('--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox');
-    if (webgl) {
-      args.push(
-        '--use-gl=angle',
-        '--use-angle=swiftshader-webgl',
-        '--enable-webgl',
-        '--ignore-gpu-blocklist',
-      );
-    }
+  }
+  const useSwiftShader = webgl && (
+    platform === 'linux'
+    || Boolean(forceSwiftShader)
+    || String(env?.FORCE_SWIFTSHADER || '').trim() === '1'
+  );
+  if (useSwiftShader) {
+    args.push(
+      '--use-gl=angle',
+      '--use-angle=swiftshader-webgl',
+      '--enable-webgl',
+      '--ignore-gpu-blocklist',
+    );
   }
   args.push(url);
   return args;

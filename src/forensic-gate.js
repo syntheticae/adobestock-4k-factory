@@ -303,6 +303,8 @@ export function auditProofPixels({
   profile = 'pbr_loop',
   overlayBg = 'none',
   loop = true,
+  highkey = false,
+  monochrome = false,
   copyBox = [0.22, 0.78, 0.14, 0.86],
   wallRoi = null,
   metalRoi = null,
@@ -449,6 +451,19 @@ export function auditProofPixels({
     if ((q02Diff.mean < 1.0 && q02Diff.p98 < 4.0) || (q13Diff.mean < 1.0 && q13Diff.p98 < 4.0)) {
       errors.push(`T/2 half-period loop repetition detected (Q0-Q2 mean=${q02Diff.mean}/p98=${q02Diff.p98}, Q1-Q3 mean=${q13Diff.mean}/p98=${q13Diff.p98})`);
     }
+    if (mode === 'light' && highkey) {
+      const meanYVal = sumY / Math.max(1, totalPx);
+      const meanSatVal = sumSat / Math.max(1, totalPx);
+      if (p98Luma < 238) {
+        errors.push(`High-key light scene too dull/dim: p98Luma=${p98Luma} < 238 (must reach crisp luminous white 238-251 without clipping)`);
+      }
+      if (meanYVal < 210) {
+        errors.push(`High-key light scene gloomy/gray: meanY=${meanYVal.toFixed(2)} < 210`);
+      }
+      if (!monochrome && meanSatVal < 0.012) {
+        errors.push(`High-key light scene lacks optical life/tint: dead grayscale meanSat=${meanSatVal.toFixed(4)} < 0.012`);
+      }
+    }
   }
 
   if (hf540 > hf4k * 3.0 && hf540 > 12.0) warnings.push(`Potential downscale moire: hf4k=${hf4k} -> hf540=${hf540}`);
@@ -509,7 +524,8 @@ function parseBox(raw) {
 
 function parseCli(argv) {
   const a = {
-    scene: '', still: '', strip: '', mode: '', profile: '', overlayBg: '', copyBox: [0.22, 0.78, 0.14, 0.86],
+    scene: '', still: '', strip: '', mode: '', profile: '', overlayBg: '', highkey: false, monochrome: false,
+    copyBox: [0.22, 0.78, 0.14, 0.86],
     wallRoi: null, metalRoi: null, lintOnly: false, benchPath: '', maxSecPerFrame: 7.5,
     diffA: '', diffB: '', diffOut: '', maxDiffPct: 1.5,
   };
@@ -521,6 +537,8 @@ function parseCli(argv) {
     else if (k === '--mode') a.mode = argv[++i];
     else if (k === '--profile') a.profile = argv[++i];
     else if (k === '--overlay-bg') a.overlayBg = argv[++i];
+    else if (k === '--highkey') a.highkey = true;
+    else if (k === '--monochrome') a.monochrome = true;
     else if (k === '--copy-box') a.copyBox = parseBox(argv[++i]);
     else if (k === '--wall-roi') a.wallRoi = parseBox(argv[++i]);
     else if (k === '--metal-roi') a.metalRoi = parseBox(argv[++i]);
@@ -556,6 +574,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const effMode = a.mode || sceneMeta.mode || 'dark';
     const effOverlayBg = a.overlayBg || sceneMeta.overlayBg || (effProfile === 'vfx_overlay' ? 'black' : 'none');
     const effLoop = sceneMeta.loop !== false;
+    const effHighkey = Boolean(a.highkey || sceneMeta.highkey);
+    const effMonochrome = Boolean(a.monochrome || sceneMeta.monochrome);
     let pixels = null;
     let cambi = null;
     if (!a.lintOnly && a.still && a.strip) {
@@ -566,6 +586,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         profile: effProfile,
         overlayBg: effOverlayBg,
         loop: effLoop,
+        highkey: effHighkey,
+        monochrome: effMonochrome,
         copyBox: a.copyBox,
         wallRoi: a.wallRoi,
         metalRoi: a.metalRoi,

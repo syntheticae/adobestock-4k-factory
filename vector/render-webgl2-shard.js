@@ -20,6 +20,7 @@ function parseCli(argv) {
     proofOnly: false,
     still: -1,
     stripOut: '',
+    stripFrames: '',
     cropOut: '',
     crops: '',
     previewOut: '',
@@ -44,6 +45,7 @@ function parseCli(argv) {
     else if (k === '--proof-only') args.proofOnly = true;
     else if (k === '--still') args.still = Number(argv[++i]);
     else if (k === '--strip-out') args.stripOut = argv[++i];
+    else if (k === '--strip-frames') args.stripFrames = argv[++i];
     else if (k === '--crop-out') args.cropOut = argv[++i];
     else if (k === '--crops') args.crops = argv[++i];
     else if (k === '--preview-out') args.previewOut = argv[++i];
@@ -53,6 +55,22 @@ function parseCli(argv) {
     else if (k === '--max-sec-per-frame') args.maxSecPerFrame = Number(argv[++i]);
   }
   return args;
+}
+
+export function resolveProofStripFrames(frames = 240, meta = {}, cliStripFrames = '') {
+  const maxIdx = Math.max(0, Number(frames) - 1);
+  if (cliStripFrames && String(cliStripFrames).trim()) {
+    const parsed = String(cliStripFrames).split(',').map((s) => Number(s.trim()));
+    if (parsed.length === 4 && parsed.every((n) => Number.isInteger(n) && n >= 0 && n <= maxIdx)) {
+      return parsed;
+    }
+    throw new Error(`Invalid --strip-frames "${cliStripFrames}" (expected 4 integers in 0..${maxIdx})`);
+  }
+  if (Array.isArray(meta?.stripFrames) && meta.stripFrames.length === 4
+      && meta.stripFrames.every((n) => Number.isInteger(n) && n >= 0 && n <= maxIdx)) {
+    return [...meta.stripFrames];
+  }
+  return [0, Math.round(frames * 0.25), Math.round(frames * 0.5), Math.round(frames * 0.75)];
 }
 
 export async function runWebgl2Shard(opts) {
@@ -79,8 +97,12 @@ export async function runWebgl2Shard(opts) {
       : 1;
     const proofW = scale < 1 ? Math.max(64, Math.round((width * scale) / 2) * 2) : width;
     const proofH = scale < 1 ? Math.max(64, Math.round((height * scale) / 2) * 2) : height;
-    const stillFrame = opts.still >= 0 ? opts.still : Math.round(frames / 2);
-    const stripFrames = [0, Math.round(frames * 0.25), Math.round(frames * 0.5), Math.round(frames * 0.75)];
+    const stillFrame = opts.still >= 0
+      ? opts.still
+      : (Number.isInteger(meta.stillFrame) && meta.stillFrame >= 0 && meta.stillFrame < frames
+        ? meta.stillFrame
+        : Math.round(frames / 2));
+    const stripFrames = resolveProofStripFrames(frames, meta, opts.stripFrames || '');
     const res = await renderWebgl24k({
       fragmentShader,
       outPath: opts.out,
