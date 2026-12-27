@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_028_drop1",
+  "jobs": [
+    {
+      "id": "n28_01_optical_cyan_violet_waveform_black",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n28_01_optical_cyan_violet_waveform_black_4k.js",
+      "outputFilename": "Optical cyan violet spectral voice waveform on pure black 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 8
+    },
+    {
+      "id": "n28_02_fluted_glass_vibrant_aurora",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n28_02_fluted_glass_vibrant_aurora_4k.js",
+      "outputFilename": "Architectural fluted glass vibrant indigo magenta coral aurora 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 12
+    }
+  ]
+}
