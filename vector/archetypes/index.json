@@ -164,12 +164,13 @@
       "profile": "pbr_loop",
       "donors": [
         { "path": "vector/scene_v7_donor_highkey_porcelain_ribs_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 1.04 },
-        { "path": "vector/scene_n28_03_ivory_porcelain_curved_arcs_vertical_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 1.624 }
+        { "path": "vector/scene_n28_03_ivory_porcelain_curved_arcs_vertical_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 1.624 },
+        { "path": "vector/scene_n29_01_white_kinetic_diamond_wall_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.436 }
       ],
       "kit": "pbr-kit.glsl.js",
       "typicalSecPerFrame": 1.3,
-      "bestFor": "High-key daylight matte porcelain architectural ribs, curved stepped-bevel arcs, clean corporate sculptural waves, pearl-white presentation loops",
-      "safeLimits": "Use C-infinity smooth pow(base, >= 1.25) valley profiles or crisp C2 stepped-bevel treads with solid AA portal rims (zero wide radial fade smudge rings), fine bisque tooth micro-grain (not coarse watercolor mottle), airy warm ivory-peach GI troughs (R>G>B, ymin>=150), WCAG dark-text >= 9.5:1"
+      "bestFor": "High-key daylight matte porcelain architectural ribs, curved stepped-bevel arcs, kinetic diamond porcelain relief walls, clean corporate sculptural waves, pearl-white presentation loops",
+      "safeLimits": "Use C-infinity smooth pow(base, >= 1.25) valley profiles, crisp C2 stepped-bevel treads with solid AA portal rims, or whole-tile C2 smin 4-facet diamond relief with neighbor-aware miter mask + selective 4x bevel AA + pre-ACES scalar monochrome (n29_01 R1 96 @ 2.44s/f); fine bisque tooth micro-grain (not coarse watercolor mottle), airy GI troughs (ymin>=132), WCAG dark-text >= 9.5:1"
     },
     {
       "id": "arch_vfx_black_overlay",
@@ -182,8 +183,8 @@
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 1.5,
-      "bestFor": "Pure #000000 Screen/Add blend overlays: optical AI voice/audio waveforms, 9:16 shot-on-glass anamorphic prism light leaks & Kodak Vision3 500T film-gate burns, snow, embers",
-      "safeLimits": "Strict pure #000000 floor (p05Luma <= 3.0) with 75%+ spotless portrait sanctuary, wafer-thin Panavision cylindrical streaks (NO CG starbursts or Crayola rainbow bars), billowing domain-warped Vision3 burns (NO circular domes or O-rings), zero dot(gradH,gradH) critical-point dark holes, luminance-weighted 35mm dye-cloud grain strictly outside void"
+      "bestFor": "Pure #000000 Screen/Add blend overlays: optical AI voice/audio waveforms, 9:16/16:9 shot-on-glass anamorphic prism light leaks & film-gate burns, snow, embers",
+      "safeLimits": "Strict pure #000000 floor (p05Luma <= 3.0) with 70-85% spotless sanctuary, wafer-thin cylindrical streaks whose inner core decays horizontally FIRST inside a ~1.8x wider vertical glow sheath (zero spiky spear tips, NO CG starbursts or Crayola rainbow bars), 2:1 elliptical anamorphic bokeh with soft-filled ~75-90% interior and delicate +12-18% spherical-aberration rim integrated into edge veil halos (NEVER flat opaque ovals OR hollow neon O-rings), decouple cool-blue from warm-amber curtains to prevent grey-lilac desaturation, zero dot(gradH,gradH) critical-point dark holes, luminance-weighted 35mm dye-cloud grain strictly outside void; heavy dual-edge Simplex refraction runs ~1.5x slower on Ubuntu SwiftShader (~7.9s/f) so weight shards generously"
     },
     {
       "id": "arch_retro_cinema_osd",
