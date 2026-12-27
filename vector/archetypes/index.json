@@ -126,12 +126,13 @@
       "lightingGrammar": "L5_OPTICAL_REFRACTION",
       "donors": [
         { "path": "vector/scene_n16_05_cobalt_sapphire_crystal_prism_gold_4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 8.99 },
-        { "path": "vector/scene_n19_01_biotech_lipid_nanoparticle_spheres_fluid_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 15.67 }
+        { "path": "vector/scene_n19_01_biotech_lipid_nanoparticle_spheres_fluid_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 15.67 },
+        { "path": "vector/scene_n29_03_aqua_collagen_serum_spheres_vertical_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 8.083 }
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 5.5,
       "bestFor": "Cut-crystal prisms, lipid nanoparticles, collagen serum droplets, optical biotech",
-      "safeLimits": "Cap <= 10 depth-sorted hero spheres to stay <= 5.5s/f SwiftShader; color-space facet blending only"
+      "safeLimits": "Cap <= 8 depth-sorted hero spheres with curved rounded-rect SDF softbox reflections, p8/p12 dielectric Fresnel meniscus, 4-6 suspended inner micro-bubbles, 1.6% harmonic ellipticity, bounded 9:16 sway x=[0.18,0.82] (zero edge clipping), soft-filled ~80% far bokeh, and O(1) background micro-bubbles (n29_03 R2 95 @ 8.08s/f cloud, ~1.8x devbox — weight 14-15 shards); color-space facet blending only"
     },
     {
       "id": "arch_bounded_corridor_3d",
@@ -206,12 +207,13 @@
       "profile": "progressive_utility",
       "donors": [
         { "path": "vector/scene_v7_donor_ink_luma_matte_pack_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.135 },
-        { "path": "vector/scene_v7_donor_aurora_mesh_gradient_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 0.640 }
+        { "path": "vector/scene_v7_donor_aurora_mesh_gradient_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 0.640 },
+        { "path": "vector/scene_n29_04_horizontal_ink_brush_wipe_luma_matte_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.322 }
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 1.4,
-      "bestFor": "Pure #FFFFFF->#000000 black sumi-e fluid ink bleeding on 300gsm cold-press cotton-paper luma track mattes (loop: false) and vibrant 10-bit dithered fluted-glass aurora gradients (loop: true)",
-      "safeLimits": "Ink mattes must use triangular-lattice rotated 2D Simplex noise (snoise2) on monotonic arrival-time field T(p) (ZERO Cartesian vnoise grid, ZERO ridge spiderwebs/foam), start pure #FFFFFF at f0, bloom multi-tone sumi-e carbon granulation & wet backrun rings through f60-f120, lock pure #000000 at f180; vibrant gradients require CAMBI <= 5.0 and WCAG >= 4.5:1"
+      "bestFor": "Pure #FFFFFF->#000000 black sumi-e fluid ink bleeding or directional horizontal multi-bristle calligraphy brush wipes on 300gsm cold-press cotton-paper luma track mattes (loop: false) and vibrant 10-bit dithered aurora gradients (loop: true)",
+      "safeLimits": "Ink mattes must use triangular-lattice rotated 2D Simplex noise (snoise2) on monotonic arrival-time field T(p) (ZERO Cartesian vnoise grid, ZERO ridge spiderwebs/foam), start pure #FFFFFF at f0, bloom multi-tone sumi-e carbon granulation & wet backrun rings or stroke-aligned horsehair dry-brush flying-white (kasure) skips through f60-f120 (n29_04 R1 96 @ 2.32s/f cloud, hf540/hf4k=1.006), lock pure #000000 at f180; vibrant gradients require CAMBI <= 5.0 and WCAG >= 4.5:1"
     },
     {
       "id": "arch_cyber_hud_dof",
