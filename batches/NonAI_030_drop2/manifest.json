@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_030_drop2",
+  "jobs": [
+    {
+      "id": "n30_03_pastel_coral_lavender_aurora_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n30_03_pastel_coral_lavender_aurora_vertical_4k.js",
+      "outputFilename": "Vibrant pastel coral peach lavender aurora mesh gradient vertical 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 11
+    },
+    {
+      "id": "n30_04_minimalist_white_speech_waveform_black",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n30_04_minimalist_white_speech_waveform_black_4k.js",
+      "outputFilename": "Minimalist white optical speech audio waveform on pure black 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 9
+    }
+  ]
+}
