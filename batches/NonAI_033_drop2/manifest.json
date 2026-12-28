@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_033_drop2",
+  "jobs": [
+    {
+      "id": "n33_03_sapphire_amber_ai_neural_cloud",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n33_03_sapphire_amber_ai_neural_cloud_4k.js",
+      "outputFilename": "Volumetric sapphire amber AI neural particle cloud dark 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 12
+    },
+    {
+      "id": "n33_04_multicut_editorial_paper_brush_vertical_luma",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n33_04_multicut_editorial_paper_brush_vertical_luma_4k.js",
+      "outputFilename": "Multi-cut 4-in-1 editorial paper brush wipe pack vertical luma 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": false,
+      "shards": 8
+    }
+  ]
+}
