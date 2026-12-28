@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "cooldownPolicy": {
     "frozenArchetypes": {
       "arch_radial_precision": {
@@ -7,14 +7,27 @@
         "reason": "Overused 14x across NonAI_011..026; frozen 4 batches (NonAI_027..030) to prevent Adobe Stock Similar-Content risk."
       },
       "arch_highkey_corporate": {
-        "untilBatch": "NonAI_040",
-        "reason": "Opaque matte white porcelain/ceramic geometric reliefs retired in Studio V8 (dull/kusam & overused in NonAI_029..031); replaced by arch_luminous_caustics_white."
+        "untilBatch": "NonAI_099",
+        "reason": "Opaque matte white porcelain/ceramic geometric reliefs retired permanently in Studio V8/V9."
+      },
+      "arch_luminous_caustics_white": {
+        "untilBatch": "NonAI_099",
+        "reason": "Procedural white water caustics retired permanently in Studio V9 (blurry/soapy vs real footage)."
+      },
+      "arch_volumetric_ai_cloud": {
+        "untilBatch": "NonAI_099",
+        "reason": "Abstract volumetric glowing AI particle clouds/plumes retired permanently in Studio V9."
+      },
+      "arch_vfx_black_overlay": {
+        "untilBatch": "NonAI_099",
+        "reason": "Procedural pure-black VFX overlays (light leaks, snow, bokeh, waveforms) retired permanently in Studio V9."
       }
     },
     "maxPerArchetypePerBatch": 1,
     "maxPerGenrePerBatch": 2,
-    "maxDarkLuxuryPerBatch": 2,
-    "minLightOrVibrantPerBatch": 2
+    "maxDarkLuxuryPerBatch": 1,
+    "minLightOrVibrantPerBatch": 1,
+    "maxOledPerBatch": 3
   },
   "antiSimilarityPolicy": {
     "minAxesChanged": 4,
@@ -311,6 +324,28 @@
       "typicalSecPerFrame": 1.8,
       "bestFor": "4-in-1 non-ink rapid editorial B&W luma matte transition packs (torn deckled paper, curved dry-bristle swipes, diagonal architectural shutters, 12-blade iris + hex halftone aperture)",
       "safeLimits": "ZERO dark-ink blossom overlap; set SCENE_META.stripFrames=[28,88,146,208] & stillFrame=28 so strip previews all 4 cuts; lock bit-exact #000000 for localF<=3 and #FFFFFF for localF>=55 per 60f cut; triangular-lattice Simplex snoise2 (zero Cartesian grid); gate halftone dot smoothstep with step(0.055, dotR) so outer black stays bit-exact #000000"
+    },
+    {
+      "id": "arch_cyber_soc_oled",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "mode": "dark",
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 1.6,
+      "bestFor": "Steep oblique macro dark-glass Cybersecurity SOC firewall threat matrices, zero-trust encryption telemetry, and Enterprise AI GPU cluster / tensor inference OLED displays",
+      "safeLimits": "Bundled StudioMontserrat only (zero trademarked vendor brands), VOGEL16 Gaussian optical DOF + unified Nyquist gridLod + early-out 0.014, crisp subpixel OLED pitch, steady AR-glass sheen (parity < 5%), maxOledPerBatch <= 3 across all OLED archetypes"
+    },
+    {
+      "id": "arch_energy_grid_oled",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "mode": "dark",
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 1.6,
+      "bestFor": "Steep oblique macro dark-glass Smart Grid power dispatch, EV/BESS battery energy storage arrays, and Clean Energy / Carbon ESG telemetry OLED displays",
+      "safeLimits": "Bundled StudioMontserrat only (zero trademarked energy/EV brands), VOGEL16 Gaussian optical DOF + unified Nyquist gridLod + early-out 0.014, luminous emerald/solar-amber/ice-cyan clinical energy palette, steady AR-glass sheen (parity < 5%), maxOledPerBatch <= 3 across all OLED archetypes"
     }
   ]
 }
