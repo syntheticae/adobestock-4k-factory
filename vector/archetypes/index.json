@@ -21,13 +21,29 @@
       "arch_vfx_black_overlay": {
         "untilBatch": "NonAI_099",
         "reason": "Procedural pure-black VFX overlays (light leaks, snow, bokeh, waveforms) retired permanently in Studio V9."
+      },
+      "arch_cyber_hud_dof": {
+        "untilBatch": "NonAI_038",
+        "reason": "Paused 3 batches (NonAI_035..037) per user directive to prevent macro oblique OLED dashboard Similar-Content saturation."
+      },
+      "arch_macro_clinical_oled": {
+        "untilBatch": "NonAI_038",
+        "reason": "Paused 3 batches (NonAI_035..037) per user directive to prevent macro oblique OLED dashboard Similar-Content saturation."
+      },
+      "arch_cyber_soc_oled": {
+        "untilBatch": "NonAI_038",
+        "reason": "Paused 3 batches (NonAI_035..037) per user directive to prevent macro oblique OLED dashboard Similar-Content saturation."
+      },
+      "arch_energy_grid_oled": {
+        "untilBatch": "NonAI_038",
+        "reason": "Paused 3 batches (NonAI_035..037) per user directive to prevent macro oblique OLED dashboard Similar-Content saturation."
       }
     },
     "maxPerArchetypePerBatch": 1,
     "maxPerGenrePerBatch": 2,
     "maxDarkLuxuryPerBatch": 1,
     "minLightOrVibrantPerBatch": 1,
-    "maxOledPerBatch": 3
+    "maxOledPerBatch": 0
   },
   "antiSimilarityPolicy": {
     "minAxesChanged": 4,
