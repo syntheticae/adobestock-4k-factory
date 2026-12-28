@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_032_drop4",
+  "jobs": [
+    {
+      "id": "n32_07_oled_options_volatility_matrix_dof",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n32_07_oled_options_volatility_matrix_dof_4k.js",
+      "outputFilename": "Macro oblique OLED equity options volatility matrix shallow DOF 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 7
+    },
+    {
+      "id": "n32_08_split_flap_slate_blue_countdown",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n32_08_split_flap_slate_blue_countdown_4k.js",
+      "outputFilename": "Macro mechanical split flap slate blue countdown 10 to 0 DOF 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": false,
+      "shards": 13
+    }
+  ]
+}
