@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_033_drop4",
+  "jobs": [
+    {
+      "id": "n33_07_oled_portfolio_depth_chart_dof",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n33_07_oled_portfolio_depth_chart_dof_4k.js",
+      "outputFilename": "Macro oblique glass portfolio analytics depth chart shallow DOF 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 13
+    },
+    {
+      "id": "n33_08_warm_amber_35mm_leader_countdown",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n33_08_warm_amber_35mm_leader_countdown_4k.js",
+      "outputFilename": "Vintage warm amber 35mm cinema film leader countdown 10 to 0 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": false,
+      "shards": 7
+    }
+  ]
+}
