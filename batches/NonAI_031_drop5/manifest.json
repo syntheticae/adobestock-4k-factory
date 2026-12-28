@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_031_drop5",
+  "jobs": [
+    {
+      "id": "n31_09_macro_cyber_soc_oled_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n31_09_macro_cyber_soc_oled_vertical_4k.js",
+      "outputFilename": "Macro oblique cybersecurity firewall telemetry OLED vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 13
+    },
+    {
+      "id": "n31_10_macro_solar_photovoltaic_glass_optics",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n31_10_macro_solar_photovoltaic_glass_optics_4k.js",
+      "outputFilename": "Macro monocrystalline solar photovoltaic cell glass optics 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 7
+    }
+  ]
+}
