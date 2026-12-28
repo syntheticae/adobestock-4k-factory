@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_033_drop3",
+  "jobs": [
+    {
+      "id": "n33_05_vibrant_sapphire_orchid_aurora",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n33_05_vibrant_sapphire_orchid_aurora_4k.js",
+      "outputFilename": "Vibrant sapphire turquoise orchid frosted orb aurora gradient 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 10
+    },
+    {
+      "id": "n33_06_emerald_cyan_ai_speech_waveform",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n33_06_emerald_cyan_ai_speech_waveform_4k.js",
+      "outputFilename": "Optical emerald cyan AI speech frequency waveform pure black 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 10
+    }
+  ]
+}
