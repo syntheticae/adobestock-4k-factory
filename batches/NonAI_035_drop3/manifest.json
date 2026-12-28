@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_035_drop3",
+  "jobs": [
+    {
+      "id": "n35_05_bright_white_stepped_3d_topographic_contour_relief",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n35_05_bright_white_stepped_3d_topographic_contour_relief_4k.js",
+      "outputFilename": "Bright crisp white stepped 3D topographic contour map relief 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 11
+    },
+    {
+      "id": "n35_06_bright_white_vertical_esg_renewable_impact_kpi_report",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n35_06_bright_white_vertical_esg_renewable_impact_kpi_report_4k.js",
+      "outputFilename": "Bright clean white vertical ESG renewable impact KPI report 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": false,
+      "shards": 9
+    }
+  ]
+}
