@@ -715,11 +715,18 @@
       "profile": "progressive_utility",
       "loop": false,
       "mode": "light",
-      "donors": [],
+      "donors": [
+        {
+          "path": "vector/scene_n35_06_bright_white_vertical_esg_renewable_impact_kpi_report_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 1.027
+        }
+      ],
       "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 1.2,
+      "typicalSecPerFrame": 1.05,
       "bestFor": "Vertical 9:16 bright, clean, solid executive KPI cards, stacked waterfall/comparison charts, and corporate reels/mobile presentation reports across Finance, ESG, Medtech, and Enterprise AI",
-      "safeLimits": "Clone-mutate n35_03/n35_04 light-deck physics into native 2160x3840 vertical layout with >=32% top or bottom editorial safe zone, bundled StudioMontserrat only, color-preserving soft-shoulder <=250/255 (0% clip, CAMBI=0), live-synced numerals, zero trademarks/year-stamps; certify >= 95/100 craft >= 22/25 on first run"
+      "safeLimits": "Clone-mutate n35_06 vertical 9:16 light-deck physics (S=W/1080, ~7% top/bottom mobile safe zones), bundled StudioMontserrat only, color-preserving soft-shoulder <=250/255 (0% clip, CAMBI=0), bar-anchored rising callout pills decoupled from crossover curves, WCAG >= 4.5:1 bar fills, exact 0.0 drift live sub-series arithmetic across all frames, zero trademarks/year-stamps"
     },
     {
       "id": "arch_macro_tech_optics",
@@ -741,11 +748,18 @@
       "profile": "pbr_loop",
       "loop": true,
       "mode": "light",
-      "donors": [],
+      "donors": [
+        {
+          "path": "vector/scene_n35_05_bright_white_stepped_3d_topographic_contour_relief_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.011
+        }
+      ],
       "kit": "pbr-kit.glsl.js",
-      "typicalSecPerFrame": 2.8,
+      "typicalSecPerFrame": 2.0,
       "bestFor": "Clean bright architectural matte stepped 3D topographic GIS terrain relief layers & crisp glowing contour isoline loops for ESG, climate, geospatial, logistics, and executive strategy backdrops (zero UI clutter, zero stone arches)",
-      "safeLimits": "Analytic C2 smooth heightfield stepped contours with crisp 1.6px AA bevel lines, smooth directional studio daylight + fine architectural paper/gypsum micro-tooth (no muddy gray, p98 >= 238, clip = 0%, CAMBI <= 1.0), exact 2pi seamless integer-harmonic loop; certify >= 95/100 craft >= 22/25 on first run"
+      "safeLimits": "Analytic C2 periodic domain-warped heightfield sliced into 10-13 flat-topped museum-board strata with 4-tone board stack (snow-white top, 1.7px AA sunlit bevel catchlight, shaded vertical riser, feathered cool sky-blue directional cast shadow), inlaid emerald/cobalt index isolines, world-locked survey grid jogging in 3D stair-step parallax, steady linear orthographic glide (SSIM==1.0), color-preserving daylight shoulder <=250/255 (p98>=240, clip=0%, CAMBI=0)"
     }
   ]
 }
