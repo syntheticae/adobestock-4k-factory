@@ -69,6 +69,8 @@
     "L8_EMISSIVE_OVERLAY_BLACK": { "maxPerBatch": 3, "kitBlock": "optics-kit.glsl.js", "bestFor": "Pure #000000 Screen/Add blend VFX overlays: optical AI waveforms, lens bokeh, anamorphic streaks, wind-slanted rain, snow, sparks" },
     "L9_ANALOG_OPTICAL_OSD": { "maxPerBatch": 2, "kitBlock": "hybrid-canvas-kit.js", "bestFor": "Hybrid Canvas2D->WebGL2 35mm cinema countdown leaders, mechanical split-flap macro clocks, CRT/VHS OSD & editorial cards" },
     "L10_LUMA_MATTE_GRADIENT": { "maxPerBatch": 3, "kitBlock": "optics-kit.glsl.js", "bestFor": "Organic pure #000000->#FFFFFF ink luma track mattes and vibrant/pastel 10-bit dithered architectural fluted-glass aurora gradients" },
+    "L11_EDITORIAL_DAYLIGHT": { "maxPerBatch": 3, "kitBlock": "hybrid-canvas-kit.js", "bestFor": "Bright, crisp daylight executive business & finance presentation report decks (multi-layer solid white/cool-slate studio cards, smooth directional softbox sheen, fine architectural paper grain)" },
+    "L12_CLEAN_STUDIO_INFOGRAPHIC": { "maxPerBatch": 3, "kitBlock": "hybrid-canvas-kit.js", "bestFor": "Bright warm-ivory / clean architectural corporate presentation chart loops (continuous area growth curves, comparative bars, integrated bright slide copy-space)" },
     "L0_EMISSIVE_DATA": { "maxPerBatch": 8, "kitBlock": "optics-kit.glsl.js + hybrid-canvas-kit.js", "bestFor": "Business/finance emissive waves, curves, horizons, and macro oblique OLED trading telemetry HUDs" },
     "L0_OPTICAL_CLINICAL": { "maxPerBatch": 8, "kitBlock": "optics-kit.glsl.js", "bestFor": "Clean biotech/medical bounded corridors and helices" }
   },
@@ -366,6 +368,30 @@
       "typicalSecPerFrame": 1.6,
       "bestFor": "Steep oblique macro dark-glass Smart Grid power dispatch, EV/BESS battery energy storage arrays, and Clean Energy / Carbon ESG telemetry OLED displays",
       "safeLimits": "Bundled StudioMontserrat only (zero trademarked energy/EV brands), VOGEL16 Gaussian optical DOF + unified Nyquist gridLod + early-out 0.014, luminous emerald/solar-amber/ice-cyan clinical energy palette, steady AR-glass sheen (parity < 5%), maxOledPerBatch <= 3 across all OLED archetypes"
+    },
+    {
+      "id": "arch_bright_exec_report",
+      "lightingGrammar": "L11_EDITORIAL_DAYLIGHT",
+      "profile": "progressive_utility",
+      "loop": false,
+      "mode": "light",
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 1.4,
+      "bestFor": "Bright, clean, solid executive business & finance report decks for premium slide presentations (grouped revenue/EBITDA bars, spline margin overlay, capital allocation donut, synchronized rolling KPI cards)",
+      "safeLimits": "canvas2dScale=1.0 native 4K bundled StudioMontserrat only; bright solid architectural daylight canvas (#F0F4FA..#FCFDFE, WCAG dark ink > 12:1, zero clipping ymax <= 249, CAMBI <= 1.0); physical multi-tier elevation drop shadows, 1px specular top card bevels, subtle directional softbox sweep & ~0.6% fine architectural paper micro-tooth (zero flat 2010 PowerPoint look, zero trademarks/year-stamps)"
+    },
+    {
+      "id": "arch_bright_chart_motion",
+      "lightingGrammar": "L12_CLEAN_STUDIO_INFOGRAPHIC",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 1.4,
+      "bestFor": "Seamless-looping bright warm-ivory / clean architectural corporate growth area charts, regional comparative bars, and live KPI decks with generous bright slide copy-space (WCAG dark ink >= 12:1)",
+      "safeLimits": "canvas2dScale=1.0 native 4K bundled StudioMontserrat only; seamless 2pi integer-harmonic loop (SSIM==1.0, 3 cycles/10s + 1x macro modulation so 4/4 strip frames are distinct); crisp left or top editorial copy-space with WCAG(#1E1A17) >= 12:1, parityMean <= 3%, clip252 == 0%, subtle studio lighting sheen & micro-paper tooth"
     }
   ]
 }
