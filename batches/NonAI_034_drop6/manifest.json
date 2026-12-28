@@ -1,0 +1,18 @@
+{
+  "batchId": "NonAI_034_drop6",
+  "jobs": [
+    {
+      "id": "n34_11_enterprise_ai_gpu_cluster_oled",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n34_11_enterprise_ai_gpu_cluster_oled_4k.js",
+      "outputFilename": "Macro oblique Enterprise AI GPU cluster tensor telemetry OLED 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 20
+    }
+  ]
+}
