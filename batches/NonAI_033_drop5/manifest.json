@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_033_drop5",
+  "jobs": [
+    {
+      "id": "n33_09_smart_grid_wind_solar_dispatch_oled",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n33_09_smart_grid_wind_solar_dispatch_oled_4k.js",
+      "outputFilename": "Macro oblique Smart Grid renewable wind solar dispatch OLED 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 7
+    },
+    {
+      "id": "n33_10_sunlit_terracotta_olive_shadow_wall",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n33_10_sunlit_terracotta_olive_shadow_wall_4k.js",
+      "outputFilename": "Sunlit warm terracotta plaster wall swaying olive leaf shadows 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 13
+    }
+  ]
+}
