@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_032_drop1",
+  "jobs": [
+    {
+      "id": "n32_01_pearlescent_water_caustics_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n32_01_pearlescent_water_caustics_vertical_4k.js",
+      "outputFilename": "Clean white pearlescent water caustics liquid glass vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 10
+    },
+    {
+      "id": "n32_02_macro_respiratory_oled",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n32_02_macro_respiratory_oled_4k.js",
+      "outputFilename": "Macro oblique medical respiratory telemetry OLED shallow DOF 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 10
+    }
+  ]
+}
