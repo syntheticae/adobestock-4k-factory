@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_031_drop3",
+  "jobs": [
+    {
+      "id": "n31_05_warm_white_water_caustics",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n31_05_warm_white_water_caustics_4k.js",
+      "outputFilename": "Luminous warm white sunlit water caustics alabaster pool 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 9
+    },
+    {
+      "id": "n31_06_macro_eeg_neuro_oled",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n31_06_macro_eeg_neuro_oled_4k.js",
+      "outputFilename": "Macro oblique dark glass EEG brainwave neuro OLED shallow DOF 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 11
+    }
+  ]
+}
