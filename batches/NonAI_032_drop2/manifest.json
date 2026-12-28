@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_032_drop2",
+  "jobs": [
+    {
+      "id": "n32_03_rose_copper_silver_ai_vortex_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n32_03_rose_copper_silver_ai_vortex_vertical_4k.js",
+      "outputFilename": "Volumetric rose copper ice silver AI neural vortex vertical dark 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 11
+    },
+    {
+      "id": "n32_04_multicut_tactile_brush_paper_luma_pack",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n32_04_multicut_tactile_brush_paper_luma_pack_4k.js",
+      "outputFilename": "Multi-cut 4-in-1 tactile dry brush torn paper wipe pack luma matte 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": false,
+      "shards": 9
+    }
+  ]
+}
