@@ -59,32 +59,103 @@
     "hardRule": "Never reuse donor camera silhouette or same-batch layout family; Critic R1 explicitly audits zero Similar-Content clone risk and lighting grammar relevance."
   },
   "lightingGrammars": {
-    "L1_SPECULAR_GLIDE": { "maxPerBatch": 3, "kitBlock": "GLSL_SPECULAR_GLIDE", "bestFor": "Filigree, curved arcs, arabesque medallions, sculpted dark metal ridges" },
-    "L2_ROTATING_HOROLOGY": { "maxPerBatch": 2, "kitBlock": "GLSL_HOROLOGY_ROTATING", "bestFor": "Watch dials, guilloche sunbursts, CNC radial rings, precision apertures (zero linear gobo)" },
-    "L3_FLOWING_CLOTH_SHEEN": { "maxPerBatch": 2, "kitBlock": "pbr-kit.glsl.js", "bestFor": "Liquid silk, satin drapery, fluted velvet, sculpted fluid metallic waves" },
-    "L4_MICRO_FACET_SHIMMER": { "maxPerBatch": 2, "kitBlock": "GLSL_FACET_SHIMMER", "bestFor": "Kinetic sequin walls, hammered gold mosaics, faceted mineral walls" },
-    "L5_OPTICAL_REFRACTION": { "maxPerBatch": 2, "kitBlock": "optics-kit.glsl.js", "bestFor": "Fluted glass panels, smoked amber prisms, crystal/serum spheres, orbital planetary horizons" },
-    "L6_ARCHITECTURAL_SUNBEAM": { "maxPerBatch": 2, "kitBlock": "GLSL_SKYLIGHT", "bestFor": "ONLY literal sunlit architectural walls, wood paneling, stone, and louvers (banned on dials, silk, velvet, sculptures, glass, science, finance)" },
-    "L7_HIGHKEY_SOFTBOX": { "maxPerBatch": 3, "kitBlock": "optics-kit.glsl.js", "bestFor": "V8 luminous pure-white sunlit water caustics & pearlescent liquid glass ripples (--highkey mandatory; opaque matte porcelain reliefs retired)" },
-    "L8_EMISSIVE_OVERLAY_BLACK": { "maxPerBatch": 3, "kitBlock": "optics-kit.glsl.js", "bestFor": "Pure #000000 Screen/Add blend VFX overlays: optical AI waveforms, lens bokeh, anamorphic streaks, wind-slanted rain, snow, sparks" },
-    "L9_ANALOG_OPTICAL_OSD": { "maxPerBatch": 2, "kitBlock": "hybrid-canvas-kit.js", "bestFor": "Hybrid Canvas2D->WebGL2 35mm cinema countdown leaders, mechanical split-flap macro clocks, CRT/VHS OSD & editorial cards" },
-    "L10_LUMA_MATTE_GRADIENT": { "maxPerBatch": 3, "kitBlock": "optics-kit.glsl.js", "bestFor": "Organic pure #000000->#FFFFFF ink luma track mattes and vibrant/pastel 10-bit dithered architectural fluted-glass aurora gradients" },
-    "L11_EDITORIAL_DAYLIGHT": { "maxPerBatch": 3, "kitBlock": "hybrid-canvas-kit.js", "bestFor": "Bright, crisp daylight executive business & finance presentation report decks (multi-layer solid white/cool-slate studio cards, smooth directional softbox sheen, fine architectural paper grain)" },
-    "L12_CLEAN_STUDIO_INFOGRAPHIC": { "maxPerBatch": 3, "kitBlock": "hybrid-canvas-kit.js", "bestFor": "Bright warm-ivory / clean architectural corporate presentation chart loops (continuous area growth curves, comparative bars, integrated bright slide copy-space)" },
-    "L0_EMISSIVE_DATA": { "maxPerBatch": 8, "kitBlock": "optics-kit.glsl.js + hybrid-canvas-kit.js", "bestFor": "Business/finance emissive waves, curves, horizons, and macro oblique OLED trading telemetry HUDs" },
-    "L0_OPTICAL_CLINICAL": { "maxPerBatch": 8, "kitBlock": "optics-kit.glsl.js", "bestFor": "Clean biotech/medical bounded corridors and helices" }
+    "L1_SPECULAR_GLIDE": {
+      "maxPerBatch": 3,
+      "kitBlock": "GLSL_SPECULAR_GLIDE",
+      "bestFor": "Filigree, curved arcs, arabesque medallions, sculpted dark metal ridges"
+    },
+    "L2_ROTATING_HOROLOGY": {
+      "maxPerBatch": 2,
+      "kitBlock": "GLSL_HOROLOGY_ROTATING",
+      "bestFor": "Watch dials, guilloche sunbursts, CNC radial rings, precision apertures (zero linear gobo)"
+    },
+    "L3_FLOWING_CLOTH_SHEEN": {
+      "maxPerBatch": 2,
+      "kitBlock": "pbr-kit.glsl.js",
+      "bestFor": "Liquid silk, satin drapery, fluted velvet, sculpted fluid metallic waves"
+    },
+    "L4_MICRO_FACET_SHIMMER": {
+      "maxPerBatch": 2,
+      "kitBlock": "GLSL_FACET_SHIMMER",
+      "bestFor": "Kinetic sequin walls, hammered gold mosaics, faceted mineral walls"
+    },
+    "L5_OPTICAL_REFRACTION": {
+      "maxPerBatch": 2,
+      "kitBlock": "optics-kit.glsl.js",
+      "bestFor": "Fluted glass panels, smoked amber prisms, crystal/serum spheres, orbital planetary horizons"
+    },
+    "L6_ARCHITECTURAL_SUNBEAM": {
+      "maxPerBatch": 2,
+      "kitBlock": "GLSL_SKYLIGHT",
+      "bestFor": "ONLY literal sunlit architectural walls, wood paneling, stone, and louvers (banned on dials, silk, velvet, sculptures, glass, science, finance)"
+    },
+    "L7_HIGHKEY_SOFTBOX": {
+      "maxPerBatch": 3,
+      "kitBlock": "optics-kit.glsl.js",
+      "bestFor": "V8 luminous pure-white sunlit water caustics & pearlescent liquid glass ripples (--highkey mandatory; opaque matte porcelain reliefs retired)"
+    },
+    "L8_EMISSIVE_OVERLAY_BLACK": {
+      "maxPerBatch": 3,
+      "kitBlock": "optics-kit.glsl.js",
+      "bestFor": "Pure #000000 Screen/Add blend VFX overlays: optical AI waveforms, lens bokeh, anamorphic streaks, wind-slanted rain, snow, sparks"
+    },
+    "L9_ANALOG_OPTICAL_OSD": {
+      "maxPerBatch": 2,
+      "kitBlock": "hybrid-canvas-kit.js",
+      "bestFor": "Hybrid Canvas2D->WebGL2 35mm cinema countdown leaders, mechanical split-flap macro clocks, CRT/VHS OSD & editorial cards"
+    },
+    "L10_LUMA_MATTE_GRADIENT": {
+      "maxPerBatch": 3,
+      "kitBlock": "optics-kit.glsl.js",
+      "bestFor": "Organic pure #000000->#FFFFFF ink luma track mattes and vibrant/pastel 10-bit dithered architectural fluted-glass aurora gradients"
+    },
+    "L11_EDITORIAL_DAYLIGHT": {
+      "maxPerBatch": 3,
+      "kitBlock": "hybrid-canvas-kit.js",
+      "bestFor": "Bright, crisp daylight executive business & finance presentation report decks (multi-layer solid white/cool-slate studio cards, smooth directional softbox sheen, fine architectural paper grain)"
+    },
+    "L12_CLEAN_STUDIO_INFOGRAPHIC": {
+      "maxPerBatch": 3,
+      "kitBlock": "hybrid-canvas-kit.js",
+      "bestFor": "Bright warm-ivory / clean architectural corporate presentation chart loops (continuous area growth curves, comparative bars, integrated bright slide copy-space)"
+    },
+    "L0_EMISSIVE_DATA": {
+      "maxPerBatch": 8,
+      "kitBlock": "optics-kit.glsl.js + hybrid-canvas-kit.js",
+      "bestFor": "Business/finance emissive waves, curves, horizons, and macro oblique OLED trading telemetry HUDs"
+    },
+    "L0_OPTICAL_CLINICAL": {
+      "maxPerBatch": 8,
+      "kitBlock": "optics-kit.glsl.js",
+      "bestFor": "Clean biotech/medical bounded corridors and helices"
+    }
   },
   "archetypes": [
     {
       "id": "arch_couture_fabric",
       "lightingGrammar": "L3_FLOWING_CLOTH_SHEEN",
       "donors": [
-        { "path": "vector/scene_n13_04_royal_sapphire_liquid_silk_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.4 },
-        { "path": "vector/scene_n16_02_blush_rose_quartz_silk_v4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 1.40 },
-        { "path": "vector/scene_n16_07_imperial_burgundy_velvet_rose_gold_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.37 }
+        {
+          "path": "vector/scene_n13_04_royal_sapphire_liquid_silk_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.4
+        },
+        {
+          "path": "vector/scene_n16_02_blush_rose_quartz_silk_v4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 1.4
+        },
+        {
+          "path": "vector/scene_n16_07_imperial_burgundy_velvet_rose_gold_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.37
+        }
       ],
       "kit": "pbr-kit.glsl.js",
-      "typicalSecPerFrame": 2.0,
+      "typicalSecPerFrame": 2,
       "bestFor": "Couture silk, fluted velvet, satin drapery, luxury fashion and gala backdrops",
       "safeLimits": "Decoupled C2 macro normal; 2D interlaced weave; cloth folds modulate sheen directly (zero linear window gobo)"
     },
@@ -92,12 +163,27 @@
       "id": "arch_radial_precision",
       "lightingGrammar": "L2_ROTATING_HOROLOGY",
       "donors": [
-        { "path": "vector/scene_n14_05_obsidian_guilloche_platinum_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 3.6 },
-        { "path": "vector/scene_n15_04_sapphire_guilloche_dial_gold_v4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 4.1 },
-        { "path": "vector/scene_n18_04_monochrome_finance_orbital_telemetry_dial_9x16_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 4.16 }
+        {
+          "path": "vector/scene_n14_05_obsidian_guilloche_platinum_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.6
+        },
+        {
+          "path": "vector/scene_n15_04_sapphire_guilloche_dial_gold_v4k.js",
+          "score": 97,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.1
+        },
+        {
+          "path": "vector/scene_n18_04_monochrome_finance_orbital_telemetry_dial_9x16_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.16
+        }
       ],
       "kit": "pbr-kit.glsl.js (GLSL_HOROLOGY_ROTATING)",
-      "typicalSecPerFrame": 4.0,
+      "typicalSecPerFrame": 4,
       "bestFor": "Watch dials, guilloche sunbursts, CNC horology, precision dials, orbital telemetry",
       "safeLimits": "Use GLSL_HOROLOGY_ROTATING 360-deg butterfly sweep; NEVER put linear gobo shadow on dials/CNC (deprecated n17_01 gobo pattern)"
     },
@@ -105,10 +191,30 @@
       "id": "arch_sculpted_waves_arcs",
       "lightingGrammar": "L1_SPECULAR_GLIDE",
       "donors": [
-        { "path": "vector/scene_n15_01_petrol_teal_copper_waves_4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 3.9 },
-        { "path": "vector/scene_n28_08_dark_slate_bronze_sculpted_waves_4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 5.431 },
-        { "path": "vector/scene_n12_09_sapphire_gold_arcs_4k.js", "score": 96, "engine": "canvas2d_blueprint", "cloudSecPerFrame": 3.2 },
-        { "path": "vector/scene_n12_12_alabaster_bronze_louvers_4k.js", "score": 96, "engine": "canvas2d_blueprint", "cloudSecPerFrame": 3.2 }
+        {
+          "path": "vector/scene_n15_01_petrol_teal_copper_waves_4k.js",
+          "score": 97,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.9
+        },
+        {
+          "path": "vector/scene_n28_08_dark_slate_bronze_sculpted_waves_4k.js",
+          "score": 97,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 5.431
+        },
+        {
+          "path": "vector/scene_n12_09_sapphire_gold_arcs_4k.js",
+          "score": 96,
+          "engine": "canvas2d_blueprint",
+          "cloudSecPerFrame": 3.2
+        },
+        {
+          "path": "vector/scene_n12_12_alabaster_bronze_louvers_4k.js",
+          "score": 96,
+          "engine": "canvas2d_blueprint",
+          "cloudSecPerFrame": 3.2
+        }
       ],
       "kit": "pbr-kit.glsl.js (GLSL_SPECULAR_GLIDE)",
       "typicalSecPerFrame": 3.8,
@@ -119,9 +225,24 @@
       "id": "arch_filigree_shimmer_wall",
       "lightingGrammar": "L4_MICRO_FACET_SHIMMER",
       "donors": [
-        { "path": "vector/scene_n12_11_teal_gold_sequin_wall_4k.js", "score": 96, "engine": "canvas2d_blueprint", "cloudSecPerFrame": 3.2 },
-        { "path": "vector/scene_n11_02_artdeco_emerald_4k.js", "score": 96, "engine": "canvas2d_blueprint", "cloudSecPerFrame": 3.0 },
-        { "path": "vector/scene_n12_15_emerald_gold_arabesque_v_4k.js", "score": 97, "engine": "canvas2d_blueprint", "cloudSecPerFrame": 3.4 }
+        {
+          "path": "vector/scene_n12_11_teal_gold_sequin_wall_4k.js",
+          "score": 96,
+          "engine": "canvas2d_blueprint",
+          "cloudSecPerFrame": 3.2
+        },
+        {
+          "path": "vector/scene_n11_02_artdeco_emerald_4k.js",
+          "score": 96,
+          "engine": "canvas2d_blueprint",
+          "cloudSecPerFrame": 3
+        },
+        {
+          "path": "vector/scene_n12_15_emerald_gold_arabesque_v_4k.js",
+          "score": 97,
+          "engine": "canvas2d_blueprint",
+          "cloudSecPerFrame": 3.4
+        }
       ],
       "kit": "pbr-kit.glsl.js (GLSL_SPECULAR_GLIDE + GLSL_FACET_SHIMMER)",
       "typicalSecPerFrame": 3.2,
@@ -132,8 +253,18 @@
       "id": "arch_fluted_glass_refraction",
       "lightingGrammar": "L5_OPTICAL_REFRACTION",
       "donors": [
-        { "path": "vector/scene_n14_04_jade_fluted_glass_vertical_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 4.4 },
-        { "path": "vector/scene_n12_13_fluted_glass_refraction_4k.js", "score": 96, "engine": "canvas2d_blueprint", "cloudSecPerFrame": 3.5 }
+        {
+          "path": "vector/scene_n14_04_jade_fluted_glass_vertical_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.4
+        },
+        {
+          "path": "vector/scene_n12_13_fluted_glass_refraction_4k.js",
+          "score": 96,
+          "engine": "canvas2d_blueprint",
+          "cloudSecPerFrame": 3.5
+        }
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 4.1,
@@ -145,11 +276,36 @@
       "lightingGrammar": "L6_ARCHITECTURAL_SUNBEAM",
       "maxPerBatch": 2,
       "donors": [
-        { "path": "vector/scene_n14_06_walnut_wood_brass_light_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 3.8 },
-        { "path": "vector/scene_n16_06_sunlit_ivory_limestone_curved_vault_4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 6.70 },
-        { "path": "vector/scene_n28_07_sunlit_limestone_gallery_arch_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 4.118 },
-        { "path": "vector/scene_n16_08_emerald_gold_kinetic_louvers_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 3.46 },
-        { "path": "vector/scene_n16_03_charcoal_basalt_silver_ashlar_4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 4.13 }
+        {
+          "path": "vector/scene_n14_06_walnut_wood_brass_light_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.8
+        },
+        {
+          "path": "vector/scene_n16_06_sunlit_ivory_limestone_curved_vault_4k.js",
+          "score": 97,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.7
+        },
+        {
+          "path": "vector/scene_n28_07_sunlit_limestone_gallery_arch_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.118
+        },
+        {
+          "path": "vector/scene_n16_08_emerald_gold_kinetic_louvers_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.46
+        },
+        {
+          "path": "vector/scene_n16_03_charcoal_basalt_silver_ashlar_4k.js",
+          "score": 97,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.13
+        }
       ],
       "kit": "pbr-kit.glsl.js (GLSL_SKYLIGHT)",
       "typicalSecPerFrame": 4.1,
@@ -160,9 +316,24 @@
       "id": "arch_optical_crystal_spheres",
       "lightingGrammar": "L5_OPTICAL_REFRACTION",
       "donors": [
-        { "path": "vector/scene_n16_05_cobalt_sapphire_crystal_prism_gold_4k.js", "score": 97, "engine": "webgl2", "cloudSecPerFrame": 8.99 },
-        { "path": "vector/scene_n19_01_biotech_lipid_nanoparticle_spheres_fluid_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 15.67 },
-        { "path": "vector/scene_n29_03_aqua_collagen_serum_spheres_vertical_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 8.083 }
+        {
+          "path": "vector/scene_n16_05_cobalt_sapphire_crystal_prism_gold_4k.js",
+          "score": 97,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 8.99
+        },
+        {
+          "path": "vector/scene_n19_01_biotech_lipid_nanoparticle_spheres_fluid_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 15.67
+        },
+        {
+          "path": "vector/scene_n29_03_aqua_collagen_serum_spheres_vertical_4k.js",
+          "score": 95,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 8.083
+        }
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 5.5,
@@ -173,10 +344,15 @@
       "id": "arch_bounded_corridor_3d",
       "lightingGrammar": "L0_OPTICAL_CLINICAL",
       "donors": [
-        { "path": "vector/scene_n19_02_biotech_glowing_dna_double_helix_vertical_4k.js", "score": 96.5, "engine": "webgl2", "cloudSecPerFrame": 5.97 }
+        {
+          "path": "vector/scene_n19_02_biotech_glowing_dna_double_helix_vertical_4k.js",
+          "score": 96.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 5.97
+        }
       ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 6.0,
+      "typicalSecPerFrame": 6,
       "bestFor": "Crystal-glass DNA double helix and narrow bounded smooth-smin molecular corridors",
       "safeLimits": "Narrow bounded corridor < 30% screen pixels ONLY + smooth smin primitives; NEVER full-frame gyroid/domain-warped SDF"
     },
@@ -184,13 +360,33 @@
       "id": "arch_data_stream_horizon",
       "lightingGrammar": "L0_EMISSIVE_DATA",
       "donors": [
-        { "path": "vector/scene_n18_08_corporate_finance_golden_data_wave_stream_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 3.5 },
-        { "path": "vector/scene_n18_07_financial_analytics_glowing_area_curves_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 3.5 },
-        { "path": "vector/scene_n18_03_global_finance_dotted_network_horizon_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 11.89 },
-        { "path": "vector/scene_n28_04_fintech_teal_gold_spline_horizon_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.681 }
+        {
+          "path": "vector/scene_n18_08_corporate_finance_golden_data_wave_stream_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.5
+        },
+        {
+          "path": "vector/scene_n18_07_financial_analytics_glowing_area_curves_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.5
+        },
+        {
+          "path": "vector/scene_n18_03_global_finance_dotted_network_horizon_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 11.89
+        },
+        {
+          "path": "vector/scene_n28_04_fintech_teal_gold_spline_horizon_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.681
+        }
       ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 3.0,
+      "typicalSecPerFrame": 3,
       "bestFor": "Fintech data waves, analytics curves, network horizons, O(1) synaptic axon glows",
       "safeLimits": "Single-pass analytical curves/grids O(1) + blendHorizonC1 + zero-pow() multiplications (~2.7s/f cloud); NEVER use multiple-of-4 scroll cycles (4/8/12) which phase-lock f0/f60/f120/f180 strips; decouple gold/teal overlap via dark-obsidian occlusion to prevent olive mud"
     },
@@ -199,9 +395,24 @@
       "lightingGrammar": "L7_HIGHKEY_SOFTBOX",
       "profile": "pbr_loop",
       "donors": [
-        { "path": "vector/scene_v7_donor_highkey_porcelain_ribs_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 1.04 },
-        { "path": "vector/scene_n28_03_ivory_porcelain_curved_arcs_vertical_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 1.624 },
-        { "path": "vector/scene_n29_01_white_kinetic_diamond_wall_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.436 }
+        {
+          "path": "vector/scene_v7_donor_highkey_porcelain_ribs_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 1.04
+        },
+        {
+          "path": "vector/scene_n28_03_ivory_porcelain_curved_arcs_vertical_4k.js",
+          "score": 95,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 1.624
+        },
+        {
+          "path": "vector/scene_n29_01_white_kinetic_diamond_wall_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.436
+        }
       ],
       "kit": "pbr-kit.glsl.js",
       "typicalSecPerFrame": 1.3,
@@ -214,8 +425,18 @@
       "profile": "vfx_overlay",
       "overlayBg": "black",
       "donors": [
-        { "path": "vector/scene_v7_donor_optical_waveform_black_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.625 },
-        { "path": "vector/scene_v7_donor_prism_light_leaks_vertical_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.430 }
+        {
+          "path": "vector/scene_v7_donor_optical_waveform_black_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 0.625
+        },
+        {
+          "path": "vector/scene_v7_donor_prism_light_leaks_vertical_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.43
+        }
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 1.5,
@@ -228,8 +449,18 @@
       "profile": "progressive_utility",
       "loop": false,
       "donors": [
-        { "path": "vector/scene_v7_donor_35mm_countdown_leader_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.688 },
-        { "path": "vector/scene_n28_05_retro_camcorder_viewfinder_vertical_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 3.848 }
+        {
+          "path": "vector/scene_v7_donor_35mm_countdown_leader_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 0.688
+        },
+        {
+          "path": "vector/scene_n28_05_retro_camcorder_viewfinder_vertical_4k.js",
+          "score": 95,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.848
+        }
       ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 2.3,
@@ -241,9 +472,24 @@
       "lightingGrammar": "L10_LUMA_MATTE_GRADIENT",
       "profile": "progressive_utility",
       "donors": [
-        { "path": "vector/scene_v7_donor_ink_luma_matte_pack_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.135 },
-        { "path": "vector/scene_v7_donor_aurora_mesh_gradient_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 0.640 },
-        { "path": "vector/scene_n29_04_horizontal_ink_brush_wipe_luma_matte_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.322 }
+        {
+          "path": "vector/scene_v7_donor_ink_luma_matte_pack_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.135
+        },
+        {
+          "path": "vector/scene_v7_donor_aurora_mesh_gradient_4k.js",
+          "score": 95,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 0.64
+        },
+        {
+          "path": "vector/scene_n29_04_horizontal_ink_brush_wipe_luma_matte_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.322
+        }
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 1.4,
@@ -255,7 +501,12 @@
       "lightingGrammar": "L0_EMISSIVE_DATA",
       "profile": "pbr_loop",
       "donors": [
-        { "path": "vector/scene_v7_donor_cyber_hud_dof_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 0.792 }
+        {
+          "path": "vector/scene_v7_donor_cyber_hud_dof_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 0.792
+        }
       ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 0.9,
@@ -267,8 +518,18 @@
       "lightingGrammar": "L5_OPTICAL_REFRACTION",
       "profile": "pbr_loop",
       "donors": [
-        { "path": "vector/scene_v7_donor_earth_orbital_sunrise_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 2.397 },
-        { "path": "vector/scene_n28_06_orbital_earth_polar_aurora_4k.js", "score": 95, "engine": "webgl2", "cloudSecPerFrame": 6.538 }
+        {
+          "path": "vector/scene_v7_donor_earth_orbital_sunrise_4k.js",
+          "score": 95,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.397
+        },
+        {
+          "path": "vector/scene_n28_06_orbital_earth_polar_aurora_4k.js",
+          "score": 95,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.538
+        }
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 4.5,
@@ -281,7 +542,12 @@
       "profile": "progressive_utility",
       "loop": false,
       "donors": [
-        { "path": "vector/scene_v7_donor_flip_clock_macro_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 4.683 }
+        {
+          "path": "vector/scene_v7_donor_flip_clock_macro_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.683
+        }
       ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 4.7,
@@ -295,7 +561,12 @@
       "mode": "light",
       "highkey": true,
       "donors": [
-        { "path": "vector/scene_v8_donor_luminous_white_caustics_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 1.22 }
+        {
+          "path": "vector/scene_v8_donor_luminous_white_caustics_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 1.22
+        }
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 1.3,
@@ -308,7 +579,12 @@
       "profile": "pbr_loop",
       "mode": "dark",
       "donors": [
-        { "path": "vector/scene_v8_donor_macro_clinical_ecg_oled_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 1.212 }
+        {
+          "path": "vector/scene_v8_donor_macro_clinical_ecg_oled_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 1.212
+        }
       ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 1.3,
@@ -321,7 +597,12 @@
       "profile": "pbr_loop",
       "mode": "dark",
       "donors": [
-        { "path": "vector/scene_v8_donor_volumetric_ai_cloud_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 4.89 }
+        {
+          "path": "vector/scene_v8_donor_volumetric_ai_cloud_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.89
+        }
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 4.9,
@@ -334,9 +615,19 @@
       "profile": "progressive_utility",
       "overlayBg": "luma_matte",
       "loop": false,
-      "stripFrames": [28, 88, 146, 208],
+      "stripFrames": [
+        28,
+        88,
+        146,
+        208
+      ],
       "donors": [
-        { "path": "vector/scene_v8_donor_multicut_luma_pack_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 1.792 }
+        {
+          "path": "vector/scene_v8_donor_multicut_luma_pack_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 1.792
+        }
       ],
       "kit": "optics-kit.glsl.js",
       "typicalSecPerFrame": 1.8,
@@ -349,7 +640,12 @@
       "profile": "pbr_loop",
       "mode": "dark",
       "donors": [
-        { "path": "vector/scene_v9_donor_cyber_soc_oled_4k.js", "score": 97.5, "engine": "webgl2", "cloudSecPerFrame": 2.64 }
+        {
+          "path": "vector/scene_v9_donor_cyber_soc_oled_4k.js",
+          "score": 97.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.64
+        }
       ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 1.6,
@@ -362,7 +658,12 @@
       "profile": "pbr_loop",
       "mode": "dark",
       "donors": [
-        { "path": "vector/scene_v9_donor_energy_grid_oled_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.05 }
+        {
+          "path": "vector/scene_v9_donor_energy_grid_oled_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.05
+        }
       ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 1.6,
@@ -375,9 +676,16 @@
       "profile": "progressive_utility",
       "loop": false,
       "mode": "light",
-      "donors": [],
+      "donors": [
+        {
+          "path": "vector/scene_n35_03_bright_exec_financial_report_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 1.09
+        }
+      ],
       "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 1.4,
+      "typicalSecPerFrame": 1.1,
       "bestFor": "Bright, clean, solid executive business & finance report decks for premium slide presentations (grouped revenue/EBITDA bars, spline margin overlay, capital allocation donut, synchronized rolling KPI cards)",
       "safeLimits": "canvas2dScale=1.0 native 4K bundled StudioMontserrat only; bright solid architectural daylight canvas (#F0F4FA..#FCFDFE, WCAG dark ink > 12:1, zero clipping ymax <= 249, CAMBI <= 1.0); physical multi-tier elevation drop shadows, 1px specular top card bevels, subtle directional softbox sweep & ~0.6% fine architectural paper micro-tooth (zero flat 2010 PowerPoint look, zero trademarks/year-stamps)"
     },
@@ -387,9 +695,16 @@
       "profile": "pbr_loop",
       "loop": true,
       "mode": "light",
-      "donors": [],
+      "donors": [
+        {
+          "path": "vector/scene_n35_04_bright_ivory_growth_area_chart_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 0.948
+        }
+      ],
       "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 1.4,
+      "typicalSecPerFrame": 0.95,
       "bestFor": "Seamless-looping bright warm-ivory / clean architectural corporate growth area charts, regional comparative bars, and live KPI decks with generous bright slide copy-space (WCAG dark ink >= 12:1)",
       "safeLimits": "canvas2dScale=1.0 native 4K bundled StudioMontserrat only; seamless 2pi integer-harmonic loop (SSIM==1.0, 3 cycles/10s + 1x macro modulation so 4/4 strip frames are distinct); crisp left or top editorial copy-space with WCAG(#1E1A17) >= 12:1, parityMean <= 3%, clip252 == 0%, subtle studio lighting sheen & micro-paper tooth"
     }
