@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_034_drop5",
+  "jobs": [
+    {
+      "id": "n34_09_quant_orderflow_oled_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n34_09_quant_orderflow_oled_vertical_4k.js",
+      "outputFilename": "Macro oblique OLED quant order flow depth analytics vertical 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 6
+    },
+    {
+      "id": "n34_10_orbital_earth_climate_sunrise_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n34_10_orbital_earth_climate_sunrise_vertical_4k.js",
+      "outputFilename": "Orbital planet Earth clean climate atmosphere sunrise vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 14
+    }
+  ]
+}
