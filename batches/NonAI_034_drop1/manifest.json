@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_034_drop1",
+  "jobs": [
+    {
+      "id": "n34_01_warm_champagne_water_caustics_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n34_01_warm_champagne_water_caustics_vertical_4k.js",
+      "outputFilename": "Pure white warm champagne sunlit water caustics vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 8
+    },
+    {
+      "id": "n34_02_macro_genomic_qpcr_oled",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n34_02_macro_genomic_qpcr_oled_4k.js",
+      "outputFilename": "Macro oblique clinical genomic PCR amplification OLED DOF 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 12
+    }
+  ]
+}
