@@ -41,9 +41,10 @@
     },
     "maxPerArchetypePerBatch": 1,
     "maxPerGenrePerBatch": 2,
-    "maxDarkLuxuryPerBatch": 1,
-    "minLightOrVibrantPerBatch": 1,
-    "maxOledPerBatch": 0
+    "maxDarkLuxuryPerBatch": 0,
+    "minLightOrVibrantPerBatch": 4,
+    "maxOledPerBatch": 0,
+    "maxBrightDeckPerBatch": 3
   },
   "antiSimilarityPolicy": {
     "minAxesChanged": 4,
@@ -706,7 +707,45 @@
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 0.95,
       "bestFor": "Seamless-looping bright warm-ivory / clean architectural corporate growth area charts, regional comparative bars, and live KPI decks with generous bright slide copy-space (WCAG dark ink >= 12:1)",
-      "safeLimits": "canvas2dScale=1.0 native 4K bundled StudioMontserrat only; seamless 2pi integer-harmonic loop (SSIM==1.0, 3 cycles/10s + 1x macro modulation so 4/4 strip frames are distinct); crisp left or top editorial copy-space with WCAG(#1E1A17) >= 12:1, parityMean <= 3%, clip252 == 0%, subtle studio lighting sheen & micro-paper tooth"
+      "safeLimits": "canvas2dScale=1.0 native 4K bundled StudioMontserrat only; seamless 2pi integer-harmonic loop (SSIM==1.0, exact 1 annual cycle = 4 quarters/10s -> +1 quarter forward per 2.5s so strip advances forward Q1->Q2->Q3->Q4); dynamic callout pill clearance above max(curve) across full pill span (>=36px@4K); crisp left or top editorial copy-space with WCAG(#1E1A17) >= 12:1, parityMean <= 3%, clip252 == 0%, subtle studio lighting sheen & micro-paper tooth"
+    },
+    {
+      "id": "arch_bright_kpi_vertical",
+      "lightingGrammar": "L11_EDITORIAL_DAYLIGHT",
+      "profile": "progressive_utility",
+      "loop": false,
+      "mode": "light",
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 1.2,
+      "bestFor": "Vertical 9:16 bright, clean, solid executive KPI cards, stacked waterfall/comparison charts, and corporate reels/mobile presentation reports across Finance, ESG, Medtech, and Enterprise AI",
+      "safeLimits": "Clone-mutate n35_03/n35_04 light-deck physics into native 2160x3840 vertical layout with >=32% top or bottom editorial safe zone, bundled StudioMontserrat only, color-preserving soft-shoulder <=250/255 (0% clip, CAMBI=0), live-synced numerals, zero trademarks/year-stamps; certify >= 95/100 craft >= 22/25 on first run"
+    },
+    {
+      "id": "arch_macro_tech_optics",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "donors": [
+        { "path": "vector/scene_n31_10_macro_monocrystalline_solar_pv_cell_optics_4k.js", "score": 95.5, "engine": "webgl2", "cloudSecPerFrame": 1.988 }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 2.4,
+      "bestFor": "Tactile macro physical high-tech engineered surfaces & optics (monocrystalline solar PV cells, iridescent silicon semiconductor wafer dies, photonic fiber-optic waveguides, micro-lens camera sensors, EV battery electrodes — ZERO UI/HUD text)",
+      "safeLimits": "Analytic O(1) periodic macro hardware geometry with realistic dielectric/thin-film iridescence or broad stationary skylight over gliding engineered cells, clean integrated copy-space vignette, zero HUD/text clutter, <= 4.5s/f CPU SwiftShader"
+    },
+    {
+      "id": "arch_topographic_relief",
+      "lightingGrammar": "L12_CLEAN_STUDIO_INFOGRAPHIC",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "donors": [],
+      "kit": "pbr-kit.glsl.js",
+      "typicalSecPerFrame": 2.8,
+      "bestFor": "Clean bright architectural matte stepped 3D topographic GIS terrain relief layers & crisp glowing contour isoline loops for ESG, climate, geospatial, logistics, and executive strategy backdrops (zero UI clutter, zero stone arches)",
+      "safeLimits": "Analytic C2 smooth heightfield stepped contours with crisp 1.6px AA bevel lines, smooth directional studio daylight + fine architectural paper/gypsum micro-tooth (no muddy gray, p98 >= 238, clip = 0%, CAMBI <= 1.0), exact 2pi seamless integer-harmonic loop; certify >= 95/100 craft >= 22/25 on first run"
     }
   ]
 }
