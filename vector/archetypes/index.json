@@ -330,7 +330,9 @@
       "lightingGrammar": "L0_EMISSIVE_DATA",
       "profile": "pbr_loop",
       "mode": "dark",
-      "donors": [],
+      "donors": [
+        { "path": "vector/scene_v9_donor_cyber_soc_oled_4k.js", "score": 97.5, "engine": "webgl2", "cloudSecPerFrame": 2.64 }
+      ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 1.6,
       "bestFor": "Steep oblique macro dark-glass Cybersecurity SOC firewall threat matrices, zero-trust encryption telemetry, and Enterprise AI GPU cluster / tensor inference OLED displays",
@@ -341,7 +343,9 @@
       "lightingGrammar": "L0_EMISSIVE_DATA",
       "profile": "pbr_loop",
       "mode": "dark",
-      "donors": [],
+      "donors": [
+        { "path": "vector/scene_v9_donor_energy_grid_oled_4k.js", "score": 96, "engine": "webgl2", "cloudSecPerFrame": 2.05 }
+      ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 1.6,
       "bestFor": "Steep oblique macro dark-glass Smart Grid power dispatch, EV/BESS battery energy storage arrays, and Clean Energy / Carbon ESG telemetry OLED displays",
