@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_037_drop4",
+  "jobs": [
+    {
+      "id": "n37_07_bright_alpine_watershed_contour_relief",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n37_07_bright_alpine_watershed_contour_relief_4k.js",
+      "outputFilename": "Bright alpine snow watershed stepped 3D contour terrain relief 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 8
+    },
+    {
+      "id": "n37_08_ai_optical_fiber_spline_horizon",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n37_08_ai_optical_fiber_spline_horizon_4k.js",
+      "outputFilename": "Enterprise AI optical fiber data stream spline horizon dark 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 12
+    }
+  ]
+}
