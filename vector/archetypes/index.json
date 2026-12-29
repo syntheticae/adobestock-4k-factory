@@ -767,11 +767,18 @@
       "profile": "pbr_loop",
       "loop": true,
       "mode": "light",
-      "donors": [],
+      "donors": [
+        {
+          "path": "vector/scene_n35_09_bright_3d_paper_esg_chart_vertical_dof_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 7.824
+        }
+      ],
       "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 2.4,
+      "typicalSecPerFrame": 4.8,
       "bestFor": "Bright crisp matte-white 3D oblique perspective editorial physical paper/report flyover with cobalt/emerald rising bar columns, shaded area plots, extruded 3D pie/donut cylinders with cast daylight shadows, and lush shallow optical DOF (refs/user_target_charts/library_ref_02.jpg mid-left — ZERO flat 2D straight-on UI cards!)",
-      "safeLimits": "True 3D perspective camera projection (pitch ~26-34 deg, yaw ~18-32 deg) over physical matte-white paper texture with bundled StudioMontserrat, real extruded 3D pie/bar elevation or multi-layer parallax height + soft directional shadows, Gaussian VOGEL16 shallow optical DOF (sharp central focal ribbon + creamy foreground/background bokeh), color-preserving daylight soft-shoulder <=250/255 (0% clip, CAMBI<=1.0), seamless 2pi loop (SSIM==1.0), <=4.5s/f CPU SwiftShader"
+      "safeLimits": "True 3D perspective camera projection (focalLen~1.42, safe inset margins preventing left/right word clipping across 4 frames) over 250gsm uncoated matte-white cotton paper with bundled StudioMontserrat + analytical ledger-grid continuation through upper copy-space, analytic 3D extruded pie wedges (8-tap Queen AA in-focus + matched 12-tap Vogel bokeh out-of-focus + 2-layer lower-right cool-slate directional cast shadow & base AO), flat-top Nyquist-coupled 12-tap optical bokeh (centerW=0.78, lod=log2(cocPx*0.84) -> zero double-contour ringing), color-preserving daylight shoulder <=250/255 (0% clip, CAMBI=0), SSIM==1.0; weight 13-14 shards when paired with faster scenes"
     },
     {
       "id": "arch_blueprint_grid_chart_3d",
