@@ -760,6 +760,54 @@
       "typicalSecPerFrame": 2.0,
       "bestFor": "Clean bright architectural matte stepped 3D topographic GIS terrain relief layers & crisp glowing contour isoline loops for ESG, climate, geospatial, logistics, and executive strategy backdrops (zero UI clutter, zero stone arches)",
       "safeLimits": "Analytic C2 periodic domain-warped heightfield sliced into 10-13 flat-topped museum-board strata with 4-tone board stack (snow-white top, 1.7px AA sunlit bevel catchlight, shaded vertical riser, feathered cool sky-blue directional cast shadow), inlaid emerald/cobalt index isolines, world-locked survey grid jogging in 3D stair-step parallax, steady linear orthographic glide (SSIM==1.0), color-preserving daylight shoulder <=250/255 (p98>=240, clip=0%, CAMBI=0)"
+    },
+    {
+      "id": "arch_editorial_paper_chart_3d",
+      "lightingGrammar": "L11_EDITORIAL_DAYLIGHT",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 2.4,
+      "bestFor": "Bright crisp matte-white 3D oblique perspective editorial physical paper/report flyover with cobalt/emerald rising bar columns, shaded area plots, extruded 3D pie/donut cylinders with cast daylight shadows, and lush shallow optical DOF (refs/user_target_charts/library_ref_02.jpg mid-left — ZERO flat 2D straight-on UI cards!)",
+      "safeLimits": "True 3D perspective camera projection (pitch ~26-34 deg, yaw ~18-32 deg) over physical matte-white paper texture with bundled StudioMontserrat, real extruded 3D pie/bar elevation or multi-layer parallax height + soft directional shadows, Gaussian VOGEL16 shallow optical DOF (sharp central focal ribbon + creamy foreground/background bokeh), color-preserving daylight soft-shoulder <=250/255 (0% clip, CAMBI<=1.0), seamless 2pi loop (SSIM==1.0), <=4.5s/f CPU SwiftShader"
+    },
+    {
+      "id": "arch_blueprint_grid_chart_3d",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 2.2,
+      "bestFor": "Clean angled 3D perspective oceanic teal-cyan blueprint coordinate grid plane with luminous cyan rising bar columns, minimal clean area curve, sweeping axis tick-marks, deep atmospheric vignette, and optical perspective falloff (refs/user_target_charts/library_ref_01.jpg top-left & mid-right)",
+      "safeLimits": "True 3D tilted perspective coordinate grid (zero cramped widget boxes), luminous crisp cyan/aqua glowing bars & clean area spline with subtle vertical bloom & floor reflection, delicate sweeping axis rulers, smooth shallow optical perspective DOF, seamless 2pi loop (SSIM==1.0), <=4.5s/f CPU SwiftShader"
+    },
+    {
+      "id": "arch_parallax_market_depth_3d",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 2.5,
+      "bestFor": "Multi-layer 3D Z-parallax floating cobalt-blue or emerald-green stock market quote columns, giant bokeh foreground numbers, razor-sharp midground glowing trendline curves & live numeric deltas, and deep out-of-focus background matrix (refs/user_target_charts/library_ref_01.jpg mid-left & library_ref_02.jpg bottom-left)",
+      "safeLimits": "True 3-to-4 depth-layer Z-parallax (independent parallax velocities per plane in 3D perspective), bundled StudioMontserrat only, intentional foreground bokeh defocus on giant hero digits + razor-sharp midground curves & numeric callouts + deep background grid, zero trademarks/year-stamps, seamless 2pi loop (SSIM==1.0), <=4.5s/f CPU SwiftShader"
+    },
+    {
+      "id": "arch_macro_exchange_ticker_dof",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 2.1,
+      "bestFor": "Extreme oblique macro camera gliding over clean high-contrast financial graphics — either live stock exchange percentage rows with emerald up / red down triangles (0.93% ▲, 0.22% ▼) OR sleek deep-navy broadcast pie/bar/gauge chart walls — with dramatic Scheimpflug shallow optical DOF (refs/user_target_charts/library_ref_01.jpg top-right & library_ref_02.jpg mid-right & bottom-right)",
+      "safeLimits": "Steep oblique 3D camera macro + Scheimpflug VOGEL16 Gaussian shallow DOF + subtle AR glass sheen, spacious iconic financial typography & clean bar/pie/ticker geometry (ZERO cramped multi-widget hardware/SOC telemetry clutter, zero trademarks/year-stamps), seamless 2pi loop (SSIM==1.0), <=4.5s/f CPU SwiftShader"
     }
   ]
 }
