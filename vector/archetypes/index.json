@@ -769,6 +769,12 @@
       "mode": "light",
       "donors": [
         {
+          "path": "vector/scene_n36_03_bright_3d_paper_finance_chart_dof_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 5.079
+        },
+        {
           "path": "vector/scene_n35_09_bright_3d_paper_esg_chart_vertical_dof_4k.js",
           "score": 96,
           "engine": "webgl2",
@@ -805,11 +811,18 @@
       "profile": "pbr_loop",
       "loop": true,
       "mode": "dark",
-      "donors": [],
+      "donors": [
+        {
+          "path": "vector/scene_n36_04_parallax_indigo_ai_compute_depth_dof_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.076
+        }
+      ],
       "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 2.5,
+      "typicalSecPerFrame": 4.1,
       "bestFor": "Multi-layer 3D Z-parallax floating cobalt-blue or emerald-green stock market quote columns, giant bokeh foreground numbers, razor-sharp midground glowing trendline curves & live numeric deltas, and deep out-of-focus background matrix (refs/user_target_charts/library_ref_01.jpg mid-left & library_ref_02.jpg bottom-left)",
-      "safeLimits": "True 3-to-4 depth-layer Z-parallax (independent parallax velocities per plane in 3D perspective), bundled StudioMontserrat only, intentional foreground bokeh defocus on giant hero digits + razor-sharp midground curves & numeric callouts + deep background grid, zero trademarks/year-stamps, seamless 2pi loop (SSIM==1.0), <=4.5s/f CPU SwiftShader"
+      "safeLimits": "True 3-to-4 depth-layer Z-parallax via lossless 3-channel RGB full-4K canvas packing (R=far 1x matrix, G=focal 2x sharp deltas, B=near 4x giant bokeh -> zero cross-plane mip bleed + >70% coarse-mip early-out), physical Z-occlusion of grid behind foreground bokeh, 24-32 node micro-articulated shared JS/GLSL splines + translucent area curtain + 3rd receding depth curve, bundled StudioMontserrat only, zero verbatim reference digits/trademarks/year-stamps, seamless 2pi loop (SSIM==1.0), certified n36_04 96/96 Gold @ 4.076s/f cloud"
     },
     {
       "id": "arch_macro_exchange_ticker_dof",
