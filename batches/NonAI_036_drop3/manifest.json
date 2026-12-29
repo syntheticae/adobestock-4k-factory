@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_036_drop3",
+  "jobs": [
+    {
+      "id": "n36_05_macro_photonic_fiber_optic_stream_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n36_05_macro_photonic_fiber_optic_stream_vertical_4k.js",
+      "outputFilename": "Macro photonic glass fiber optic light data stream vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 16
+    },
+    {
+      "id": "n36_06_vibrant_cerulean_mint_gold_aurora_gradient",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n36_06_vibrant_cerulean_mint_gold_aurora_gradient_4k.js",
+      "outputFilename": "Vibrant cerulean mint warm gold luminous aurora mesh gradient 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 4
+    }
+  ]
+}
