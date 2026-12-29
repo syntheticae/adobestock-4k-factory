@@ -1,20 +1,18 @@
 {
   "batchId": "NonAI_035_drop5",
-  "targetBatch": "NonAI_035",
-  "version": "10.1",
   "jobs": [
     {
-      "id": "n35_09",
+      "id": "n35_09_bright_3d_paper_esg_chart_vertical_dof",
       "engine": "webgl2",
+      "wave": 1,
       "entry": "vector/scene_n35_09_bright_3d_paper_esg_chart_vertical_dof_4k.js",
-      "filename": "Bright white 3D oblique ESG bar pie chart paper macro DOF vertical 4K.mp4",
+      "outputFilename": "Bright white 3D oblique ESG bar pie chart paper macro DOF vertical 4K.mp4",
       "width": 2160,
       "height": 3840,
       "fps": 24,
       "frames": 240,
       "loop": true,
-      "shards": 20,
-      "wave": 1
+      "shards": 20
     }
   ]
 }
