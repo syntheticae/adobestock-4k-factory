@@ -227,6 +227,12 @@
       "lightingGrammar": "L4_MICRO_FACET_SHIMMER",
       "donors": [
         {
+          "path": "vector/scene_n38_02_bright_platinum_kinetic_metallic_cubes_4k.js",
+          "score": 95,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.853
+        },
+        {
           "path": "vector/scene_n12_11_teal_gold_sequin_wall_4k.js",
           "score": 96,
           "engine": "canvas2d_blueprint",
@@ -798,6 +804,12 @@
       "loop": true,
       "mode": "dark",
       "donors": [
+        {
+          "path": "vector/scene_n38_01_emerald_3d_blueprint_energy_bars_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.474
+        },
         {
           "path": "vector/scene_n36_01_teal_3d_blueprint_grid_bar_chart_4k.js",
           "score": 96,
