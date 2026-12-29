@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_039_drop3",
+  "jobs": [
+    {
+      "id": "n39_05_parallax_emerald_gold_stock_numbers_dof",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n39_05_parallax_emerald_gold_stock_numbers_dof_4k.js",
+      "outputFilename": "3D parallax emerald gold floating stock numbers line chart DOF 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 13
+    },
+    {
+      "id": "n39_06_multicut_4in1_archival_paper_iris_luma_matte",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n39_06_multicut_4in1_archival_paper_iris_luma_matte_4k.js",
+      "outputFilename": "Multi-cut 4-in-1 archival deckled paper iris wipe luma matte 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": false,
+      "shards": 7
+    }
+  ]
+}
