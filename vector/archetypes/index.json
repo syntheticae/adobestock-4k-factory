@@ -786,11 +786,18 @@
       "profile": "pbr_loop",
       "loop": true,
       "mode": "dark",
-      "donors": [],
-      "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 2.2,
+      "donors": [
+        {
+          "path": "vector/scene_n36_01_teal_3d_blueprint_grid_bar_chart_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.156
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 3.2,
       "bestFor": "Clean angled 3D perspective oceanic teal-cyan blueprint coordinate grid plane with luminous cyan rising bar columns, minimal clean area curve, sweeping axis tick-marks, deep atmospheric vignette, and optical perspective falloff (refs/user_target_charts/library_ref_01.jpg top-left & mid-right)",
-      "safeLimits": "True 3D tilted perspective coordinate grid (zero cramped widget boxes), luminous crisp cyan/aqua glowing bars & clean area spline with subtle vertical bloom & floor reflection, delicate sweeping axis rulers, smooth shallow optical perspective DOF, seamless 2pi loop (SSIM==1.0), <=4.5s/f CPU SwiftShader"
+      "safeLimits": "True 3D tilted perspective coordinate grid (zero cramped widget boxes or floating far-right Y-axis blur collisions), analytic 3D ray-box translucent glowing cyan bars with mirrored glossy floor reflections + subtle vertical bloom, crisp geometric vernier ticks & major-grid '+' crosshairs (avoid repeating modulo decimals), clean rear area spline with inflection drop-stems, smooth shallow optical perspective DOF, seamless 2pi loop (SSIM==1.0), <=4.5s/f CPU SwiftShader (certified n36_01 96/96 Gold @ 3.156s/f cloud)"
     },
     {
       "id": "arch_parallax_market_depth_3d",
