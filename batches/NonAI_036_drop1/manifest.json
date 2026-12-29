@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_036_drop1",
+  "jobs": [
+    {
+      "id": "n36_01_teal_3d_blueprint_grid_bar_chart",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n36_01_teal_3d_blueprint_grid_bar_chart_4k.js",
+      "outputFilename": "3D perspective teal blueprint grid glowing rising bar chart 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 11
+    },
+    {
+      "id": "n36_02_bright_bathymetric_contour_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n36_02_bright_bathymetric_contour_vertical_4k.js",
+      "outputFilename": "Bright white stepped 3D bathymetric contour terrain vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 9
+    }
+  ]
+}
