@@ -193,6 +193,12 @@
       "lightingGrammar": "L1_SPECULAR_GLIDE",
       "donors": [
         {
+          "path": "vector/scene_n39_08_bright_silver_champagne_sculpted_metallic_waves_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.775
+        },
+        {
           "path": "vector/scene_n15_01_petrol_teal_copper_waves_4k.js",
           "score": 97,
           "engine": "webgl2",
