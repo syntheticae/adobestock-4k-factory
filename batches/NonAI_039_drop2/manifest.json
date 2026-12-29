@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_039_drop2",
+  "jobs": [
+    {
+      "id": "n39_03_bright_3d_paper_esg_renewable_report_dof",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n39_03_bright_3d_paper_esg_renewable_report_dof_4k.js",
+      "outputFilename": "Bright white 3D paper clean energy ESG pie bar report DOF 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 12
+    },
+    {
+      "id": "n39_04_macro_silicon_photonic_wafer_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n39_04_macro_silicon_photonic_wafer_vertical_4k.js",
+      "outputFilename": "Macro iridescent silicon photonic wafer microchip dies vertical 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 8
+    }
+  ]
+}
