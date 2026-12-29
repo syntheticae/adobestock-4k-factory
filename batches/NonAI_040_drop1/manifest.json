@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_040_drop1",
+  "jobs": [
+    {
+      "id": "n40_01_bright_dichroic_fluted_glass_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n40_01_bright_dichroic_fluted_glass_vertical_4k.js",
+      "outputFilename": "Bright daylight frosted dichroic fluted glass prism vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 8
+    },
+    {
+      "id": "n40_02_bright_oblique_coastal_topographic_relief",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n40_02_bright_oblique_coastal_topographic_relief_4k.js",
+      "outputFilename": "Bright oblique 3D coastal glacier topographic contour relief 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 12
+    }
+  ]
+}
