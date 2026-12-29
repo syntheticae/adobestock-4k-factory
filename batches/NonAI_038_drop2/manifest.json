@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_038_drop2",
+  "jobs": [
+    {
+      "id": "n38_03_vertical_macro_exchange_ticker_dof",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n38_03_vertical_macro_exchange_ticker_dof_4k.js",
+      "outputFilename": "Macro oblique stock exchange percentage ticker vertical DOF 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 11
+    },
+    {
+      "id": "n38_04_vibrant_emerald_cobalt_violet_aurora_vertical",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n38_04_vibrant_emerald_cobalt_violet_aurora_vertical_4k.js",
+      "outputFilename": "Vibrant emerald cobalt violet luminous aurora mesh vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 9
+    }
+  ]
+}
