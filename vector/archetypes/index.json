@@ -1,11 +1,7 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "cooldownPolicy": {
     "frozenArchetypes": {
-      "arch_radial_precision": {
-        "untilBatch": "NonAI_031",
-        "reason": "Overused 14x across NonAI_011..026; frozen 4 batches (NonAI_027..030) to prevent Adobe Stock Similar-Content risk."
-      },
       "arch_highkey_corporate": {
         "untilBatch": "NonAI_099",
         "reason": "Opaque matte white porcelain/ceramic geometric reliefs retired permanently in Studio V8/V9."
@@ -21,30 +17,22 @@
       "arch_vfx_black_overlay": {
         "untilBatch": "NonAI_099",
         "reason": "Procedural pure-black VFX overlays (light leaks, snow, bokeh, waveforms) retired permanently in Studio V9."
-      },
-      "arch_cyber_hud_dof": {
-        "untilBatch": "NonAI_038",
-        "reason": "Paused 3 batches (NonAI_035..037) per user directive to prevent macro oblique OLED dashboard Similar-Content saturation."
-      },
-      "arch_macro_clinical_oled": {
-        "untilBatch": "NonAI_038",
-        "reason": "Paused 3 batches (NonAI_035..037) per user directive to prevent macro oblique OLED dashboard Similar-Content saturation."
-      },
-      "arch_cyber_soc_oled": {
-        "untilBatch": "NonAI_038",
-        "reason": "Paused 3 batches (NonAI_035..037) per user directive to prevent macro oblique OLED dashboard Similar-Content saturation."
-      },
-      "arch_energy_grid_oled": {
-        "untilBatch": "NonAI_038",
-        "reason": "Paused 3 batches (NonAI_035..037) per user directive to prevent macro oblique OLED dashboard Similar-Content saturation."
       }
     },
     "maxPerArchetypePerBatch": 1,
     "maxPerGenrePerBatch": 2,
     "maxDarkLuxuryPerBatch": 0,
-    "minLightOrVibrantPerBatch": 4,
+    "minLightOrVibrantPerBatch": 3,
     "maxOledPerBatch": 0,
-    "maxBrightDeckPerBatch": 3
+    "maxChart3dPerBatch": 2,
+    "maxCreatorUtilityPerBatch": 2,
+    "maxBrightDeckPerBatch": 0,
+    "rollingArchetypeCooldown": {
+      "windowShort": 16,
+      "maxInShort": 1,
+      "windowLong": 48,
+      "maxInLong": 2
+    }
   },
   "antiSimilarityPolicy": {
     "minAxesChanged": 4,
@@ -865,6 +853,104 @@
       "typicalSecPerFrame": 3.2,
       "bestFor": "Extreme oblique macro camera gliding over clean high-contrast financial graphics — either live stock exchange percentage rows with emerald up / red down triangles (0.93% ▲, 0.22% ▼) OR sleek deep-navy broadcast pie/bar/gauge chart walls — with dramatic Scheimpflug shallow optical DOF (refs/user_target_charts/library_ref_01.jpg top-right & library_ref_02.jpg mid-right & bottom-right)",
       "safeLimits": "Steep 3D ray-plane macro projection (yaw=-0.62, pitch=+0.38) + Scheimpflug tilted focus plane covering emerald/crimson triangles & slanted StudioMontserrat percentages + pure-#000000 emissive text atlas + flat-top Nyquist-coupled VOGEL16 (centerW=0.78) + CoC-gated lateral CA strictly in bokeh + closed-form Gaussian DOF row dividers + 11 unique original rows scrolling 11 rows/240f (prime coprime to 4 -> zero in-frame duplicates, SSIM==1.0, certified n37_01 96/96 Gold @ 3.198s/f cloud)"
+    },
+    {
+      "id": "arch_clinical_ecg_white",
+      "lightingGrammar": "L11_EDITORIAL_DAYLIGHT",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "science_clinical_visuals",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 2.2,
+      "bestFor": "Sterile bright clinical white (#F4F7FA, 0% clip) ECG/heartbeat PQRST pulse oscilloscope write-head with crisp crimson waveform & fine millimeter calibration grid (101 Non-AI Adobe Stock demand; zero dark OLED)",
+      "safeLimits": "Render studio-safe clinical white #F4F7FA..#F7F9FC (soft-shoulder <=250/255, clip252=0%, WCAG #1E1A17 >=12:1), crisp deterministic PQRST multi-cycle sweep (non-multiple-of-4 sweeps/loop for 4 distinct strip positions), subtle anti-aliased 1mm/5mm medical calibration grid keeping qCenterStd>=3.5, phosphor write-head fade trail, zero trademarked device labels, Seed >=95/22"
+    },
+    {
+      "id": "arch_geodesic_globe_white",
+      "lightingGrammar": "L12_CLEAN_STUDIO_INFOGRAPHIC",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "global_data_networks",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 3.1,
+      "bestFor": "Isolated clean bright-white studio 3D wireframe/dot geodesic rotating globe with pulsing slate-teal great-circle trade arcs & generous 55% copy-space (73 Non-AI Adobe Stock demand; opposite of dark space Earth)",
+      "safeLimits": "Analytic O(1) 3D sphere ray intersection + smooth Fibonacci/geodesic lat-long dots & 3D great-circle connection arcs over soft bright studio sweep (#F3F6FA, clip252=0%, WCAG #1E1A17 >=12:1), off-center composition leaving >=55% clean editorial copy-space, soft studio ambient shadow beneath sphere, exact integer rotation SSIM==1.0, zero hallucinated vector continents, Seed >=95/22"
+    },
+    {
+      "id": "arch_bear_market_crash_3d",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "cluster": "cinematic_3d_charts",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 3.2,
+      "bestFor": "Dramatic deep obsidian-crimson 3D perspective bear-market recession downward crash trendline, glowing drop arrow & risk candlestick telemetry (55+ Non-AI Adobe Stock demand; stark contrast to bullish teal/blue charts)",
+      "safeLimits": "True 3D tilted perspective dark crimson-obsidian studio (#090205), crisp extruded downward stepped/jagged crash polyline with glowing lead arrow/beacon, subtle crimson risk grid & depth-of-field background candlesticks, clean upper-right/left dark title copy-space WCAG #FFFFFF >=14:1, zero trademarked exchange names, SSIM==1.0, Seed >=95/22"
+    },
+    {
+      "id": "arch_audio_soundwave_minimal",
+      "lightingGrammar": "L12_CLEAN_STUDIO_INFOGRAPHIC",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "creator_broadcast_motion",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 1.8,
+      "bestFor": "Minimalist stark ink-black on clean bright-white (or luminous phosphor on deep studio dark) multi-harmonic Fourier soundwave & AI voice equalizer loops (198 Non-AI Adobe Stock demand)",
+      "safeLimits": "Analytic multi-harmonic Fourier/ribbon wave math with crisp 1.5px analytic AA and zero 8-bit banding (CAMBI<=1.0); for light mode keep clean #F4F6F9 studio sweep (0% clip, WCAG>=12:1, fine subtle baseline/vignette for qCenterStd>=3.5); NEVER label as pure black VFX overlay; exact integer harmonics SSIM==1.0, Seed >=95/22"
+    },
+    {
+      "id": "arch_prism_spectral_optics",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "cluster": "macro_physical_optics",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 3.4,
+      "bestFor": "Dark optical-bench physical cut-glass triangular prism refracting a crisp incident white light beam into a smooth physically plausible Cauchy spectral dispersion fan & concentric interference caustic ripples (46 Non-AI demand)",
+      "safeLimits": "Analytic 3D optical glass prism with crisp chamfered Fresnel edges, physically smooth continuous Cauchy spectral wavelengths (ZERO flat Crayola rainbow stripes or harsh rainbow oil-slick), delicate dark-room atmospheric haze, generous dark copy-space WCAG #FFFFFF >=14:1, CAMBI<=2.0, SSIM==1.0, Seed >=95/22"
+    },
+    {
+      "id": "arch_broadcast_news_studio",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "cluster": "creator_broadcast_motion",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 2.9,
+      "bestFor": "Text-free royal-cobalt & urgent-crimson 3D broadcast newsroom architecture featuring glass light columns, horizontal ticker-band depth parallax & slow orbital world-grid sweep (89 Non-AI demand; zero trademarks)",
+      "safeLimits": "Keep 100% text-free clean broadcast motion bed (zero hallucinated chyrons, zero CNN/BBC/Bloomberg trademarks), crisp 3D royal-cobalt (#071A42) & urgent-crimson (#D91E2A) glass architectural columns with smooth specular sweep, clean central title safe zone WCAG #FFFFFF >=10:1, CAMBI<=2.0, SSIM==1.0, Seed >=95/22"
+    },
+    {
+      "id": "arch_comic_speedlines_halftone",
+      "lightingGrammar": "L10_LUMA_MATTE_GRADIENT",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "creator_broadcast_motion",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 1.6,
+      "bestFor": "Crisp high-contrast monochrome B&W (multiply/screen ready) or vibrant pop-art duotone manga radial hyper-speed lines & oscillating halftone dot-matrix loops for YouTube/Reels/gaming (58 Non-AI demand)",
+      "safeLimits": "Analytic polar-coordinate tapered radial ray SDFs + anti-aliased radial halftone dot matrix opening a generous clean central action/title zone (>=55% copy-space), studio-safe bright #F5F6F8 paper floor for light mode (0% clip) or vibrant saturated duotone (WCAG AA>=4.5:1), non-mod-4 integer radial wave phase for 4 distinct strip frames, SSIM==1.0, Seed >=95/22"
     }
   ]
 }
