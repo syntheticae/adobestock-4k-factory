@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_043_drop2",
+  "jobs": [
+    {
+      "id": "n43_03_orbital_earth_daylight_azure_ocean_cumulus_horizon",
+      "engine": "webgl2",
+      "entry": "vector/scene_n43_03_orbital_earth_daylight_azure_ocean_cumulus_horizon_4k.js",
+      "outputFilename": "Orbital planet Earth daylight azure ocean cumulus cloud horizon 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 14,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n43_04_bright_alabaster_sapphire_fjord_bathymetric_contour_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n43_04_bright_alabaster_sapphire_fjord_bathymetric_contour_vertical_4k.js",
+      "outputFilename": "Bright alabaster sapphire fjord 3D bathymetric contour vertical 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 6,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
