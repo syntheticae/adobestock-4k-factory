@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_042_drop2",
+  "jobs": [
+    {
+      "id": "n42_03_macro_fused_quartz_fiber_optic_bundle",
+      "engine": "webgl2",
+      "entry": "vector/scene_n42_03_macro_fused_quartz_fiber_optic_bundle_4k.js",
+      "outputFilename": "Macro fused quartz fiber optic bundle photonic waveguide 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 11,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n42_04_warm_alabaster_terracotta_topo_relief",
+      "engine": "webgl2",
+      "entry": "vector/scene_n42_04_warm_alabaster_terracotta_topo_relief_4k.js",
+      "outputFilename": "Bright warm alabaster terracotta 3D topographic contour relief 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 9,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
