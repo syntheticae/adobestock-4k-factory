@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_043_drop3",
+  "jobs": [
+    {
+      "id": "n43_05_bright_hyaluronic_skincare_serum_spheres",
+      "engine": "webgl2",
+      "entry": "vector/scene_n43_05_bright_hyaluronic_skincare_serum_spheres_4k.js",
+      "outputFilename": "Bright pearlescent hyaluronic skincare serum spheres macro 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 14,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n43_06_bright_clinical_white_ecg_heartbeat_pulse",
+      "engine": "webgl2",
+      "entry": "vector/scene_n43_06_bright_clinical_white_ecg_heartbeat_pulse_4k.js",
+      "outputFilename": "Bright clinical white ECG heartbeat pulse oscilloscope grid 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 6,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
