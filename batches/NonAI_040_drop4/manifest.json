@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_040_drop4",
+  "jobs": [
+    {
+      "id": "n40_07_parallax_cobalt_stock_quotes_trend_dof",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n40_07_parallax_cobalt_stock_quotes_trend_dof_4k.js",
+      "outputFilename": "3D parallax cobalt blue floating stock quotes trend curve DOF 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 11
+    },
+    {
+      "id": "n40_08_titanium_quantum_encryption_cipher_dial_cyan",
+      "engine": "webgl2",
+      "wave": 1,
+      "entry": "vector/scene_n40_08_titanium_quantum_encryption_cipher_dial_cyan_4k.js",
+      "outputFilename": "Dark anodized titanium quantum encryption cipher dial cyan 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "loop": true,
+      "shards": 9
+    }
+  ]
+}
