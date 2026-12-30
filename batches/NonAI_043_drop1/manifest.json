@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_043_drop1",
+  "jobs": [
+    {
+      "id": "n43_01_bright_linen_3d_paper_finance_chart_vertical_dof",
+      "engine": "webgl2",
+      "entry": "vector/scene_n43_01_bright_linen_3d_paper_finance_chart_vertical_dof_4k.js",
+      "outputFilename": "Bright linen 3D paper financial growth bar pie chart vertical DOF 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 12,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n43_02_bright_white_pearl_silver_satin_silk_drapery",
+      "engine": "webgl2",
+      "entry": "vector/scene_n43_02_bright_white_pearl_silver_satin_silk_drapery_4k.js",
+      "outputFilename": "Bright white pearl silver liquid satin silk drapery folds 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 8,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
