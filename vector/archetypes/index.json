@@ -861,10 +861,17 @@
       "loop": true,
       "mode": "light",
       "cluster": "science_clinical_visuals",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n43_06_bright_clinical_white_ecg_heartbeat_pulse_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.681
+        }
+      ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 2.2,
+      "typicalSecPerFrame": 2.7,
       "bestFor": "Sterile bright clinical white (#F4F7FA, 0% clip) ECG/heartbeat PQRST pulse oscilloscope write-head with crisp crimson waveform & fine millimeter calibration grid (101 Non-AI Adobe Stock demand; zero dark OLED)",
       "safeLimits": "Render studio-safe clinical white #F4F7FA..#F7F9FC (soft-shoulder <=250/255, clip252=0%, WCAG #1E1A17 >=12:1), crisp deterministic PQRST multi-cycle sweep (non-multiple-of-4 sweeps/loop for 4 distinct strip positions), subtle anti-aliased 1mm/5mm medical calibration grid keeping qCenterStd>=3.5, phosphor write-head fade trail, zero trademarked device labels, Seed >=95/22"
     },
