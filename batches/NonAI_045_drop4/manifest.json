@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_045_drop4",
+  "jobs": [
+    {
+      "id": "n45_07_bright_3d_extruded_emerald_donut_chart_esg",
+      "engine": "webgl2",
+      "entry": "vector/scene_n45_07_bright_3d_extruded_emerald_donut_chart_esg_4k.js",
+      "outputFilename": "Bright studio 3D extruded emerald teal donut ring chart ESG DOF 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n45_08_bright_clinical_white_dual_ecg_spo2_glass",
+      "engine": "webgl2",
+      "entry": "vector/scene_n45_08_bright_clinical_white_dual_ecg_spo2_glass_4k.js",
+      "outputFilename": "Bright clinical white dual lead ECG and SpO2 pulse trace 4K loop.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
