@@ -748,6 +748,12 @@
       "mode": "dark",
       "donors": [
         {
+          "path": "vector/scene_n47_04_macro_silicon_photonic_ring_resonator_waveguide_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.002
+        },
+        {
           "path": "vector/scene_n31_10_macro_monocrystalline_solar_pv_cell_optics_4k.js",
           "score": 95.5,
           "engine": "webgl2",
