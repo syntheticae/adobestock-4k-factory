@@ -451,6 +451,12 @@
       "loop": false,
       "donors": [
         {
+          "path": "vector/scene_n46_02_35mm_cinema_optical_viewfinder_timecode_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.263
+        },
+        {
           "path": "vector/scene_v7_donor_35mm_countdown_leader_4k.js",
           "score": 96,
           "engine": "webgl2",
@@ -1138,6 +1144,27 @@
       "typicalSecPerFrame": 4.9,
       "bestFor": "Clean architectural bright-white studio 3D extruded frosted borosilicate glass segmented donut ring chart (exact 100% 360-deg angular wedges) with machined 45-deg chamfers, Beer-Lambert optical thickness & floor calibration-ring parallax refraction, unidirectional 1x carousel rotation + front-left spotlight elevation, directional key-aligned floor caustics & contact AO, and spotless left editorial copy space (0 exact matches on Adobe Stock Exclude-AI 4K)",
       "safeLimits": "Use donut-first bounded-cylinder raymarch + single-dispatch shadeDonutWedge + 51% screen-space skip (~4.9s/f local, 6.044s/f cloud); render genuine translucent frosted borosilicate glass with refracted floor ticks/base footprint & branchless 45-deg optical chamfers (NEVER opaque glossy molded plastic or discontinuous exitNL/isTIR wall branches); nest colored optical caustic pools strictly inside the key-light directional lower-right cast shadow core (zero omnidirectional neon underglow); preserve saturated jewel transmission on grazing radial cut-walls; exact 100% 4-wedge sum + 3.2-deg air-gaps, 0% clip, CAMBI<=0.01, WCAG>=13.6:1, SSIM==1.0, certified n45_07 96/96 Gold @ 6.044s/f cloud"
+    },
+    {
+      "id": "arch_gel_electrophoresis_lab",
+      "lightingGrammar": "L12_CLEAN_STUDIO_INFOGRAPHIC",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "science_clinical_visuals",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n46_01_bright_3d_gel_electrophoresis_dna_assay_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 5.083
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 5.1,
+      "bestFor": "Steep 100mm macro bright backlit laboratory 3D agarose gel electrophoresis casting tray & translucent hydrogel slab with brushed anodized titanium cathode gantry, recessed loading wells, optical PMMA beveled rails, millimeter scale, and migrating Coomassie/Sybr DNA bands (0 exact matches on Adobe Stock Exclude-AI 4K)",
+      "safeLimits": "Pure O(1) analytic ray-box/ray-plane/ray-cylinder cassette anchored in lower-right foreground (>=55% spotless left clinical copy-space, >=5% right border margin across 4/4 frames); fuse mid-gel Snell-refracted DNA bands + offset underside Beer-Lambert caustics into one 100% branchless const-LUT Voigt evaluator (sharp leading +Z meniscus, soft trailing -Z agarose diffusion, quartic-Gaussian lateral feathering); pair outer-silhouette 4-tap RGSS with analytic C0 sub-pixel seam blending on diagonal gel-to-acrylic & scale-rail edges; optical PMMA cool Fresnel bevels + gliding moist-agarose softbox sheen + dual cathode/anode platinum wires + gentle macro tilt-shift DOF; 0% clip, CAMBI=0, WCAG>=13.3:1, SSIM==1.0, certified n46_01 96/96 Gold @ 5.083s/f cloud (0/8.29M diff px)"
     }
   ]
 }
