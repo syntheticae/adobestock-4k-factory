@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_046_drop2",
+  "jobs": [
+    {
+      "id": "n46_03_bright_3d_fresnel_solar_concentrator_lens_array",
+      "engine": "webgl2",
+      "entry": "vector/scene_n46_03_bright_3d_fresnel_solar_concentrator_lens_array_4k.js",
+      "outputFilename": "n46_03_bright_3d_fresnel_solar_concentrator_lens_array_4k.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n46_04_vibrant_coral_cobalt_3d_glass_ribbon_gradient",
+      "engine": "webgl2",
+      "entry": "vector/scene_n46_04_vibrant_coral_cobalt_3d_glass_ribbon_gradient_4k.js",
+      "outputFilename": "n46_04_vibrant_coral_cobalt_3d_glass_ribbon_gradient_4k.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 10,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
