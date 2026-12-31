@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_047_drop1",
+  "jobs": [
+    {
+      "id": "n47_01_vibrant_cobalt_tangerine_halftone_speedlines",
+      "engine": "webgl2",
+      "entry": "vector/scene_n47_01_vibrant_cobalt_tangerine_halftone_speedlines_4k.js",
+      "outputFilename": "n47_01_vibrant_cobalt_tangerine_halftone_speedlines_4k.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 8,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n47_02_bright_3d_wind_streamline_climate_flow_map_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n47_02_bright_3d_wind_streamline_climate_flow_map_vertical_4k.js",
+      "outputFilename": "n47_02_bright_3d_wind_streamline_climate_flow_map_vertical_4k.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 12,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
