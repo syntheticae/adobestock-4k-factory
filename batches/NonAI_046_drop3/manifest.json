@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_046_drop3",
+  "jobs": [
+    {
+      "id": "n46_05_bright_clinical_white_mass_spectroscopy_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n46_05_bright_clinical_white_mass_spectroscopy_vertical_4k.js",
+      "outputFilename": "n46_05_bright_clinical_white_mass_spectroscopy_vertical_4k.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 11,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n46_06_luminous_cyan_amber_ai_voice_soundwave_dark",
+      "engine": "webgl2",
+      "entry": "vector/scene_n46_06_luminous_cyan_amber_ai_voice_soundwave_dark_4k.js",
+      "outputFilename": "n46_06_luminous_cyan_amber_ai_voice_soundwave_dark_4k.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 9,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
