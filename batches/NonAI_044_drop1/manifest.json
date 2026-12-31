@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_044_drop1",
+  "jobs": [
+    {
+      "id": "n44_01_bright_macro_microfluidic_lab_chip",
+      "engine": "webgl2",
+      "entry": "vector/scene_n44_01_bright_macro_microfluidic_lab_chip_4k.js",
+      "outputFilename": "Bright macro microfluidic lab on a chip fluid channels optical 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 13,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n44_02_vibrant_comic_halftone_speedlines_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n44_02_vibrant_comic_halftone_speedlines_vertical_4k.js",
+      "outputFilename": "Vibrant magenta violet comic halftone speedlines vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 7,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
