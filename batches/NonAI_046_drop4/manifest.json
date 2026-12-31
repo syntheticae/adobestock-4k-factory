@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_046_drop4",
+  "jobs": [
+    {
+      "id": "n46_07_3d_indigo_blueprint_grid_equity_bars",
+      "engine": "webgl2",
+      "entry": "vector/scene_n46_07_3d_indigo_blueprint_grid_equity_bars_4k.js",
+      "outputFilename": "n46_07_3d_indigo_blueprint_grid_equity_bars_4k.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 9,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n46_08_bright_3d_solid_state_battery_cell_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n46_08_bright_3d_solid_state_battery_cell_vertical_4k.js",
+      "outputFilename": "n46_08_bright_3d_solid_state_battery_cell_vertical_4k.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 11,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
