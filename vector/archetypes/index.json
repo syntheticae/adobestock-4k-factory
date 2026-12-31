@@ -1228,6 +1228,27 @@
       "typicalSecPerFrame": 5.6,
       "bestFor": "Vertical 9:16 bright-field analytical mass-spectroscopy / UV-Vis 7-plane upright borosilicate glass waterfall ridge array seated in brushed silver-titanium plinth channels with recessed gunmetal collars, subtle IOR refraction, focused peak-aligned caustics, and spotless upper alabaster copy-space (zero flat ECG glass slide clone, zero trademarks)",
       "safeLimits": "Use C-infinity hyperbolic asymmetric EMG peak width + exact analytical derivative + gradient-normalized slab SDF (inversesqrt(1+dHdx^2)) with generous rounded crest radius (increase R_CORNER slightly on narrowest rear peaks to prevent tiny 1:1 tip notch); keep bright-field negative-fill Fresnel rim contrast high (ymin~47) & cut milky face envRefl (0.055); keep plinth margins symmetric (~8% left/right); gate focused Gaussian caustics strictly inside brushed-titanium deck (zero right-edge bench spill); cohesive indigo->cobalt->cerulean->teal->cyan ramp; 0% clip, CAMBI=0, WCAG>=12.8:1, SSIM==1.0, certified n46_05 95/96 Gold @ 6.642s/f cloud (0/8.29M diff px, weight 11-12 shards)"
+    },
+    {
+      "id": "arch_solid_state_battery_macro_3d",
+      "lightingGrammar": "L12_CLEAN_STUDIO_INFOGRAPHIC",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "macro_physical_optics",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n46_08_bright_3d_solid_state_battery_cell_vertical_4k.js",
+          "score": 95.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.027
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 4,
+      "bestFor": "Vertical 9:16 bright-studio 100mm macro architectural cutaway 3D multi-layer solid-state EV battery cell stack (anodized gunmetal heat-spreader tray, burnished brushed copper anode tab & foil, borosilicate-ceramic solid electrolyte core with grid-locked spherical Li+ ion flux, dark elastomer gaskets, laminated emerald-oxide/foil cathode, brushed silver-titanium terminal crown with +/- relief & counterbored hex fasteners, spotless upper alabaster copy-space; zero trademarks)",
+      "safeLimits": "Use pure O(1) analytic ray-slab/ray-box cutaway layers + single-dispatch brushed anisotropy (bScale 480-620, hf4k~3.72) + tight bRaw^2 chamfers (0.012-0.018); lock analytic spherical Li+ cores dead-center onto copper anode floor grid rings with dual-wall ceramic-glass prism refraction & sharp diagonal Fresnel softbox bars; gate focused sapphire-cyan/emerald caustics strictly inside the lower-right bench shadow cone; pair 3x ascending ion flux with +-1.25 deg closed-loop orbital micro-parallax; protrude +X cathode tab slightly lower/clear of lid overhang for polarity visibility; 0% clip, CAMBI=0, WCAG>=12.9:1, SSIM==1.0, certified n46_08 96/95 Gold @ 4.027s/f cloud (3/8.29M diff px)"
     }
   ]
 }
