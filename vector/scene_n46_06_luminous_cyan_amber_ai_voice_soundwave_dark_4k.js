@@ -8,7 +8,7 @@
 //   5. Material: cotton paper -> anodized matte dark studio backdrop + brushed-obsidian anisotropic glass mirror floor
 //   6. Motion: single rightward pulse -> counter-phased conversational cadence (cyan right, amber left; 1x/3x/5x integer + balanced 4/4 presence)
 
-import { composeOpticsFragmentShader } from '../../vector/lib/optics-kit.glsl.js';
+import { composeOpticsFragmentShader } from './lib/optics-kit.glsl.js';
 
 export const SCENE_META = {
   id: 'n46_06',

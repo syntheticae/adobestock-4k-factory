@@ -19,7 +19,7 @@
 //      diagonal lane-staggered waterfall cascade (zero mid-frame knots at f0/f60/f120/f180),
 //      and +14% enlarged hero framing (~52% vertical fill, ~40% spotless luminous alabaster copy-space).
 
-import { composeOpticsFragmentShader } from '../../vector/lib/optics-kit.glsl.js';
+import { composeOpticsFragmentShader } from './lib/optics-kit.glsl.js';
 
 export const SCENE_META = {
   id: 'c45_09',
