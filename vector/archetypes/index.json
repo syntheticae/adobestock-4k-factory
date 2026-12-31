@@ -870,6 +870,12 @@
       "seedRequired": false,
       "donors": [
         {
+          "path": "vector/scene_n45_08_bright_clinical_white_dual_ecg_spo2_glass_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.281
+        },
+        {
           "path": "vector/scene_n43_06_bright_clinical_white_ecg_heartbeat_pulse_4k.js",
           "score": 96,
           "engine": "webgl2",
@@ -1111,6 +1117,27 @@
       "typicalSecPerFrame": 5.9,
       "bestFor": "Clean architectural bright-white studio 3D oblique isometric continental dot-relief world map tabletop with elevated chamfered ceramic-slate pegs, West-to-East telemetry elevation wave, machined brushed-titanium hub sockets, 3D cylindrical glass light-guide routing arcs with grounded directional studio cast shadows & gliding packet caustics, and spotless upper-left copy space (0 bright-studio matches on Adobe Stock Exclude-AI 4K)",
       "safeLimits": "Deduplicate analytical worldLandSdf() + height-matched 2-cell peg sampling (chord < HEX_PITCH) to prevent shallow-angle cylinder splits & SwiftShader LLVM bloat; enforce circular hub peg-exclusion sockets (r >= 1.5x hub radius) and whole-peg inset continental bounds (zero half-sliced pegs); anchor all arc endpoints at elevated hub dome crown (y=0.088 > max lifted peg height 0.072) with steep takeoff profile so descending legs never occlude behind surrounding pegs; use exact Porter-Duff premultiplied-alpha front/back cross-arc compositing + C1 zero-at-boundary comet tail window (zero transverse wrap seams); color-preserving daylight shoulder (0% clip, CAMBI=0, WCAG>=13.5:1, SSIM==1.0, certified n45_05 96/96 Gold @ 8.807s/f cloud, weight 15-16 shards)"
+    },
+    {
+      "id": "arch_sculpted_donut_chart_3d",
+      "lightingGrammar": "L12_CLEAN_STUDIO_INFOGRAPHIC",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "cinematic_3d_charts",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n45_07_bright_3d_extruded_emerald_donut_chart_esg_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.044
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 4.9,
+      "bestFor": "Clean architectural bright-white studio 3D extruded frosted borosilicate glass segmented donut ring chart (exact 100% 360-deg angular wedges) with machined 45-deg chamfers, Beer-Lambert optical thickness & floor calibration-ring parallax refraction, unidirectional 1x carousel rotation + front-left spotlight elevation, directional key-aligned floor caustics & contact AO, and spotless left editorial copy space (0 exact matches on Adobe Stock Exclude-AI 4K)",
+      "safeLimits": "Use donut-first bounded-cylinder raymarch + single-dispatch shadeDonutWedge + 51% screen-space skip (~4.9s/f local, 6.044s/f cloud); render genuine translucent frosted borosilicate glass with refracted floor ticks/base footprint & branchless 45-deg optical chamfers (NEVER opaque glossy molded plastic or discontinuous exitNL/isTIR wall branches); nest colored optical caustic pools strictly inside the key-light directional lower-right cast shadow core (zero omnidirectional neon underglow); preserve saturated jewel transmission on grazing radial cut-walls; exact 100% 4-wedge sum + 3.2-deg air-gaps, 0% clip, CAMBI<=0.01, WCAG>=13.6:1, SSIM==1.0, certified n45_07 96/96 Gold @ 6.044s/f cloud"
     }
   ]
 }
