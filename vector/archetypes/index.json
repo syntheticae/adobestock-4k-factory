@@ -1069,6 +1069,27 @@
       "typicalSecPerFrame": 5.7,
       "bestFor": "Clean architectural bright-white studio 3D frosted borosilicate glass rising bar columns standing on a satin alabaster plinth with Beer-Lambert sapphire-to-emerald absorption, tinted prism caustic floor pools, hovering 3D glass trendline & spheres, and shallow optical DOF (0 exact matches on Adobe Stock Exclude-AI 4K; zero flat 2D UI cards or trademarks)",
       "safeLimits": "Use analytic O(1) depth-sorted 3D ray-box glass bars (IOR 1.47 Beer-Lambert chord absorption + machined chamfer bevels + edge-adaptive RGSS AA) with tight ~8% monotonic rising harmonic wave (zero mid-bar sag across 4 frames); lock true 3D ray-sphere trendline nodes at generous constant clearance (+0.32) with monotone Fritsch-Carlson cubic Hermite spline + saturated jewel refractive glint (NEVER additive white washout on bright studio white); route overhead rear-left key light for unobstructed forward-right prismatic plinth caustics; keep bright daylight shoulder <=250/255 (0% clip, CAMBI=0, WCAG>=13.5:1, SSIM==1.0, certified n45_01 96/96 Gold @ 8.945s/f cloud, weight 11-13 shards)"
+    },
+    {
+      "id": "arch_candlestick_macro_3d",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "cluster": "cinematic_3d_charts",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n45_03_macro_3d_emerald_glass_candlestick_dof_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 5.692
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 3.7,
+      "bestFor": "Steep 100mm macro oblique 3D backlit translucent emerald & warm amber-coral borosilicate glass bullish candlestick pillars with brushed dark-gunmetal titanium wicks, symmetric chamfered collars, double-Snell refracted cyan moving-average spline, satin obsidian mirror floor reflections, and genuine circular thin-lens Scheimpflug shallow optical DOF (0 exact matches on Adobe Stock Exclude-AI 4K; zero flat HUD clutter)",
+      "safeLimits": "Use perspective-exact circular thin-lens CoC (|1/t - 1/f|*f^2) with 2-slot near-to-far Porter-Duff occlusion gating (zero directional box-smear ghosting or rear bokeh bleeding over sharp foreground candle edges); apply double-Snell (IOR 1.52) optical refraction offset so the rear cyan spline visibly bends through candle glass walls; match floor wick reflections to Gaussian satin-obsidian floor roughness + add symmetric 45-deg chamfered gunmetal collars on both top & bottom wick junctions; scroll an 11-candle prime-period bullish formation by 1 exact spatial period per 240f for SSIM==1.0 & dramatic 4-frame focus pull (0% clip, CAMBI<=0.02, WCAG>=16.5:1, certified n45_03 96/96 Gold @ 5.692s/f cloud)"
     }
   ]
 }
