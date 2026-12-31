@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_044_drop2",
+  "jobs": [
+    {
+      "id": "n44_03_minimalist_ink_soundwave_white_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n44_03_minimalist_ink_soundwave_white_vertical_4k.js",
+      "outputFilename": "Minimalist ink black AI voice soundwave white studio vertical 4K.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 7,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n44_04_optical_glass_prism_cauchy_dispersion",
+      "engine": "webgl2",
+      "entry": "vector/scene_n44_04_optical_glass_prism_cauchy_dispersion_4k.js",
+      "outputFilename": "Optical glass prism solar spectral dispersion light beam dark 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 13,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
