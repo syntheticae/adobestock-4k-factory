@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_044_drop3",
+  "jobs": [
+    {
+      "id": "n44_05_dark_crimson_3d_bear_market_crash_chart",
+      "engine": "webgl2",
+      "entry": "vector/scene_n44_05_dark_crimson_3d_bear_market_crash_chart_4k.js",
+      "outputFilename": "Dark crimson 3D bear market crash downward arrow chart telemetry 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 15,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n44_06_bright_botanical_emerald_fluted_glass_refraction",
+      "engine": "webgl2",
+      "entry": "vector/scene_n44_06_bright_botanical_emerald_fluted_glass_refraction_4k.js",
+      "outputFilename": "Bright frosted botanical emerald fluted glass optical refraction 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 5,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
