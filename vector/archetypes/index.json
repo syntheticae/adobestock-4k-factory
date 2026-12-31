@@ -474,6 +474,12 @@
       "profile": "progressive_utility",
       "donors": [
         {
+          "path": "vector/scene_n44_07_bright_ice_cyan_pearl_lavender_ribbon_aurora_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.369
+        },
+        {
           "path": "vector/scene_v7_donor_ink_luma_matte_pack_4k.js",
           "score": 96,
           "engine": "webgl2",
@@ -1021,6 +1027,27 @@
       "typicalSecPerFrame": 5.1,
       "bestFor": "Sterile bright clinical daylight 3D oblique macro borosilicate glass / PDMS microfluidic lab-on-a-chip biochip channels, serpentine assay manifolds, transparent reaction wells, and translucent Beer-Lambert reagent droplet trains (0 exact Non-AI matches on Adobe Stock 4K)",
       "safeLimits": "Unify entire channel + Y-junction + bypass + circular reaction chamber cavity via single C1 smooth-union (smin) SDF before deriving wall bevels/Fresnel rims (zero chamber rims slicing droplets); drive alternating dual-reagent trains from ONE continuous C1 spline with EVEN non-mod-4 integer shiftSteps (e.g. 6.0/loop) so R-B-R-B parity stays unbroken across f0/f60/f120/f180 with exact SSIM==1.0; render crystal-clear optical wells (zero misty airbrush blobs), pow256 wet-meniscus highlights + focused underside colored caustics, and bright clinical #F4F7FA daylight shoulder (0% clip, CAMBI=0, WCAG>=12:1, weight 12-13 shards)"
+    },
+    {
+      "id": "arch_pcb_microchip_traces_3d",
+      "lightingGrammar": "L0_EMISSIVE_DATA",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "cluster": "macro_physical_optics",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n44_08_macro_3d_dark_pcb_gold_traces_data_dof_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.375
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 6.4,
+      "bestFor": "Steep oblique 100mm macro 3D matte-obsidian FR-4 circuit boards with 45-deg mitered 24K ENIG gold bus traces, drilled annular vias, raised brushed dark-titanium AI processor package with recessed silicon die, wired 3D SMD capacitors with solder fillets, and flowing cyan/amber photonic data pulses under shallow optical DOF (zero trademarks/text)",
+      "safeLimits": "Use compact unified 6-line studioProbes IBL + 1-sample analytical chord-thickness 3D AA + tight UV/AABB gates (eliminates SwiftShader AVX2 LLVM register spill); thin organic BGA substrate (CHIP_BASE_H<=0.015) with brightly lit vertical gull-wing solder wrap + matched pulse glow down to y=0 for unambiguous 1:1 trace-to-lead docking; strictly gate pulse glow by (1-drillHoleMask) so drilled via centers stay pitch-black #030508; flat-topped trapezoidal gold traces; locked-off steady camera (zero sin(t) sway) + odd 1x/3x/5x harmonics; 0% clip, CAMBI<=0.05, SSIM==1.0, certified n44_08 96/96 Gold @ 6.375s/f cloud (weight 13 shards)"
     }
   ]
 }
