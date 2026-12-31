@@ -966,12 +966,40 @@
       "loop": true,
       "mode": "light",
       "cluster": "creator_broadcast_motion",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n44_02_vibrant_comic_halftone_speedlines_vertical_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.283
+        }
+      ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 1.6,
+      "typicalSecPerFrame": 3.3,
       "bestFor": "Crisp high-contrast monochrome B&W (multiply/screen ready) or vibrant pop-art duotone manga radial hyper-speed lines & oscillating halftone dot-matrix loops for YouTube/Reels/gaming (58 Non-AI demand)",
-      "safeLimits": "Analytic polar-coordinate tapered radial ray SDFs + anti-aliased radial halftone dot matrix opening a generous clean central action/title zone (>=55% copy-space), studio-safe bright #F5F6F8 paper floor for light mode (0% clip) or vibrant saturated duotone (WCAG AA>=4.5:1), non-mod-4 integer radial wave phase for 4 distinct strip frames, SSIM==1.0, Seed >=95/22"
+      "safeLimits": "Analytic polar-coordinate tapered radial ray SDFs (3-neighbor seam-free jitter + exact ray-to-border taper normalization + subtle CMYK registration offset) + 45-deg unified dual-lattice hexagonal Ben-Day halftone dots (44px pitch at 4K -> zero rosette/540p moire, 1.45px analytic AA) opening a generous clean central action/title zone (>=55% copy-space, WCAG>=5.9:1 vibrant or >=12:1 light), 0% clip, odd-harmonic (1x/3x/5x) uPhase for SSIM==1.0, certified n44_02 96/96 Gold @ 3.283s/f cloud"
+    },
+    {
+      "id": "arch_microfluidic_lab_chip",
+      "lightingGrammar": "L12_CLEAN_STUDIO_INFOGRAPHIC",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "science_clinical_visuals",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n44_01_bright_macro_microfluidic_lab_chip_4k.js",
+          "score": 96.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 7.144
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 5.1,
+      "bestFor": "Sterile bright clinical daylight 3D oblique macro borosilicate glass / PDMS microfluidic lab-on-a-chip biochip channels, serpentine assay manifolds, transparent reaction wells, and translucent Beer-Lambert reagent droplet trains (0 exact Non-AI matches on Adobe Stock 4K)",
+      "safeLimits": "Unify entire channel + Y-junction + bypass + circular reaction chamber cavity via single C1 smooth-union (smin) SDF before deriving wall bevels/Fresnel rims (zero chamber rims slicing droplets); drive alternating dual-reagent trains from ONE continuous C1 spline with EVEN non-mod-4 integer shiftSteps (e.g. 6.0/loop) so R-B-R-B parity stays unbroken across f0/f60/f120/f180 with exact SSIM==1.0; render crystal-clear optical wells (zero misty airbrush blobs), pow256 wet-meniscus highlights + focused underside colored caustics, and bright clinical #F4F7FA daylight shoulder (0% clip, CAMBI=0, WCAG>=12:1, weight 12-13 shards)"
     }
   ]
 }
