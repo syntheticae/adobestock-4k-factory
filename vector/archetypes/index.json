@@ -1207,6 +1207,27 @@
       "typicalSecPerFrame": 4.7,
       "bestFor": "Vibrant Cinema4D/Octane-grade sculpted 3D thick extruded cast-acrylic & dichroic optical glass wave ribbons with translucent chamfered side-edge walls, front-to-back cumulative Snell refraction, jewel coral-magenta/sapphire-cobalt/orchid-violet Beer-Lambert transmission, and velvety deep cobalt-indigo copy-space (distinct from flat 2D aurora mist)",
       "safeLimits": "Enforce strict non-overlapping Z-depth lanes (0..4), bounded spine curvature (R_curv > 10x halfW), cohesive sweeping S-cascade (18-44 deg oblique weave, zero 90-deg tangle), and non-folding quartic interior refraction lens bell (det(J)>=0.90 -> zero cusp pinch-knots across f0/f60/f120/f180); keep side-edge thickness walls genuinely translucent (>=0.70 transmission + dark internal TIR contrast + 45-deg Fresnel prism dispersion catchlights, NEVER opaque matte beige/cyan piping); use green-suppressing jewel Beer-Lambert filters so coral+cobalt stack into luminous orchid-violet (zero brown/taupe mud); 0% clip, CAMBI<=0.02, WCAG>=12:1, SSIM==1.0, certified n46_04 96/96 Gold @ 4.725s/f cloud (0/8.29M diff px)"
+    },
+    {
+      "id": "arch_spectroscopy_chromatogram_white",
+      "lightingGrammar": "L11_EDITORIAL_DAYLIGHT",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "science_clinical_visuals",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n46_05_bright_clinical_white_mass_spectroscopy_vertical_4k.js",
+          "score": 95.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.642
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 5.6,
+      "bestFor": "Vertical 9:16 bright-field analytical mass-spectroscopy / UV-Vis 7-plane upright borosilicate glass waterfall ridge array seated in brushed silver-titanium plinth channels with recessed gunmetal collars, subtle IOR refraction, focused peak-aligned caustics, and spotless upper alabaster copy-space (zero flat ECG glass slide clone, zero trademarks)",
+      "safeLimits": "Use C-infinity hyperbolic asymmetric EMG peak width + exact analytical derivative + gradient-normalized slab SDF (inversesqrt(1+dHdx^2)) with generous rounded crest radius (increase R_CORNER slightly on narrowest rear peaks to prevent tiny 1:1 tip notch); keep bright-field negative-fill Fresnel rim contrast high (ymin~47) & cut milky face envRefl (0.055); keep plinth margins symmetric (~8% left/right); gate focused Gaussian caustics strictly inside brushed-titanium deck (zero right-edge bench spill); cohesive indigo->cobalt->cerulean->teal->cyan ramp; 0% clip, CAMBI=0, WCAG>=12.8:1, SSIM==1.0, certified n46_05 95/96 Gold @ 6.642s/f cloud (0/8.29M diff px, weight 11-12 shards)"
     }
   ]
 }
