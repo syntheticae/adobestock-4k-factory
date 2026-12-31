@@ -903,12 +903,19 @@
       "loop": true,
       "mode": "dark",
       "cluster": "cinematic_3d_charts",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n44_05_dark_crimson_3d_bear_market_crash_chart_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.707
+        }
+      ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 3.2,
+      "typicalSecPerFrame": 4.7,
       "bestFor": "Dramatic deep obsidian-crimson 3D perspective bear-market recession downward crash trendline, glowing drop arrow & risk candlestick telemetry (55+ Non-AI Adobe Stock demand; stark contrast to bullish teal/blue charts)",
-      "safeLimits": "True 3D tilted perspective dark crimson-obsidian studio (#090205), crisp extruded downward stepped/jagged crash polyline with glowing lead arrow/beacon, subtle crimson risk grid & depth-of-field background candlesticks, clean upper-right/left dark title copy-space WCAG #FFFFFF >=14:1, zero trademarked exchange names, SSIM==1.0, Seed >=95/22"
+      "safeLimits": "True 3D tilted perspective dark crimson-obsidian studio (#090205) with unified continuous 2D arrow SDF extruded via Lipschitz-safe slab-march (halfDepth 0.068 tapering smoothly to 0.007 razor-sharp 3D chiseled arrowhead apex; zero un-mitered elbow tabs or blunt cut tips), smoked ruby-crystal front faces + dark anodized oxblood side walls + Schlick Fresnel IBL + unbroken tapered inner filament, 3D cylindrical metallic candlestick wicks & beveled garnet volume bars with Schlick mirror floor reflections, centered floor impact reticle, clean upper-right copy-space WCAG #FFFFFF >=16:1, 0% clip, CAMBI<=0.05, SSIM==1.0, certified n44_05 96/96 Gold @ 4.707s/f cloud"
     },
     {
       "id": "arch_audio_soundwave_minimal",
