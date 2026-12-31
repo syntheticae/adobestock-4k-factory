@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_043_drop4",
+  "jobs": [
+    {
+      "id": "n43_07_isolated_white_geodesic_globe_trade_arcs",
+      "engine": "webgl2",
+      "entry": "vector/scene_n43_07_isolated_white_geodesic_globe_trade_arcs_4k.js",
+      "outputFilename": "Isolated white background 3D geodesic rotating globe trade arcs 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 8,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n43_08_broadcast_breaking_news_cobalt_crimson_studio",
+      "engine": "webgl2",
+      "entry": "vector/scene_n43_08_broadcast_breaking_news_cobalt_crimson_studio_4k.js",
+      "outputFilename": "Broadcast breaking news royal cobalt crimson glass studio bed 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 12,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
