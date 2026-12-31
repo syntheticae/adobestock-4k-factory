@@ -917,12 +917,19 @@
       "loop": true,
       "mode": "light",
       "cluster": "creator_broadcast_motion",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n44_03_minimalist_ink_soundwave_white_vertical_4k.js",
+          "score": 97,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.412
+        }
+      ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 1.8,
+      "typicalSecPerFrame": 3.4,
       "bestFor": "Minimalist stark ink-black on clean bright-white (or luminous phosphor on deep studio dark) multi-harmonic Fourier soundwave & AI voice equalizer loops (198 Non-AI Adobe Stock demand)",
-      "safeLimits": "Analytic multi-harmonic Fourier/ribbon wave math with crisp 1.5px analytic AA and zero 8-bit banding (CAMBI<=1.0); for light mode keep clean #F4F6F9 studio sweep (0% clip, WCAG>=12:1, fine subtle baseline/vignette for qCenterStd>=3.5); NEVER label as pure black VFX overlay; exact integer harmonics SSIM==1.0, Seed >=95/22"
+      "safeLimits": "Analytic multi-harmonic Fourier/ribbon wave math with 2-step Gauss-Newton 1.5px AA, limb-thickened smoked-vellum interference fills, Z-proportional dual-lobe studio cast shadows onto 300gsm archival cotton paper, Nyquist-safe micro-comb (34.56px pitch at 4K) inset with perpendicular clearance from primary filament, pure scalar monochrome (meanSat=0, 0% clip, CAMBI=0, WCAG>=13.7:1), odd 1x/3x/5x harmonics + 1/3-spaced traveling speech packets for SSIM==1.0, certified n44_03 97/97 Gold @ 3.412s/f cloud"
     },
     {
       "id": "arch_prism_spectral_optics",
@@ -931,12 +938,19 @@
       "loop": true,
       "mode": "dark",
       "cluster": "macro_physical_optics",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n44_04_optical_glass_prism_cauchy_dispersion_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 7.213
+        }
+      ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 3.4,
+      "typicalSecPerFrame": 5.2,
       "bestFor": "Dark optical-bench physical cut-glass triangular prism refracting a crisp incident white light beam into a smooth physically plausible Cauchy spectral dispersion fan & concentric interference caustic ripples (46 Non-AI demand)",
-      "safeLimits": "Analytic 3D optical glass prism with crisp chamfered Fresnel edges, physically smooth continuous Cauchy spectral wavelengths (ZERO flat Crayola rainbow stripes or harsh rainbow oil-slick), delicate dark-room atmospheric haze, generous dark copy-space WCAG #FFFFFF >=14:1, CAMBI<=2.0, SSIM==1.0, Seed >=95/22"
+      "safeLimits": "O(1) analytic 5-plane raytraced 3D flint-glass prism with >=2.15px analytical bevel AA (zero wireframe outlines/interior rear-bar strokes), 1-bounce TIR internal crystal depth, locked incident solar beam rail, 7-band analytical Gaussian-convolved CIE solar spectrum (ruby->orange->gold->emerald->cyan->cobalt->indigo-violet, 0% neon magenta), strictly straight-ray conical airborne dispersion decoupled from brushed anodized table mirror reflection (zero elbow kink), generous dark copy-space WCAG>=17.7:1, CAMBI<=0.05, SSIM==1.0, certified n44_04 96/96 Gold @ 7.213s/f cloud (weight 12-13 shards)"
     },
     {
       "id": "arch_broadcast_news_studio",
