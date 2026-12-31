@@ -882,10 +882,17 @@
       "loop": true,
       "mode": "light",
       "cluster": "global_data_networks",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n43_07_isolated_white_geodesic_globe_trade_arcs_4k.js",
+          "score": 96.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.619
+        }
+      ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 3.1,
+      "typicalSecPerFrame": 4.6,
       "bestFor": "Isolated clean bright-white studio 3D wireframe/dot geodesic rotating globe with pulsing slate-teal great-circle trade arcs & generous 55% copy-space (73 Non-AI Adobe Stock demand; opposite of dark space Earth)",
       "safeLimits": "Analytic O(1) 3D sphere ray intersection + smooth Fibonacci/geodesic lat-long dots & 3D great-circle connection arcs over soft bright studio sweep (#F3F6FA, clip252=0%, WCAG #1E1A17 >=12:1), off-center composition leaving >=55% clean editorial copy-space, soft studio ambient shadow beneath sphere, exact integer rotation SSIM==1.0, zero hallucinated vector continents, Seed >=95/22"
     },
@@ -938,10 +945,17 @@
       "loop": true,
       "mode": "dark",
       "cluster": "creator_broadcast_motion",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n43_08_broadcast_breaking_news_cobalt_crimson_studio_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 5.884
+        }
+      ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 2.9,
+      "typicalSecPerFrame": 5.9,
       "bestFor": "Text-free royal-cobalt & urgent-crimson 3D broadcast newsroom architecture featuring glass light columns, horizontal ticker-band depth parallax & slow orbital world-grid sweep (89 Non-AI demand; zero trademarks)",
       "safeLimits": "Keep 100% text-free clean broadcast motion bed (zero hallucinated chyrons, zero CNN/BBC/Bloomberg trademarks), crisp 3D royal-cobalt (#071A42) & urgent-crimson (#D91E2A) glass architectural columns with smooth specular sweep, clean central title safe zone WCAG #FFFFFF >=10:1, CAMBI<=2.0, SSIM==1.0, Seed >=95/22"
     },
