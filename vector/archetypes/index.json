@@ -1165,6 +1165,48 @@
       "typicalSecPerFrame": 5.1,
       "bestFor": "Steep 100mm macro bright backlit laboratory 3D agarose gel electrophoresis casting tray & translucent hydrogel slab with brushed anodized titanium cathode gantry, recessed loading wells, optical PMMA beveled rails, millimeter scale, and migrating Coomassie/Sybr DNA bands (0 exact matches on Adobe Stock Exclude-AI 4K)",
       "safeLimits": "Pure O(1) analytic ray-box/ray-plane/ray-cylinder cassette anchored in lower-right foreground (>=55% spotless left clinical copy-space, >=5% right border margin across 4/4 frames); fuse mid-gel Snell-refracted DNA bands + offset underside Beer-Lambert caustics into one 100% branchless const-LUT Voigt evaluator (sharp leading +Z meniscus, soft trailing -Z agarose diffusion, quartic-Gaussian lateral feathering); pair outer-silhouette 4-tap RGSS with analytic C0 sub-pixel seam blending on diagonal gel-to-acrylic & scale-rail edges; optical PMMA cool Fresnel bevels + gliding moist-agarose softbox sheen + dual cathode/anode platinum wires + gentle macro tilt-shift DOF; 0% clip, CAMBI=0, WCAG>=13.3:1, SSIM==1.0, certified n46_01 96/96 Gold @ 5.083s/f cloud (0/8.29M diff px)"
+    },
+    {
+      "id": "arch_photonic_solar_concentrator_3d",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "macro_physical_optics",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n46_03_bright_3d_fresnel_solar_concentrator_lens_array_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 5.97
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 5.7,
+      "bestFor": "Steep 100mm macro bright cleanroom 3D finite hexagonal CPV optical Fresnel solar concentrator lens module with brushed anodized titanium deck, counterbored hex fasteners, recessed 3D heatsink fins, 10 convex stepped borosilicate Fresnel domes, magnified emerald silicon PV wafers with fine brushed-gold micro-busbars, and sweeping focused warm-gold solar caustics (0 exact matches for photonic in 4K Non-AI)",
+      "safeLimits": "Use shared-reciprocal multi-tier hexagonal slab tracer + O(1) hex-cell convex Fresnel dome intersection (ZERO raymarch loops); deepen borosilicate negative-fill dark rim contrast + sharp directional prismatic bevel catchlights + delicate RGB dispersion strictly on sunlit Fresnel ridges; keep silicon PV wafer dark emerald-indigo with fine metallic micro-busbars (1.6-3.5px) and CNC 2-step chamfered retaining collars (zero hazy dome-base peach halo); synchronize solar azimuth sweep across dome speculars, titanium bevels, and projected floor caustic bounce paired with seamless ~1.38-deg closed-loop camera micro-orbit; 0% clip, CAMBI=0, WCAG>=13.0:1, SSIM==1.0, certified n46_03 96/96 Gold @ 5.970s/f cloud (0.0013% diff px)"
+    },
+    {
+      "id": "arch_kinetic_ribbon_gradient_3d",
+      "lightingGrammar": "L10_LUMA_MATTE_GRADIENT",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "vibrant",
+      "cluster": "creator_broadcast_motion",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n46_04_vibrant_coral_cobalt_3d_glass_ribbon_gradient_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.725
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 4.7,
+      "bestFor": "Vibrant Cinema4D/Octane-grade sculpted 3D thick extruded cast-acrylic & dichroic optical glass wave ribbons with translucent chamfered side-edge walls, front-to-back cumulative Snell refraction, jewel coral-magenta/sapphire-cobalt/orchid-violet Beer-Lambert transmission, and velvety deep cobalt-indigo copy-space (distinct from flat 2D aurora mist)",
+      "safeLimits": "Enforce strict non-overlapping Z-depth lanes (0..4), bounded spine curvature (R_curv > 10x halfW), cohesive sweeping S-cascade (18-44 deg oblique weave, zero 90-deg tangle), and non-folding quartic interior refraction lens bell (det(J)>=0.90 -> zero cusp pinch-knots across f0/f60/f120/f180); keep side-edge thickness walls genuinely translucent (>=0.70 transmission + dark internal TIR contrast + 45-deg Fresnel prism dispersion catchlights, NEVER opaque matte beige/cyan piping); use green-suppressing jewel Beer-Lambert filters so coral+cobalt stack into luminous orchid-violet (zero brown/taupe mud); 0% clip, CAMBI<=0.02, WCAG>=12:1, SSIM==1.0, certified n46_04 96/96 Gold @ 4.725s/f cloud (0/8.29M diff px)"
     }
   ]
 }
