@@ -1249,6 +1249,27 @@
       "typicalSecPerFrame": 4,
       "bestFor": "Vertical 9:16 bright-studio 100mm macro architectural cutaway 3D multi-layer solid-state EV battery cell stack (anodized gunmetal heat-spreader tray, burnished brushed copper anode tab & foil, borosilicate-ceramic solid electrolyte core with grid-locked spherical Li+ ion flux, dark elastomer gaskets, laminated emerald-oxide/foil cathode, brushed silver-titanium terminal crown with +/- relief & counterbored hex fasteners, spotless upper alabaster copy-space; zero trademarks)",
       "safeLimits": "Use pure O(1) analytic ray-slab/ray-box cutaway layers + single-dispatch brushed anisotropy (bScale 480-620, hf4k~3.72) + tight bRaw^2 chamfers (0.012-0.018); lock analytic spherical Li+ cores dead-center onto copper anode floor grid rings with dual-wall ceramic-glass prism refraction & sharp diagonal Fresnel softbox bars; gate focused sapphire-cyan/emerald caustics strictly inside the lower-right bench shadow cone; pair 3x ascending ion flux with +-1.25 deg closed-loop orbital micro-parallax; protrude +X cathode tab slightly lower/clear of lid overhang for polarity visibility; 0% clip, CAMBI=0, WCAG>=12.9:1, SSIM==1.0, certified n46_08 96/95 Gold @ 4.027s/f cloud (3/8.29M diff px)"
+    },
+    {
+      "id": "arch_wind_streamline_map_3d",
+      "lightingGrammar": "L12_CLEAN_STUDIO_INFOGRAPHIC",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "global_data_networks",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n47_02_bright_3d_wind_streamline_climate_flow_map_vertical_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.145
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 4.1,
+      "bestFor": "Vertical 9:16 bright-studio 3D oblique meteorological wind-streamline & atmospheric flow map plate on brushed pearl-aluminum unibody slab with south-facing machined Low/High barometer pucks (pure-GLSL SDF L/H/N glyphs), orbiting CCW/CW directional spiral arcs, angular vector chevron streamlines in 3 elevated depth layers with cast shadows, and spotless alabaster upper copy-space (0 exact matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
+      "safeLimits": "Use stagnation-free Rossby wave + Gaussian NW Low / SE High stream function (zero atan/log saddle blobs), strict hub collar clearance on both streamlines and shadows, gradient-normalized 2-tap SDF coastal contours (zero white saddle flares), south-facing raised cylinder extrusion matching slab camera perspective, chroma-lifted teal->gold->amber->coral ramp (zero olive mud or white vanishing gap), sharp angular vector chevrons, odd non-mod-4 cycle counts (3x/5x), 0% clip, CAMBI=0, WCAG>=13.8:1, SSIM==1.0, certified n47_02 96/96 Gold @ 6.145s/f cloud (0.0013% diff px, weight 12-13 shards)"
     }
   ]
 }
