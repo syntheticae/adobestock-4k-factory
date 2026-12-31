@@ -1090,6 +1090,27 @@
       "typicalSecPerFrame": 3.7,
       "bestFor": "Steep 100mm macro oblique 3D backlit translucent emerald & warm amber-coral borosilicate glass bullish candlestick pillars with brushed dark-gunmetal titanium wicks, symmetric chamfered collars, double-Snell refracted cyan moving-average spline, satin obsidian mirror floor reflections, and genuine circular thin-lens Scheimpflug shallow optical DOF (0 exact matches on Adobe Stock Exclude-AI 4K; zero flat HUD clutter)",
       "safeLimits": "Use perspective-exact circular thin-lens CoC (|1/t - 1/f|*f^2) with 2-slot near-to-far Porter-Duff occlusion gating (zero directional box-smear ghosting or rear bokeh bleeding over sharp foreground candle edges); apply double-Snell (IOR 1.52) optical refraction offset so the rear cyan spline visibly bends through candle glass walls; match floor wick reflections to Gaussian satin-obsidian floor roughness + add symmetric 45-deg chamfered gunmetal collars on both top & bottom wick junctions; scroll an 11-candle prime-period bullish formation by 1 exact spatial period per 240f for SSIM==1.0 & dramatic 4-frame focus pull (0% clip, CAMBI<=0.02, WCAG>=16.5:1, certified n45_03 96/96 Gold @ 5.692s/f cloud)"
+    },
+    {
+      "id": "arch_isometric_network_map_3d",
+      "lightingGrammar": "L12_CLEAN_STUDIO_INFOGRAPHIC",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "global_data_networks",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n45_05_bright_3d_isometric_dot_world_map_arcs_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 8.807
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 5.9,
+      "bestFor": "Clean architectural bright-white studio 3D oblique isometric continental dot-relief world map tabletop with elevated chamfered ceramic-slate pegs, West-to-East telemetry elevation wave, machined brushed-titanium hub sockets, 3D cylindrical glass light-guide routing arcs with grounded directional studio cast shadows & gliding packet caustics, and spotless upper-left copy space (0 bright-studio matches on Adobe Stock Exclude-AI 4K)",
+      "safeLimits": "Deduplicate analytical worldLandSdf() + height-matched 2-cell peg sampling (chord < HEX_PITCH) to prevent shallow-angle cylinder splits & SwiftShader LLVM bloat; enforce circular hub peg-exclusion sockets (r >= 1.5x hub radius) and whole-peg inset continental bounds (zero half-sliced pegs); anchor all arc endpoints at elevated hub dome crown (y=0.088 > max lifted peg height 0.072) with steep takeoff profile so descending legs never occlude behind surrounding pegs; use exact Porter-Duff premultiplied-alpha front/back cross-arc compositing + C1 zero-at-boundary comet tail window (zero transverse wrap seams); color-preserving daylight shoulder (0% clip, CAMBI=0, WCAG>=13.5:1, SSIM==1.0, certified n45_05 96/96 Gold @ 8.807s/f cloud, weight 15-16 shards)"
     }
   ]
 }
