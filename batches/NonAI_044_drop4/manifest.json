@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_044_drop4",
+  "jobs": [
+    {
+      "id": "n44_07_bright_ice_cyan_pearl_lavender_ribbon_aurora",
+      "engine": "webgl2",
+      "entry": "vector/scene_n44_07_bright_ice_cyan_pearl_lavender_ribbon_aurora_4k.js",
+      "outputFilename": "Bright ice cyan pearl lavender translucent ribbon aurora gradient 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 7,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n44_08_macro_3d_dark_pcb_gold_traces_data_dof",
+      "engine": "webgl2",
+      "entry": "vector/scene_n44_08_macro_3d_dark_pcb_gold_traces_data_dof_4k.js",
+      "outputFilename": "Macro 3D dark circuit board gold traces cyan data pulses DOF 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 13,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
