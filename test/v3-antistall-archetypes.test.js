@@ -100,23 +100,37 @@ void main() {
   assert.equal(check.ok, true, check.errors.join('; '));
 });
 
-test('V8 vector/archetypes/index.json has 20 valid archetypes with existing donor files and cooldown policy', () => {
+test('V12 vector/archetypes/index.json has valid schema, V12 seeds, existing donor files, and cooldown policy', () => {
   const idxPath = path.join(ROOT, 'vector', 'archetypes', 'index.json');
   const data = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
-  assert.equal(data.schemaVersion, 4);
+  assert.ok(data.schemaVersion >= 7, `expected schemaVersion >= 7, got ${data.schemaVersion}`);
   assert.equal(data.antiSimilarityPolicy.minAxesChanged, 4);
   assert.equal(data.antiSimilarityPolicy.totalAxes, 6);
-  assert.equal(data.archetypes.length >= 20, true, `expected >= 20 archetypes, got ${data.archetypes.length}`);
-  assert.equal(data.cooldownPolicy?.frozenArchetypes?.arch_radial_precision?.untilBatch, 'NonAI_031');
-  assert.equal(data.cooldownPolicy?.frozenArchetypes?.arch_highkey_corporate?.untilBatch, 'NonAI_040');
+  assert.equal(data.archetypes.length >= 70, true, `expected >= 70 archetypes, got ${data.archetypes.length}`);
+  assert.equal(data.cooldownPolicy?.frozenArchetypes?.arch_highkey_corporate?.untilBatch, 'NonAI_099');
+  assert.equal(data.cooldownPolicy?.frozenArchetypes?.arch_geodesic_globe_white?.untilBatch, 'NonAI_099');
+  assert.equal(data.cooldownPolicy?.frozenArchetypes?.arch_orbital_sphere?.untilBatch, 'NonAI_099');
   const ids = new Set(data.archetypes.map((a) => a.id));
-  for (const v8Id of ['arch_luminous_caustics_white', 'arch_macro_clinical_oled', 'arch_volumetric_ai_cloud', 'arch_multicut_luma_pack']) {
-    assert.ok(ids.has(v8Id), `Missing V8 archetype: ${v8Id}`);
+  for (const v12Id of [
+    'arch_comic_popart_burst',
+    'arch_ecommerce_flash_sale_kinetic',
+    'arch_ecommerce_price_tag_drop_3d',
+    'arch_macro_ui_button_click',
+    'arch_macro_social_counter_dof',
+    'arch_macro_notification_toast_dof',
+    'arch_macro_search_bar_typing_dof',
+    'arch_ramadhan_lantern_editorial',
+    'arch_ramadhan_crescent_calligraphy_frame',
+    'arch_seasonal_year_kinetic_2027',
+  ]) {
+    assert.ok(ids.has(v12Id), `Missing V12 archetype: ${v12Id}`);
   }
   for (const arch of data.archetypes) {
-    assert.ok(arch.donors.length >= 1, `${arch.id} missing donors`);
-    for (const d of arch.donors) {
-      assert.ok(fs.existsSync(path.join(ROOT, d.path)), `Missing donor file: ${d.path}`);
+    assert.ok(arch.seedRequired || (Array.isArray(arch.donors) && arch.donors.length >= 1), `${arch.id} missing donors (and not seedRequired)`);
+    for (const d of arch.donors || []) {
+      const p = typeof d === 'string' ? d : d.path;
+      const resolved = p.includes('/') ? path.join(ROOT, p) : path.join(ROOT, 'vector', p);
+      assert.ok(fs.existsSync(resolved), `Missing donor file: ${p}`);
     }
   }
 });

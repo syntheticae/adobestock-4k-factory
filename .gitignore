@@ -9,10 +9,11 @@
 !package.json
 !package-lock.json
 
-# Bundled SIL OFL 1.1 fonts (Montserrat 4 weights)
+# Bundled SIL OFL 1.1 fonts (StudioMontserrat, StudioComic, StudioCinzel)
 !assets/
 !assets/fonts/
-!assets/fonts/Montserrat-*.otf
+!assets/fonts/*.otf
+!assets/fonts/*.ttf
 
 # Cross-platform 3-engine source code
 !src/

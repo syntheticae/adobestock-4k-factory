@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "cooldownPolicy": {
     "frozenArchetypes": {
       "arch_highkey_corporate": {
@@ -17,6 +17,14 @@
       "arch_vfx_black_overlay": {
         "untilBatch": "NonAI_099",
         "reason": "Procedural pure-black VFX overlays (light leaks, snow, bokeh, waveforms) retired permanently in Studio V9."
+      },
+      "arch_geodesic_globe_white": {
+        "untilBatch": "NonAI_099",
+        "reason": "All globe and orbital Earth motifs retired permanently in Studio V12 (18 portfolio entries / 3x white geodesic globes)."
+      },
+      "arch_orbital_sphere": {
+        "untilBatch": "NonAI_099",
+        "reason": "All globe and orbital Earth motifs retired permanently in Studio V12 (18 portfolio entries)."
       }
     },
     "maxPerArchetypePerBatch": 1,
@@ -32,7 +40,10 @@
       "maxInShort": 1,
       "windowLong": 48,
       "maxInLong": 2
-    }
+    },
+    "commercialCreatorTargetPerBatch": 4,
+    "b2b3dTargetPerBatch": 4,
+    "maxSeasonalPerBatch": 2
   },
   "antiSimilarityPolicy": {
     "minAxesChanged": 4,
@@ -117,6 +128,16 @@
       "maxPerBatch": 8,
       "kitBlock": "optics-kit.glsl.js",
       "bestFor": "Clean biotech/medical bounded corridors and helices"
+    },
+    "L13_GRAPHIC_KINETIC_POP": {
+      "maxPerBatch": 3,
+      "kitBlock": "hybrid-canvas-kit.js",
+      "bestFor": "Full-frame vibrant pop-art comic bursts, bold kinetic e-commerce promos (Flash Sale, 50% OFF, Thank You!), and high-contrast graphic motion (zero green screen, crisp 4K stroke/halftone AA)"
+    },
+    "L14_MACRO_SCREEN_UI_DOF": {
+      "maxPerBatch": 3,
+      "kitBlock": "hybrid-canvas-kit.js",
+      "bestFor": "Steep oblique 3D macro screen photography of clean CTA button clicks, viral rolling engagement counters, notification toasts, and search bar typing with shallow Vogel optical DOF (zero flat 2D straight-on cards, zero trademarks)"
     }
   },
   "archetypes": [
@@ -760,7 +781,7 @@
           "cloudSecPerFrame": 4.002
         },
         {
-          "path": "vector/scene_n31_10_macro_monocrystalline_solar_pv_cell_optics_4k.js",
+          "path": "vector/scene_n31_10_macro_solar_photovoltaic_glass_optics_4k.js",
           "score": 95.5,
           "engine": "webgl2",
           "cloudSecPerFrame": 1.988
@@ -1531,6 +1552,146 @@
       "typicalSecPerFrame": 6.4,
       "bestFor": "Vertical 9:16 bright cleanroom alabaster studio (#F4F7FA, 0% clip) 100mm oblique macro cutaway of a CNC brushed-aluminum high-speed optical fiber transceiver module with 5 rear longitudinal cooling fins, 4 unobstructed counterbored hex micro-fasteners, stepped optical cavity revealing dark silicon bench + 24K conductive gold modulator/photodiode sub-mounts + dual IOR 1.52 crystal collimator micro-lenses + transmissive IOR 1.48 quartz window, single-piece rounded tubular anodized cobalt pull-bail latch, duplex titanium/zirconia LC ferrules, sweeping borosilicate fiber pigtails carrying bidirectional TX sapphire-cyan (3x) and RX emerald-jade (5x) soliton pulses, grounded bench shadows + coupled fiber caustics, and ~47% spotless upper portrait copy-space (0 exact matches, scarcest 9:16 cyber niche; zero trademarks)",
       "safeLimits": "Pure O(1) analytic ray-box/ray-cylinder/ray-sphere assembly with uniform-guarded loops; keep cooling fins and recessed panel grooves cleanly clear of all 4 circular hex bolt counterbores; build pull-bail as a single-piece C1 tubular U-bail (zero L-seams or stepping); remove constant additive CAD bevel outlines and weight convex bevels strictly by directional key light + aoMul^2 with skipBottom concave valley occlusion; use conductive F0 metallic gold (diffuse~0.04) + true Snell transmissive quartz window/collimator lenses (internal focal waist strictly inside sphere); 0% clip, CAMBI=0, WCAG>=13.4:1, SSIM==1.0, certified n50_04 96/96 Gold @ 7.964s/f cloud (28/8.29M diff px = 0.0003%, weight 10-12 shards)"
+    },
+    {
+      "id": "arch_comic_popart_burst",
+      "lightingGrammar": "L13_GRAPHIC_KINETIC_POP",
+      "profile": "progressive_utility",
+      "loop": false,
+      "mode": "vibrant",
+      "cluster": "ecommerce_popart_promo",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 1.8,
+      "bestFor": "Full-frame 10s vibrant retro comic pop-art starburst expressions (THANK YOU!, BOOM!, NEW!, WOW!, SUPER SALE!) with radial speedlines, anti-aliased Ben-Day halftone dots, popping 5-point stars, and thick black-outlined StudioComic/StudioMontserrat 900 typography (inspired by Adobe Stock 200689080; zero green screen)",
+      "safeLimits": "Full-frame ready-to-use 10s (240f @ 24fps, <50 MiB, ZERO green screen); bundled StudioComic / StudioMontserrat 900 only (canvas2dScale=1.0); set SCENE_META.stripFrames=[18,72,144,210] & stillFrame=120; 45-deg halftone pitch >=40px at 4K for zero moire; crisp 1.5px analytical AA on radial speedlines & comic outlines; 0% highlight clip, CAMBI<=5.0, zero trademarked brands; Seed >=95/22"
+    },
+    {
+      "id": "arch_ecommerce_flash_sale_kinetic",
+      "lightingGrammar": "L13_GRAPHIC_KINETIC_POP",
+      "profile": "progressive_utility",
+      "loop": false,
+      "mode": "vibrant",
+      "cluster": "ecommerce_popart_promo",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 1.9,
+      "bestFor": "High-impact full-frame kinetic e-commerce retail promo banners (FLASH SALE, 50% OFF, BIG SALE, LIMITED OFFER, SPECIAL DISCOUNT) with diagonal sweeping geometric ribbons, glossy badge pop, bold StudioMontserrat 900 typography, and tactile halftone/paper micro-grain (16:9 & 9:16)",
+      "safeLimits": "Full-frame ready-to-use 10s (loop:false progressive_utility, ZERO green screen); bundled StudioMontserrat 800/900 only; explicit SCENE_META.stripFrames showing kinetic entrance -> headline lock -> badge pulse -> clean settle; rich optical micro-texture & directional highlight sheen (never flat 2010 PowerPoint); zero retail brand trademarks (Amazon/Shopee/Tokopedia); 0% clip, CAMBI<=5.0, Seed >=95/22"
+    },
+    {
+      "id": "arch_ecommerce_price_tag_drop_3d",
+      "lightingGrammar": "L13_GRAPHIC_KINETIC_POP",
+      "profile": "progressive_utility",
+      "loop": false,
+      "mode": "light",
+      "cluster": "ecommerce_popart_promo",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 2.8,
+      "bestFor": "Oblique 3D studio-lit tactile matte acrylic & metallic-foil retail price tag / voucher drop animation swinging onto a clean bright or vibrant studio sweep (UP TO 50% OFF, MEGA DEAL, SPECIAL OFFER) with realistic cast shadow & shallow DOF",
+      "safeLimits": "True 3D oblique tilted card/tag projection + directional studio softbox sheen + grounded cast shadow & subtle metallic grommet/ribbon; bundled StudioMontserrat 900 typography; explicit stripFrames showing drop -> swing settle -> clean legible hold; 0% clip, CAMBI<=2.0, zero brand logos; Seed >=95/22"
+    },
+    {
+      "id": "arch_macro_ui_button_click",
+      "lightingGrammar": "L14_MACRO_SCREEN_UI_DOF",
+      "profile": "progressive_utility",
+      "loop": false,
+      "mode": "light",
+      "cluster": "social_ui_creator_macro",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 2.2,
+      "bestFor": "Steep oblique macro 3D screen close-up of a crisp pill-shaped CTA button (Share->Shared, Subscribe->Subscribed, Follow->Following, Like->Liked, Add to Cart->Added, Buy Now->Confirmed) clicked by a clean monochrome pointer/hand cursor with micro-press spring physics and shallow optical Vogel DOF (inspired by Adobe Stock 292644757; 16:9 & 9:16)",
+      "safeLimits": "MUST use true 3D oblique screen-plane perspective (projectTiltedPlaneUV or exact ray-plane) + flat-top Nyquist Vogel shallow optical DOF + subtle LCD micro-grid & AR vignette (ZERO flat 2D straight-on UI cards!); bundled StudioMontserrat 600/800 + generic non-trademarked icon glyphs ONLY (ZERO YouTube/TikTok/Instagram/Facebook/X logos); explicit stripFrames=[24,96,144,216] showing idle -> hover/press -> active state fill -> clean hold; 0% clip, CAMBI<=2.0, Seed >=95/22"
+    },
+    {
+      "id": "arch_macro_social_counter_dof",
+      "lightingGrammar": "L14_MACRO_SCREEN_UI_DOF",
+      "profile": "progressive_utility",
+      "loop": false,
+      "mode": "light",
+      "cluster": "social_ui_creator_macro",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 2.4,
+      "bestFor": "Steep oblique macro 3D screen close-up with shallow Scheimpflug DOF locked onto a high-contrast social/streaming engagement stats strip (Views, Likes, Followers, Orders) rapidly counting upward with vertical slot-machine rolling tabular digits beneath a soft defocused media player bar (inspired by Adobe Stock 312130578; 16:9 & 9:16)",
+      "safeLimits": "Steep oblique 3D ray-plane projection + Scheimpflug tilted focal strip keeping metric icons & bold tabular digits razor-sharp while top playback header & lower caption softly defocus; smooth accelerating vertical-roll tabular digit animation (monospaced digit slots, subtle vertical motion blur on fast right-hand digits); generic non-trademarked eye/heart/user icons ONLY (zero platform brand logos/names); explicit stripFrames showing dramatic numeric climb across all 4 panels; 0% clip, CAMBI<=2.0, Seed >=95/22"
+    },
+    {
+      "id": "arch_macro_notification_toast_dof",
+      "lightingGrammar": "L14_MACRO_SCREEN_UI_DOF",
+      "profile": "progressive_utility",
+      "loop": false,
+      "mode": "light",
+      "cluster": "social_ui_creator_macro",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 2.5,
+      "bestFor": "Steep oblique macro 3D screen close-up with shallow optical DOF showing crisp tactile engagement & e-commerce order notification toasts cascading smoothly into focus (New Order, Payment Received, +1.5K Views, Milestone Reached — zero platform trademarks)",
+      "safeLimits": "Oblique 3D ray-plane perspective + multi-tier soft shadows + shallow Vogel optical DOF (never flat 2D card wall); clean bundled StudioMontserrat typography & generic bell/check/bag glyphs; explicit stripFrames showing progressive 1->2->3 toast cascade; 0% clip, CAMBI<=2.0, Seed >=95/22"
+    },
+    {
+      "id": "arch_macro_search_bar_typing_dof",
+      "lightingGrammar": "L14_MACRO_SCREEN_UI_DOF",
+      "profile": "progressive_utility",
+      "loop": false,
+      "mode": "light",
+      "cluster": "social_ui_creator_macro",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 2.2,
+      "bestFor": "Steep oblique macro 3D screen close-up of a clean minimalist search input pill typing an evergreen commercial query character-by-character with blinking caret, subtle cursor hover & submit button click under lush shallow optical DOF (zero Google/Bing/browser trademarks)",
+      "safeLimits": "True oblique 3D screen perspective + smooth Vogel shallow DOF + subtle LCD grain & soft ambient vignette; bundled StudioMontserrat 500/600 only; generic magnifying-glass icon & 100% brand-free neutral search query; explicit stripFrames showing empty -> mid-typing -> completed query -> submit click; 0% clip, CAMBI<=2.0, Seed >=95/22"
+    },
+    {
+      "id": "arch_ramadhan_lantern_editorial",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "cluster": "seasonal_festive_timely",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 4.5,
+      "bestFor": "Luxury Ramadhan & Eid Mubarak atmospheric 4K editorial backdrop featuring warm glowing sculpted Moroccan brass-and-stained-glass fanous lantern optical refraction, soft floating golden bokeh embers, subtle crescent silhouette, and generous 55-62% deep emerald/midnight-sapphire copy-space (Cat 15 Culture & Religion)",
+      "safeLimits": "Authentic architectural brass lantern filigree & Beer-Lambert warm amber glass glow (ZERO cartoonish vector clipart lanterns); smooth 100% integer uPhase gentle sway/ember drift (SSIM==1.0, zero T/2 repeat); rich WCAG #FFFFFF >=12:1 copy-space, 0% clip, CAMBI<=2.0, Seed >=95/22"
+    },
+    {
+      "id": "arch_ramadhan_crescent_calligraphy_frame",
+      "lightingGrammar": "L1_SPECULAR_GLIDE",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "cluster": "seasonal_festive_timely",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 3.5,
+      "bestFor": "Sculpted architectural 8-point Islamic geometric brass-and-emerald archway frame with gleaming beveled crescent moon, sweeping specular gold light glide, and either 60% spotless copy-space or refined StudioCinzel RAMADHAN KAREEM / EID MUBARAK luxury title card (Cat 15; distinct from fanous lantern optics)",
+      "safeLimits": "Mathematically exact 8-point Khatam geometric star bevels + split-metalness 24K gold glint over deep jewel emerald or warm alabaster ground; bundled StudioCinzel 600/700 for optional title cards (zero OS fonts, zero misspelled Arabic calligraphy); 0% clip, CAMBI<=2.0, SSIM==1.0 for loop or clean stripFrames for progressive title reveal; Seed >=95/22"
+    },
+    {
+      "id": "arch_seasonal_year_kinetic_2027",
+      "lightingGrammar": "L13_GRAPHIC_KINETIC_POP",
+      "profile": "progressive_utility",
+      "loop": false,
+      "mode": "dark",
+      "cluster": "seasonal_festive_timely",
+      "seedRequired": true,
+      "donors": [],
+      "kit": "hybrid-canvas-kit.js",
+      "typicalSecPerFrame": 2.5,
+      "bestFor": "Premium editorial & corporate kinetic 2027 opener / roadmap title reveal using sculpted metallic champagne-gold StudioCinzel or bold StudioMontserrat 900 numerals with directional optical sheen, subtle bokeh depth, and crisp 4K motion typography (year 2027 explicitly permitted inside seasonal_festive_timely)",
+      "safeLimits": "Bundled StudioCinzel / StudioMontserrat 900 only; year 2027 ONLY (never stale 2025/2026); explicit SCENE_META.stripFrames showing sleek kinetic reveal -> specular sweep -> crisp centered hold; subtle film grain/halation & zero banding (CAMBI<=2.0), 0% clip, Seed >=95/22"
     }
   ]
 }

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { getActiveNonAiBatchDir } from './render-canvas-4k.js';
 import { resolveChromeExecutable, resolveDefaultFontsDir, buildChromeArgs } from '../src/chrome-env.js';
-import { HYBRID_FONT_CSS } from './lib/hybrid-canvas-kit.js';
+import { HYBRID_FONT_CSS, HYBRID_FONT_PRELOADS } from './lib/hybrid-canvas-kit.js';
 
 export { getActiveNonAiBatchDir };
 
@@ -92,12 +92,8 @@ async function run() {
   let c2d = null, ctx2d = null, tex2d = null;
   if (HAS_C2D) {
     await document.fonts.ready;
-    await Promise.all([
-      document.fonts.load('300 120px StudioMontserrat'),
-      document.fonts.load('400 120px StudioMontserrat'),
-      document.fonts.load('500 120px StudioMontserrat'),
-      document.fonts.load('600 120px StudioMontserrat'),
-    ]);
+    const preloads = ${JSON.stringify(HYBRID_FONT_PRELOADS)};
+    await Promise.all(preloads.map((spec) => document.fonts.load(spec)));
     c2d = document.createElement('canvas');
     c2d.width = C2D_W;
     c2d.height = C2D_H;

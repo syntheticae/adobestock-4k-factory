@@ -29,7 +29,43 @@ export const HYBRID_FONT_CSS = `
     font-weight: 600;
     font-style: normal;
   }
+  @font-face {
+    font-family: 'StudioMontserrat';
+    src: url('/font/Montserrat-ExtraBold.otf') format('opentype');
+    font-weight: 800;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'StudioMontserrat';
+    src: url('/font/Montserrat-Black.otf') format('opentype');
+    font-weight: 900;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'StudioComic';
+    src: url('/font/Bangers-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'StudioCinzel';
+    src: url('/font/Cinzel-Variable.ttf') format('truetype');
+    font-weight: 400 900;
+    font-style: normal;
+  }
 `;
+
+export const HYBRID_FONT_PRELOADS = [
+  '300 120px StudioMontserrat',
+  '400 120px StudioMontserrat',
+  '500 120px StudioMontserrat',
+  '600 120px StudioMontserrat',
+  '800 120px StudioMontserrat',
+  '900 120px StudioMontserrat',
+  '400 120px StudioComic',
+  '600 120px StudioCinzel',
+  '700 120px StudioCinzel',
+];
 
 export const GLSL_HYBRID_HEADER = `${GLSL_HEADER}
 uniform float uFrames;
