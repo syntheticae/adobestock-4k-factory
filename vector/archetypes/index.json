@@ -1372,6 +1372,27 @@
       "typicalSecPerFrame": 4.9,
       "bestFor": "Sterile bright clinical alabaster laboratory (#F4F7FA, 0% clip) 100mm oblique 3D macro fused-quartz flow-cytometry cell-sorting cuvette flanked by orthogonal CNC anodized-titanium 488nm laser collimator & multi-coated sapphire fluorescence detector objective on machined saddle-clamped optical posts, carrying a period-7 multiplex laminar bio-microsphere train (BV421 sapphire-violet, PE ruby-coral, FITC emerald-jade, PerCP solar-amber) with continuous collinear laser interrogation, unbroken conical fluorescence collection beam, directional bench caustics, and ~52% spotless clinical left copy-space (0 exact 3D matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
       "safeLimits": "Use pure O(1) analytic swizzled iAxisCyl + ray-box disjoint UV sub-boxes with generous parallax margin (zero raymarch, zero hardware fwidth SwiftShader stall -> 4.933s/f local, 6.304s/f cloud); composite emerging collinear 488nm laser OVER front emitter bezel lip with pinpoint Fresnel quartz entry glint (zero bezel occlusion or air-to-quartz S-kink); keep right quartz facet transparent optical fused silica so the fluorophore-matched conical fluorescence beam bridges unbroken from the cell core into the center of the detector objective lens; use surface-foreshortened pixel-footprint AA (pxWorld/max(ndvGeom,0.15)) for crisp 36-flute knurling & micrometer grooves + proud machined saddle collars on smooth barrel collar zones; gate bench caustics strictly outside opaque metal baseplate (dStage>0.14); pair period-7 non-mod-4 4-fluorophore sorting cadence with +-1.15 deg closed-loop camera micro-parallax + softbox glide; 0% clip, CAMBI=0, WCAG>=13.0:1, SSIM==1.0, certified n48_03 96/96 Gold @ 6.304s/f cloud (10/8.29M diff px = 0.0001%, weight 10-11 shards)"
+    },
+    {
+      "id": "arch_photonic_waveguide_chip_3d",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "macro_physical_optics",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n48_06_bright_cleanroom_silicon_photonic_waveguide_chip_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 9.512
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 6.8,
+      "bestFor": "Bright cleanroom alabaster studio (#F4F7FA, 0% clip) 100mm oblique 3D macro silicon-nitride photonic integrated circuit (PIC) with raised beveled crystal-clear borosilicate glass Mach-Zehnder interferometer Y-splitter waveguides, directional evanescent coupler, brushed silver-titanium submount carrier with 3 unobstructed hex fasteners, specular chamfered 24k metallic gold 3-arch thermo-optic heater bridges & wirebond pads, continuous off-frame dual optical fibers with titanium+gold FC/APC ferrules & crystal quartz V-groove lid, coherent 488nm sapphire-cyan & 532nm emerald-jade soliton laser pulses, anchored collimated exit beams, grounded directional caustics, and >=50% spotless upper-left copy-space (0 exact matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
+      "safeLimits": "Use pure O(1) analytic closed-form trapezoidal beveled waveguide ridges + uniform-bounded loops (uRes.x > 0) to prevent 25x SwiftShader static LLVM unrolling & register spill; keep borosilicate waveguide walls crystal-clear (75-85% refracted bright satin Si3N4 transmission) with razor-thin dark negative-fill TIR base rim (<=15% width) + crisp overhead softbox chamfer catchlights; use exact closed-form 3D box chamfer distance dEdge3D + near-zero diffuse (0.04) + metallic F0 gold + negative-fill studio reflection bands on elevated heater bridges & wirebond pads (never flat matte yellow); restrict quartz V-groove internal fiber refraction strictly to top crystal window (nEntry.y > 0.5) matching Y_WG_CORE Snell projection 1:1 into waveguide trunks; project lower-right exit caustics directly beneath & color-matched to the 4 anchored collimated exit beams strictly inside the carrier shadow apron; 0% clip, CAMBI=0, WCAG>=12.9:1, SSIM==1.0, certified n48_06 96/96 Gold @ 9.512s/f cloud (40/8.29M diff px = 0.0005%, weight 12-13 shards)"
     }
   ]
 }
