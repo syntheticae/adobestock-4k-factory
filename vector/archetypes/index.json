@@ -1420,6 +1420,27 @@
       "typicalSecPerFrame": 6.2,
       "bestFor": "Sterile bright clinical alabaster laboratory (#F4F7FA, 0% clip) 100mm oblique 3D macro thick-walled borosilicate glass HPLC analytical chromatography separation column with brushed CNC satin-titanium 6-flat hex compression end-fittings, 40-flute knurled sleeves, stainless capillary elbows into flanged bench bulkheads, twin anodized V-cradle mounts with recessed M4 hex socket screws, packed C18 pearl-white micro-silica bed, 4 migrating jewel EMG analyte bands, color-matched focal lens caustics inside a soft lower-right capsule shadow penumbra, and >=50% spotless clinical upper-left copy-space (0 exact 3D matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
       "safeLimits": "Use pure O(1) analytic outer/inner ray-cylinder Snell refraction + 6-plane chamfered hex compression nuts + surface-foreshortened pixel-footprint knurl AA + boundary-only dual-slot 4-tap RGSS eliminating 1px diagonal stair-stepping (6.195s/f local SwiftShader, 7.688s/f cloud, 10/8.29M diff px = 0.0001%); keep upper glass specular as a narrow razor-crisp high-IOR linear studio softbox bar (never broad milky wash) with dark-meniscus Fresnel Viton seal contrast; render a single organically feathered cylindrical-lens caustic core strictly inside the soft lower-right cast shadow penumbra (zero synthetic twin edge rails or boxy decal ends); pair period-1 continuous 4-band EMG migration with +-1.15 deg camera micro-parallax + 1x-harmonic studio softbox specular sweep; 0% clip, CAMBI=0, WCAG>=14.0:1, SSIM==1.0, certified n49_01 96/97 Gold (weight 12 shards)"
+    },
+    {
+      "id": "arch_optical_fiber_bundle_3d",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "cluster": "macro_physical_optics",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n49_03_macro_3d_optical_fiber_core_light_pulses_dark_4k.js",
+          "score": 96.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 7.609
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 6.9,
+      "bestFor": "Dark obsidian spectroscopy/photonics optical bench (#04070D) 100mm steep oblique 3D macro precision-cleaved 7-strand hexagonal borosilicate glass optical fiber bundle emerging from a machined CNC brushed dark-titanium 6-flat hex ferrule, DIN 82 45-deg diamond-cut knurled coupling ring, glossy warm-ivory ZrO2 ceramic alignment ferrule with recessed bores, and V-groove bench mount with recessed M3 socket bolts, carrying staggered odd-harmonic 488nm ice-cyan / 450nm sapphire / 590nm solar-amber coaxial TIR light pulses with precision NA exit plumes, 45-deg countersunk M6 breadboard bores, and >=50% spotless dark upper copy-space (0 exact matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
+      "safeLimits": "Use pure O(1) analytic 7-strand ray-cylinder bundle + compile-time orthonormal strand tables + 95%-skip M6 AABB + unified hardware PBR tail (6.933s/f local SwiftShader, 7.609s/f cloud, 367/8.29M diff px = 0.0044%); enforce FIBER_R_BORE > FIBER_R_CLAD (0.0365 > 0.0320) with strict x>=X_ZIRC_MAX exit-plane clipping + exitAO so all 7 glass walls seat cleanly inside recessed ceramic bores (zero ceramic lip overlap); use crisp 45-deg analytical triangle-wave DIN 82 diamond-cut pyramid knurling (never rounded sinusoidal dimples); tighten coaxial core (FIBER_R_CORE~0.0064 -> ~29% optically magnified dia) + hairline pow256 overhead specular ridge so clear dark-refracting borosilicate cladding distinctly frames the luminous inner core along full shafts; add 45-deg analytical countersink rim catchlights around pitch-black #020306 M6 cores; 0% clip, CAMBI<=0.002, WCAG>=16.8:1, SSIM==1.0, certified n49_03 97/96 Gold (weight 10-12 shards)"
     }
   ]
 }
