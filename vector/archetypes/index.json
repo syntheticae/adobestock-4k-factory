@@ -1330,6 +1330,27 @@
       "typicalSecPerFrame": 2.8,
       "bestFor": "Clean bright clinical alabaster laboratory (#F4F7FA, 0% clip) 100mm oblique 3D macro frosted polycarbonate ANSI/SLAS 96-well qPCR assay microplate with 45-deg A1 corner notch, raised molded collars, deeply recessed quartic concave capillary liquid menisci (multiplex emerald FAM, sapphire-cobalt, amber-gold ROX, clear NTC), unidirectional 8-channel fluorescence excitation scan beam with exponential decay trail, grounded bench contact AO, and ~48% spotless white upper-left copy-space (0 exact matches on Adobe Stock Exclude-AI 4K; zero hands/faces/trademarks)",
       "safeLimits": "Use O(1) analytic ray-chamfered-polyhedron + 3-cell analytic ray-cylinder & quartic capillary meniscus intersection (zero raymarching, zero 96-well loop, zero pow() in hot path); keep liquid fill recessed below collar top (Y_LIQ_BASE=0.340 vs Y_COL_TOP=0.398) so ~16-20px dry inner polycarbonate wall + collar-rim shadow show cleanly; use quartic meniscus y=Y_LIQ+MEN*(r/R)^4 for flat calm liquid center + sharp wall-hugging concave crescent specular (never convex central blob); omit wispy floating vertical laser veils on white and keep excitation beam crisp inside active well cores + inner translucent collar walls (zero cyan deck washout); align A1 gutter & row/column registration ticks cleanly; 0% clip, CAMBI=0, WCAG>=13.1:1, SSIM==1.0, certified n47_08 96/96 Gold @ 3.399s/f cloud (0/8.29M diff px bit-exact, weight 6-8 shards)"
+    },
+    {
+      "id": "arch_yield_curve_surface_3d",
+      "lightingGrammar": "L11_EDITORIAL_DAYLIGHT",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "cinematic_3d_charts",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n48_01_bright_3d_glass_yield_curve_surface_dof_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 9.989
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 7,
+      "bestFor": "Bright architectural alabaster studio 100mm oblique 3D sculpted frosted borosilicate-glass sovereign bond yield-curve surface chart over a machined silver-titanium coordinate plinth with engraved tenor/time grid, graduated vertical Y-axis scale rail, 5 crystal-platinum benchmark data nodes in anodized micro-bezel cups, Snell-refracted stanchions & floor grid, and curvature-focused sapphire-to-emerald caustic shadow ribbons (0 exact matches on Adobe Stock Exclude-AI 4K; zero flat 2D cards or trademarks)",
+      "safeLimits": "Use zero-trig phasor-recurrence heightfield bracketing + 2-step secant root polish inside a tight diagonal AABB; pad rear (-Z) & back-right (+X) AABB exit boundaries by +0.024 so 1-3px exterior background silhouette pixels record exact sdGlassPerim2D miss distance for both-sides boundary-only 4-tap RGSS + progressive far-field DOF feathering; use smooth C1 corner radius (R_CORN=0.038) on all corners and exact 2D refracted ray-segment AABB for continuous Snell-refracted rear stanchions down to base collars; drive plinth caustics via Laplacian second-derivative curvature strictly inside directional cast shadow; 0% clip, CAMBI=0, WCAG>=13.4:1, SSIM==1.0, certified n48_01 96/96 Gold @ 9.989s/f cloud (45/8.29M diff px = 0.0005%, weight 12-13 shards)"
     }
   ]
 }
