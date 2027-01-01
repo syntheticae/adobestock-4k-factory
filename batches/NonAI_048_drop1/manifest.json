@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_048_drop1",
+  "jobs": [
+    {
+      "id": "n48_01_bright_3d_glass_yield_curve_surface_dof",
+      "engine": "webgl2",
+      "entry": "vector/scene_n48_01_bright_3d_glass_yield_curve_surface_dof_4k.js",
+      "outputFilename": "n48_01_bright_3d_glass_yield_curve_surface_dof_4k.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 11,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n48_02_orbital_earth_night_renewable_grid_arcs_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n48_02_orbital_earth_night_renewable_grid_arcs_vertical_4k.js",
+      "outputFilename": "n48_02_orbital_earth_night_renewable_grid_arcs_vertical_4k.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 9,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
