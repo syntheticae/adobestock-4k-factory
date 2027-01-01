@@ -865,6 +865,12 @@
           "score": 96,
           "engine": "webgl2",
           "cloudSecPerFrame": 3.198
+        },
+        {
+          "path": "vector/scene_n47_05_oblique_navy_broadcast_ai_bar_pie_wall_dof_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.658
         }
       ],
       "kit": "hybrid-canvas-kit.js",
@@ -1276,6 +1282,27 @@
       "typicalSecPerFrame": 4.1,
       "bestFor": "Vertical 9:16 bright-studio 3D oblique meteorological wind-streamline & atmospheric flow map plate on brushed pearl-aluminum unibody slab with south-facing machined Low/High barometer pucks (pure-GLSL SDF L/H/N glyphs), orbiting CCW/CW directional spiral arcs, angular vector chevron streamlines in 3 elevated depth layers with cast shadows, and spotless alabaster upper copy-space (0 exact matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
       "safeLimits": "Use stagnation-free Rossby wave + Gaussian NW Low / SE High stream function (zero atan/log saddle blobs), strict hub collar clearance on both streamlines and shadows, gradient-normalized 2-tap SDF coastal contours (zero white saddle flares), south-facing raised cylinder extrusion matching slab camera perspective, chroma-lifted teal->gold->amber->coral ramp (zero olive mud or white vanishing gap), sharp angular vector chevrons, odd non-mod-4 cycle counts (3x/5x), 0% clip, CAMBI=0, WCAG>=13.8:1, SSIM==1.0, certified n47_02 96/96 Gold @ 6.145s/f cloud (0.0013% diff px, weight 12-13 shards)"
+    },
+    {
+      "id": "arch_diffraction_grating_optics",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "dark",
+      "cluster": "macro_physical_optics",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n47_06_macro_3d_optical_diffraction_grating_spectral_beams_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 7.058
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 5.5,
+      "bestFor": "Dark obsidian spectroscopy optical-bench 100mm macro 3D metallic-aluminized blazed optical diffraction grating mounted in a CNC rotary Vernier goniometer with diamond-knurled micrometer actuator and M6 optical breadboard, splitting a collimated solar beam into crisp 0th specular white + dominant +1st and soft translucent +2nd continuous CIE 1931 spectral diffraction fans with coherent Airy wave-interference striations and spotless dark upper copy-space (0 exact matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
+      "safeLimits": "Use pure O(1) analytic ray-plane/ray-box CNC assembly + analytically band-limited 3-harmonic Fourier blazed sawtooth grooves with exact pixel-footprint Nyquist pre-filtering (hf540/hf4k~1.24, zero moire) + 16-flute band-limited 3D diamond micrometer knurling + C-infinity smoothstep goniometer deck bounce (zero hard radial cutoff); enforce strict 3D recessed aperture beam occlusion against foreground CNC bezel/M2.5 hex cap screws; separate M6 bore visibility from distFade so deckSolid==0.000 inside every foreground/mid threaded hole cavity and clamp airborne beam integration strictly above y>=0 (zero colored hole discs); pair inverse-distance physical attenuation with blazed +1st dominant / +2nd soft CIE hierarchy and odd coprime outward coherent wavefront drift (zero rocking wiggle); 0% clip, CAMBI<=0.002, WCAG>=16.2:1, SSIM==1.0, certified n47_06 96/96 Gold @ 7.058s/f cloud (1/8.29M diff px, weight 12-13 shards)"
     }
   ]
 }
