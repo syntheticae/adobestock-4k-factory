@@ -1173,6 +1173,12 @@
       "seedRequired": false,
       "donors": [
         {
+          "path": "vector/scene_n48_08_bright_clinical_macro_gel_electrophoresis_dna_assay_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 5.78
+        },
+        {
           "path": "vector/scene_n46_01_bright_3d_gel_electrophoresis_dna_assay_4k.js",
           "score": 96,
           "engine": "webgl2",
