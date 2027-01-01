@@ -45,6 +45,8 @@ export function loadAndValidateManifest(manifestPath) {
     const outName = String(job.outputFilename || '');
     if (!outName || !outName.toLowerCase().endsWith('.mp4') || /[\\/]|\.\.|\0/.test(outName)) {
       errors.push(`${label}: outputFilename "${outName}" must be a safe basename ending with .mp4`);
+    } else if (/^n\d+_\d+_/i.test(outName) || /^[a-z0-9]+_[a-z0-9_]+\.mp4$/i.test(outName)) {
+      errors.push(`${label}: outputFilename "${outName}" must be a clean Title filename ("<Title>.mp4"), never an internal snake_case slug`);
     } else if (seenOutputs.has(outName.toLowerCase())) {
       errors.push(`${label}: duplicate outputFilename "${outName}"`);
     } else {

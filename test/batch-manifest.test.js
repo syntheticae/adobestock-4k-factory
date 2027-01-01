@@ -163,3 +163,17 @@ test('expands webgl2 240f job into default 10 shards (24f each = 2 GOPs) with fi
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('rejects internal snake_case or nXX_YY_ slug outputFilename (must be clean Title filename)', () => {
+  const { dir, file } = writeTempManifest({
+    batchId: 'NonAI_049_drop1',
+    jobs: [
+      { id: 'n49_01_demo', engine: 'webgl2', entry: 'vector/scene_n49_01_demo_4k.js', outputFilename: 'n49_01_bright_demo_4k.mp4', width: 3840, height: 2160, fps: 24, frames: 240, shards: 10, wave: 1 },
+    ],
+  });
+  try {
+    assert.throws(() => loadAndValidateManifest(file), /clean Title filename|snake_case/i);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
