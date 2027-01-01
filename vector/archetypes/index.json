@@ -1351,6 +1351,27 @@
       "typicalSecPerFrame": 7,
       "bestFor": "Bright architectural alabaster studio 100mm oblique 3D sculpted frosted borosilicate-glass sovereign bond yield-curve surface chart over a machined silver-titanium coordinate plinth with engraved tenor/time grid, graduated vertical Y-axis scale rail, 5 crystal-platinum benchmark data nodes in anodized micro-bezel cups, Snell-refracted stanchions & floor grid, and curvature-focused sapphire-to-emerald caustic shadow ribbons (0 exact matches on Adobe Stock Exclude-AI 4K; zero flat 2D cards or trademarks)",
       "safeLimits": "Use zero-trig phasor-recurrence heightfield bracketing + 2-step secant root polish inside a tight diagonal AABB; pad rear (-Z) & back-right (+X) AABB exit boundaries by +0.024 so 1-3px exterior background silhouette pixels record exact sdGlassPerim2D miss distance for both-sides boundary-only 4-tap RGSS + progressive far-field DOF feathering; use smooth C1 corner radius (R_CORN=0.038) on all corners and exact 2D refracted ray-segment AABB for continuous Snell-refracted rear stanchions down to base collars; drive plinth caustics via Laplacian second-derivative curvature strictly inside directional cast shadow; 0% clip, CAMBI=0, WCAG>=13.4:1, SSIM==1.0, certified n48_01 96/96 Gold @ 9.989s/f cloud (45/8.29M diff px = 0.0005%, weight 12-13 shards)"
+    },
+    {
+      "id": "arch_flow_cytometry_optics_3d",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "science_clinical_visuals",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n48_03_bright_clinical_3d_flow_cytometry_laser_cell_sorting_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.304
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 4.9,
+      "bestFor": "Sterile bright clinical alabaster laboratory (#F4F7FA, 0% clip) 100mm oblique 3D macro fused-quartz flow-cytometry cell-sorting cuvette flanked by orthogonal CNC anodized-titanium 488nm laser collimator & multi-coated sapphire fluorescence detector objective on machined saddle-clamped optical posts, carrying a period-7 multiplex laminar bio-microsphere train (BV421 sapphire-violet, PE ruby-coral, FITC emerald-jade, PerCP solar-amber) with continuous collinear laser interrogation, unbroken conical fluorescence collection beam, directional bench caustics, and ~52% spotless clinical left copy-space (0 exact 3D matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
+      "safeLimits": "Use pure O(1) analytic swizzled iAxisCyl + ray-box disjoint UV sub-boxes with generous parallax margin (zero raymarch, zero hardware fwidth SwiftShader stall -> 4.933s/f local, 6.304s/f cloud); composite emerging collinear 488nm laser OVER front emitter bezel lip with pinpoint Fresnel quartz entry glint (zero bezel occlusion or air-to-quartz S-kink); keep right quartz facet transparent optical fused silica so the fluorophore-matched conical fluorescence beam bridges unbroken from the cell core into the center of the detector objective lens; use surface-foreshortened pixel-footprint AA (pxWorld/max(ndvGeom,0.15)) for crisp 36-flute knurling & micrometer grooves + proud machined saddle collars on smooth barrel collar zones; gate bench caustics strictly outside opaque metal baseplate (dStage>0.14); pair period-7 non-mod-4 4-fluorophore sorting cadence with +-1.15 deg closed-loop camera micro-parallax + softbox glide; 0% clip, CAMBI=0, WCAG>=13.0:1, SSIM==1.0, certified n48_03 96/96 Gold @ 6.304s/f cloud (10/8.29M diff px = 0.0001%, weight 10-11 shards)"
     }
   ]
 }
