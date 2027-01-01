@@ -1489,6 +1489,48 @@
       "typicalSecPerFrame": 5.1,
       "bestFor": "Bright cleanroom alabaster studio (#F4F7FA, 0% clip) 100mm oblique 3D macro horizontal multi-cell green-hydrogen PEM electrolyzer fuel-cell stack cutaway (brushed CNC titanium compression end-plates on grounded isolation feet, 4 threaded stainless tie-rods with washers & 3D hex flange nuts, centered 2x2 cobalt/emerald Swagelok manifold ports, top copper anode & nickel cathode busbar lugs, 5 bipolar plates with recessed status slots & dark EPDM gaskets clamping 4 translucent quartz/Nafion PEM chambers over dark milled serpentine channels) with non-overlapping rising 3D refractive H2 micro-bubbles, left-to-right electrochemical wave, sweeping studio softbox highlight, grounded turquoise bench shadow spill, and >=52% spotless upper-left copy-space (0 cutaway matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
       "safeLimits": "Use pure O(1) analytic 1D X-DDA multi-cell core + X-symmetric tie-rod/hex-nut/port solvers + tight 6-plane background skip (~5.14s/f local SwiftShader, 5.747s/f cloud, 25/8.29M diff px = 0.0003%); eliminate 1px bright white silhouette fringes via O(1) behindMat visibility tracking (blend interior hardware edges into exact behind-material tone rather than alabaster stageCol) + grazing Fresnel/specular damping smoothstep(0,0.25,ndv) + physically directional recessed bevels (zero uniform white CAD strokes); center 2x2 manifold ports symmetrically inside recessed front pocket clear of corner bolts; pack rising H2 micro-bubbles strictly non-overlapping per cell in back-to-front opaque-core 3D depth order with darker hollow cores + pinpoint upper-left specular glints; pair 1x left-to-right electrochemical wave + 3x/5x bubble rise + sweeping overhead softbox highlight; 0% clip, CAMBI=0, WCAG>=12.9:1, SSIM==1.0, certified n49_06 96/96 Gold (weight 9-10 shards)"
+    },
+    {
+      "id": "arch_centrifuge_rotor_assay_3d",
+      "lightingGrammar": "L11_EDITORIAL_DAYLIGHT",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "science_clinical_visuals",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n50_03_bright_clinical_3d_centrifuge_rotor_assay_4k.js",
+          "score": 95.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 9.148
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 6.9,
+      "bestFor": "Sterile bright clinical alabaster laboratory (#F4F7FA, 0% clip) 100mm oblique macro CNC brushed surgical-titanium fixed-angle centrifuge rotor with laser-etched bevel degree ticks, 18-flute dark anodized locking dome, 6 tilted metallic bores holding thick-walled borosilicate glass diagnostic tubes with stratified Beer-Lambert serum/reagent fluids, 30-flute screw caps + silicone O-rings, grounded contact AO + satin bench reflection + jewel caustics, and ~50% spotless clinical left copy-space (0 exact matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
+      "safeLimits": "Pure O(1) zero-trig analytic frustum/cylinder/bore/tube assembly with outer-hull-only silhouette AA and exact bounding-cylinder [tNear,tFar] Z-interval; use exact Z2 180-deg rotation (rotAngle=uPhase*0.5 // cyclic-symmetry) across 3-fold-paired [Sapphire,Emerald,Amber]x2 tubes for bit-exact SSIM==1.0 with 90-deg T/2 shift (tHalfDiff~8.4); add high-contrast negative-fill studio flags + fine Nyquist lathe grooves (f=520-560) on titanium + optical IOR 1.47 cylindrical glass refraction bending rear hub/tubes + tight dark base contact AO crease + subtle satin benchtop reflection; 0% clip, CAMBI=0, WCAG>=13.0:1, certified n50_03 95/96 Gold @ 9.148s/f cloud (78/8.29M diff px = 0.0009%, weight 11-12 shards)"
+    },
+    {
+      "id": "arch_optical_transceiver_module_3d",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "macro_physical_optics",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n50_04_bright_3d_optical_transceiver_vertical_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 7.964
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 6.4,
+      "bestFor": "Vertical 9:16 bright cleanroom alabaster studio (#F4F7FA, 0% clip) 100mm oblique macro cutaway of a CNC brushed-aluminum high-speed optical fiber transceiver module with 5 rear longitudinal cooling fins, 4 unobstructed counterbored hex micro-fasteners, stepped optical cavity revealing dark silicon bench + 24K conductive gold modulator/photodiode sub-mounts + dual IOR 1.52 crystal collimator micro-lenses + transmissive IOR 1.48 quartz window, single-piece rounded tubular anodized cobalt pull-bail latch, duplex titanium/zirconia LC ferrules, sweeping borosilicate fiber pigtails carrying bidirectional TX sapphire-cyan (3x) and RX emerald-jade (5x) soliton pulses, grounded bench shadows + coupled fiber caustics, and ~47% spotless upper portrait copy-space (0 exact matches, scarcest 9:16 cyber niche; zero trademarks)",
+      "safeLimits": "Pure O(1) analytic ray-box/ray-cylinder/ray-sphere assembly with uniform-guarded loops; keep cooling fins and recessed panel grooves cleanly clear of all 4 circular hex bolt counterbores; build pull-bail as a single-piece C1 tubular U-bail (zero L-seams or stepping); remove constant additive CAD bevel outlines and weight convex bevels strictly by directional key light + aoMul^2 with skipBottom concave valley occlusion; use conductive F0 metallic gold (diffuse~0.04) + true Snell transmissive quartz window/collimator lenses (internal focal waist strictly inside sphere); 0% clip, CAMBI=0, WCAG>=13.4:1, SSIM==1.0, certified n50_04 96/96 Gold @ 7.964s/f cloud (28/8.29M diff px = 0.0003%, weight 10-12 shards)"
     }
   ]
 }
