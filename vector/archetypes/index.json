@@ -169,6 +169,12 @@
           "score": 96,
           "engine": "webgl2",
           "cloudSecPerFrame": 4.16
+        },
+        {
+          "path": "vector/scene_n47_07_bright_silver_champagne_guilloche_horology_dial_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 9.92
         }
       ],
       "kit": "pbr-kit.glsl.js (GLSL_HOROLOGY_ROTATING)",
@@ -1303,6 +1309,27 @@
       "typicalSecPerFrame": 5.5,
       "bestFor": "Dark obsidian spectroscopy optical-bench 100mm macro 3D metallic-aluminized blazed optical diffraction grating mounted in a CNC rotary Vernier goniometer with diamond-knurled micrometer actuator and M6 optical breadboard, splitting a collimated solar beam into crisp 0th specular white + dominant +1st and soft translucent +2nd continuous CIE 1931 spectral diffraction fans with coherent Airy wave-interference striations and spotless dark upper copy-space (0 exact matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
       "safeLimits": "Use pure O(1) analytic ray-plane/ray-box CNC assembly + analytically band-limited 3-harmonic Fourier blazed sawtooth grooves with exact pixel-footprint Nyquist pre-filtering (hf540/hf4k~1.24, zero moire) + 16-flute band-limited 3D diamond micrometer knurling + C-infinity smoothstep goniometer deck bounce (zero hard radial cutoff); enforce strict 3D recessed aperture beam occlusion against foreground CNC bezel/M2.5 hex cap screws; separate M6 bore visibility from distFade so deckSolid==0.000 inside every foreground/mid threaded hole cavity and clamp airborne beam integration strictly above y>=0 (zero colored hole discs); pair inverse-distance physical attenuation with blazed +1st dominant / +2nd soft CIE hierarchy and odd coprime outward coherent wavefront drift (zero rocking wiggle); 0% clip, CAMBI<=0.002, WCAG>=16.2:1, SSIM==1.0, certified n47_06 96/96 Gold @ 7.058s/f cloud (1/8.29M diff px, weight 12-13 shards)"
+    },
+    {
+      "id": "arch_pcr_microplate_assay_3d",
+      "lightingGrammar": "L11_EDITORIAL_DAYLIGHT",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "science_clinical_visuals",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n47_08_bright_clinical_3d_pcr_96well_microplate_assay_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.399
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 2.8,
+      "bestFor": "Clean bright clinical alabaster laboratory (#F4F7FA, 0% clip) 100mm oblique 3D macro frosted polycarbonate ANSI/SLAS 96-well qPCR assay microplate with 45-deg A1 corner notch, raised molded collars, deeply recessed quartic concave capillary liquid menisci (multiplex emerald FAM, sapphire-cobalt, amber-gold ROX, clear NTC), unidirectional 8-channel fluorescence excitation scan beam with exponential decay trail, grounded bench contact AO, and ~48% spotless white upper-left copy-space (0 exact matches on Adobe Stock Exclude-AI 4K; zero hands/faces/trademarks)",
+      "safeLimits": "Use O(1) analytic ray-chamfered-polyhedron + 3-cell analytic ray-cylinder & quartic capillary meniscus intersection (zero raymarching, zero 96-well loop, zero pow() in hot path); keep liquid fill recessed below collar top (Y_LIQ_BASE=0.340 vs Y_COL_TOP=0.398) so ~16-20px dry inner polycarbonate wall + collar-rim shadow show cleanly; use quartic meniscus y=Y_LIQ+MEN*(r/R)^4 for flat calm liquid center + sharp wall-hugging concave crescent specular (never convex central blob); omit wispy floating vertical laser veils on white and keep excitation beam crisp inside active well cores + inner translucent collar walls (zero cyan deck washout); align A1 gutter & row/column registration ticks cleanly; 0% clip, CAMBI=0, WCAG>=13.1:1, SSIM==1.0, certified n47_08 96/96 Gold @ 3.399s/f cloud (0/8.29M diff px bit-exact, weight 6-8 shards)"
     }
   ]
 }
