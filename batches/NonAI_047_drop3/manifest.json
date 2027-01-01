@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_047_drop3",
+  "jobs": [
+    {
+      "id": "n47_05_oblique_navy_broadcast_ai_bar_pie_wall_dof",
+      "engine": "webgl2",
+      "entry": "vector/scene_n47_05_oblique_navy_broadcast_ai_bar_pie_wall_dof_4k.js",
+      "outputFilename": "n47_05_oblique_navy_broadcast_ai_bar_pie_wall_dof_4k.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 7,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n47_06_macro_3d_optical_diffraction_grating_spectral_beams",
+      "engine": "webgl2",
+      "entry": "vector/scene_n47_06_macro_3d_optical_diffraction_grating_spectral_beams_4k.js",
+      "outputFilename": "n47_06_macro_3d_optical_diffraction_grating_spectral_beams_4k.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 13,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
