@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_048_drop2",
+  "jobs": [
+    {
+      "id": "n48_03_bright_clinical_3d_flow_cytometry_laser_cell_sorting",
+      "engine": "webgl2",
+      "entry": "vector/scene_n48_03_bright_clinical_3d_flow_cytometry_laser_cell_sorting_4k.js",
+      "outputFilename": "n48_03_bright_clinical_3d_flow_cytometry_laser_cell_sorting_4k.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 11,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n48_04_3d_parallax_cyan_amber_ai_telemetry_curves_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n48_04_3d_parallax_cyan_amber_ai_telemetry_curves_vertical_4k.js",
+      "outputFilename": "n48_04_3d_parallax_cyan_amber_ai_telemetry_curves_vertical_4k.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 9,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
