@@ -921,6 +921,12 @@
       "seedRequired": false,
       "donors": [
         {
+          "path": "vector/scene_n50_02_white_geodesic_globe_capital_vertical_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.302
+        },
+        {
           "path": "vector/scene_n43_07_isolated_white_geodesic_globe_trade_arcs_4k.js",
           "score": 96.5,
           "engine": "webgl2",
