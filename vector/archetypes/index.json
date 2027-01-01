@@ -1399,6 +1399,27 @@
       "typicalSecPerFrame": 6.8,
       "bestFor": "Bright cleanroom alabaster studio (#F4F7FA, 0% clip) 100mm oblique 3D macro silicon-nitride photonic integrated circuit (PIC) with raised beveled crystal-clear borosilicate glass Mach-Zehnder interferometer Y-splitter waveguides, directional evanescent coupler, brushed silver-titanium submount carrier with 3 unobstructed hex fasteners, specular chamfered 24k metallic gold 3-arch thermo-optic heater bridges & wirebond pads, continuous off-frame dual optical fibers with titanium+gold FC/APC ferrules & crystal quartz V-groove lid, coherent 488nm sapphire-cyan & 532nm emerald-jade soliton laser pulses, anchored collimated exit beams, grounded directional caustics, and >=50% spotless upper-left copy-space (0 exact matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
       "safeLimits": "Use pure O(1) analytic closed-form trapezoidal beveled waveguide ridges + uniform-bounded loops (uRes.x > 0) to prevent 25x SwiftShader static LLVM unrolling & register spill; keep borosilicate waveguide walls crystal-clear (75-85% refracted bright satin Si3N4 transmission) with razor-thin dark negative-fill TIR base rim (<=15% width) + crisp overhead softbox chamfer catchlights; use exact closed-form 3D box chamfer distance dEdge3D + near-zero diffuse (0.04) + metallic F0 gold + negative-fill studio reflection bands on elevated heater bridges & wirebond pads (never flat matte yellow); restrict quartz V-groove internal fiber refraction strictly to top crystal window (nEntry.y > 0.5) matching Y_WG_CORE Snell projection 1:1 into waveguide trunks; project lower-right exit caustics directly beneath & color-matched to the 4 anchored collimated exit beams strictly inside the carrier shadow apron; 0% clip, CAMBI=0, WCAG>=12.9:1, SSIM==1.0, certified n48_06 96/96 Gold @ 9.512s/f cloud (40/8.29M diff px = 0.0005%, weight 12-13 shards)"
+    },
+    {
+      "id": "arch_hplc_chromatography_3d",
+      "lightingGrammar": "L5_OPTICAL_REFRACTION",
+      "profile": "pbr_loop",
+      "loop": true,
+      "mode": "light",
+      "cluster": "science_clinical_visuals",
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n49_01_bright_clinical_3d_hplc_chromatography_column_4k.js",
+          "score": 96.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 7.688
+        }
+      ],
+      "kit": "optics-kit.glsl.js",
+      "typicalSecPerFrame": 6.2,
+      "bestFor": "Sterile bright clinical alabaster laboratory (#F4F7FA, 0% clip) 100mm oblique 3D macro thick-walled borosilicate glass HPLC analytical chromatography separation column with brushed CNC satin-titanium 6-flat hex compression end-fittings, 40-flute knurled sleeves, stainless capillary elbows into flanged bench bulkheads, twin anodized V-cradle mounts with recessed M4 hex socket screws, packed C18 pearl-white micro-silica bed, 4 migrating jewel EMG analyte bands, color-matched focal lens caustics inside a soft lower-right capsule shadow penumbra, and >=50% spotless clinical upper-left copy-space (0 exact 3D matches on Adobe Stock Exclude-AI 4K; zero trademarks)",
+      "safeLimits": "Use pure O(1) analytic outer/inner ray-cylinder Snell refraction + 6-plane chamfered hex compression nuts + surface-foreshortened pixel-footprint knurl AA + boundary-only dual-slot 4-tap RGSS eliminating 1px diagonal stair-stepping (6.195s/f local SwiftShader, 7.688s/f cloud, 10/8.29M diff px = 0.0001%); keep upper glass specular as a narrow razor-crisp high-IOR linear studio softbox bar (never broad milky wash) with dark-meniscus Fresnel Viton seal contrast; render a single organically feathered cylindrical-lens caustic core strictly inside the soft lower-right cast shadow penumbra (zero synthetic twin edge rails or boxy decal ends); pair period-1 continuous 4-band EMG migration with +-1.15 deg camera micro-parallax + 1x-harmonic studio softbox specular sweep; 0% clip, CAMBI=0, WCAG>=14.0:1, SSIM==1.0, certified n49_01 96/97 Gold (weight 12 shards)"
     }
   ]
 }
