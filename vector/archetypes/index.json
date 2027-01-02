@@ -1622,8 +1622,15 @@
       "loop": false,
       "mode": "light",
       "cluster": "ecommerce_popart_promo",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n52_05_3d_hanging_retail_price_tag_drop_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 5.045
+        }
+      ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 2.8,
       "bestFor": "Oblique 3D studio-lit tactile matte acrylic & metallic-foil retail price tag / voucher drop animation swinging onto a clean bright or vibrant studio sweep (UP TO 50% OFF, MEGA DEAL, SPECIAL OFFER) with realistic cast shadow & shallow DOF",
