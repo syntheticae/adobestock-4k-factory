@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_053_drop3",
+  "jobs": [
+    {
+      "id": "n53_05_eid_mubarak_silver_brass_lantern_sapphire_bokeh",
+      "engine": "webgl2",
+      "entry": "vector/scene_n53_05_eid_mubarak_silver_brass_lantern_sapphire_bokeh_4k.js",
+      "outputFilename": "Eid Mubarak silver brass lantern sapphire bokeh dark studio 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 14,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n53_06_deep_navy_emerald_financial_spline_horizon",
+      "engine": "webgl2",
+      "entry": "vector/scene_n53_06_deep_navy_emerald_financial_spline_horizon_4k.js",
+      "outputFilename": "Deep navy emerald glowing financial spline horizon data wave 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 6,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
