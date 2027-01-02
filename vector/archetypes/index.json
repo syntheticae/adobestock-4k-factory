@@ -1620,10 +1620,12 @@
       "loop": false,
       "mode": "light",
       "cluster": "social_ui_creator_macro",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        "scene_n50_08_macro_oblique_screen_rolling_views_likes_counter_vertical_4k.js"
+      ],
       "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 2.4,
+      "typicalSecPerFrame": 3,
       "bestFor": "Steep oblique macro 3D screen close-up with shallow Scheimpflug DOF locked onto a high-contrast social/streaming engagement stats strip (Views, Likes, Followers, Orders) rapidly counting upward with vertical slot-machine rolling tabular digits beneath a soft defocused media player bar (inspired by Adobe Stock 312130578; 16:9 & 9:16)",
       "safeLimits": "Steep oblique 3D ray-plane projection + Scheimpflug tilted focal strip keeping metric icons & bold tabular digits razor-sharp while top playback header & lower caption softly defocus; smooth accelerating vertical-roll tabular digit animation (monospaced digit slots, subtle vertical motion blur on fast right-hand digits); generic non-trademarked eye/heart/user icons ONLY (zero platform brand logos/names); explicit stripFrames showing dramatic numeric climb across all 4 panels; 0% clip, CAMBI<=2.0, Seed >=95/22"
     },
@@ -1662,10 +1664,12 @@
       "loop": true,
       "mode": "dark",
       "cluster": "seasonal_festive_timely",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        "scene_n50_07_ramadan_moroccan_brass_lantern_bokeh_dark_4k.js"
+      ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 4.5,
+      "typicalSecPerFrame": 6,
       "bestFor": "Luxury Ramadhan & Eid Mubarak atmospheric 4K editorial backdrop featuring warm glowing sculpted Moroccan brass-and-stained-glass fanous lantern optical refraction, soft floating golden bokeh embers, subtle crescent silhouette, and generous 55-62% deep emerald/midnight-sapphire copy-space (Cat 15 Culture & Religion)",
       "safeLimits": "Authentic architectural brass lantern filigree & Beer-Lambert warm amber glass glow (ZERO cartoonish vector clipart lanterns); smooth 100% integer uPhase gentle sway/ember drift (SSIM==1.0, zero T/2 repeat); rich WCAG #FFFFFF >=12:1 copy-space, 0% clip, CAMBI<=2.0, Seed >=95/22"
     },
