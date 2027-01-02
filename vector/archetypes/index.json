@@ -1084,6 +1084,12 @@
       "seedRequired": false,
       "donors": [
         {
+          "path": "vector/scene_n53_07_monochrome_comic_speedlines_halftone_4k.js",
+          "score": 96.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.656
+        },
+        {
           "path": "vector/scene_n44_02_vibrant_comic_halftone_speedlines_vertical_4k.js",
           "score": 96,
           "engine": "webgl2",
