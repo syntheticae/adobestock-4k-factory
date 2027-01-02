@@ -1582,10 +1582,12 @@
       "loop": false,
       "mode": "vibrant",
       "cluster": "ecommerce_popart_promo",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        "scene_n51_01_flash_sale_50_percent_off_kinetic_promo_vertical_4k.js"
+      ],
       "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 1.9,
+      "typicalSecPerFrame": 2.3,
       "bestFor": "High-impact full-frame kinetic e-commerce retail promo banners (FLASH SALE, 50% OFF, BIG SALE, LIMITED OFFER, SPECIAL DISCOUNT) with diagonal sweeping geometric ribbons, glossy badge pop, bold StudioMontserrat 900 typography, and tactile halftone/paper micro-grain (16:9 & 9:16)",
       "safeLimits": "Full-frame ready-to-use 10s (loop:false progressive_utility, ZERO green screen); bundled StudioMontserrat 800/900 only; explicit SCENE_META.stripFrames showing kinetic entrance -> headline lock -> badge pulse -> clean settle; rich optical micro-texture & directional highlight sheen (never flat 2010 PowerPoint); zero retail brand trademarks (Amazon/Shopee/Tokopedia); 0% clip, CAMBI<=5.0, Seed >=95/22"
     },
@@ -1656,10 +1658,12 @@
       "loop": false,
       "mode": "light",
       "cluster": "social_ui_creator_macro",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        "scene_n51_02_macro_oblique_screen_search_bar_typing_click_dof_4k.js"
+      ],
       "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 2.2,
+      "typicalSecPerFrame": 2.6,
       "bestFor": "Steep oblique macro 3D screen close-up of a clean minimalist search input pill typing an evergreen commercial query character-by-character with blinking caret, subtle cursor hover & submit button click under lush shallow optical DOF (zero Google/Bing/browser trademarks)",
       "safeLimits": "True oblique 3D screen perspective + smooth Vogel shallow DOF + subtle LCD grain & soft ambient vignette; bundled StudioMontserrat 500/600 only; generic magnifying-glass icon & 100% brand-free neutral search query; explicit stripFrames showing empty -> mid-typing -> completed query -> submit click; 0% clip, CAMBI<=2.0, Seed >=95/22"
     },
