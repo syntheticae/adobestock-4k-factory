@@ -1605,6 +1605,12 @@
       "cluster": "ecommerce_popart_promo",
       "seedRequired": false,
       "donors": [
+        {
+          "path": "vector/scene_n53_03_vibrant_comic_popart_new_burst_vertical_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 1.426
+        },
         "scene_n50_06_vibrant_retro_comic_popart_thank_you_burst_4k.js"
       ],
       "kit": "hybrid-canvas-kit.js",
