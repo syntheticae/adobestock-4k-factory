@@ -1209,6 +1209,12 @@
       "seedRequired": false,
       "donors": [
         {
+          "path": "vector/scene_n52_08_bright_3d_frosted_glass_portfolio_donut_chart_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.421
+        },
+        {
           "path": "vector/scene_n45_07_bright_3d_extruded_emerald_donut_chart_esg_4k.js",
           "score": 96,
           "engine": "webgl2",
@@ -1216,7 +1222,7 @@
         }
       ],
       "kit": "optics-kit.glsl.js",
-      "typicalSecPerFrame": 4.9,
+      "typicalSecPerFrame": 4.4,
       "bestFor": "Clean architectural bright-white studio 3D extruded frosted borosilicate glass segmented donut ring chart (exact 100% 360-deg angular wedges) with machined 45-deg chamfers, Beer-Lambert optical thickness & floor calibration-ring parallax refraction, unidirectional 1x carousel rotation + front-left spotlight elevation, directional key-aligned floor caustics & contact AO, and spotless left editorial copy space (0 exact matches on Adobe Stock Exclude-AI 4K)",
       "safeLimits": "Use donut-first bounded-cylinder raymarch + single-dispatch shadeDonutWedge + 51% screen-space skip (~4.9s/f local, 6.044s/f cloud); render genuine translucent frosted borosilicate glass with refracted floor ticks/base footprint & branchless 45-deg optical chamfers (NEVER opaque glossy molded plastic or discontinuous exitNL/isTIR wall branches); nest colored optical caustic pools strictly inside the key-light directional lower-right cast shadow core (zero omnidirectional neon underglow); preserve saturated jewel transmission on grazing radial cut-walls; exact 100% 4-wedge sum + 3.2-deg air-gaps, 0% clip, CAMBI<=0.01, WCAG>=13.6:1, SSIM==1.0, certified n45_07 96/96 Gold @ 6.044s/f cloud"
     },
@@ -1728,12 +1734,19 @@
       "loop": true,
       "mode": "dark",
       "cluster": "seasonal_festive_timely",
-      "seedRequired": true,
-      "donors": [],
-      "kit": "hybrid-canvas-kit.js",
-      "typicalSecPerFrame": 3.5,
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n52_07_ramadan_khatam_brass_archway_crescent_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.813
+        }
+      ],
+      "kit": "pbr-kit.glsl.js",
+      "typicalSecPerFrame": 4.9,
       "bestFor": "Sculpted architectural 8-point Islamic geometric brass-and-emerald archway frame with gleaming beveled crescent moon, sweeping specular gold light glide, and either 60% spotless copy-space or refined StudioCinzel RAMADHAN KAREEM / EID MUBARAK luxury title card (Cat 15; distinct from fanous lantern optics)",
-      "safeLimits": "Mathematically exact 8-point Khatam geometric star bevels + split-metalness 24K gold glint over deep jewel emerald or warm alabaster ground; bundled StudioCinzel 600/700 for optional title cards (zero OS fonts, zero misspelled Arabic calligraphy); 0% clip, CAMBI<=2.0, SSIM==1.0 for loop or clean stripFrames for progressive title reveal; Seed >=95/22"
+      "safeLimits": "Full-frame radial emerald crown glow (never box-gated), exact Euclidean sdMoonExact 3D crescent + welded brass eyelets & 1.6-deg seamless pendulum sway + cast wall shadow, enlarged 1.46x flat-chamfered over-under Khatam lattice seated cleanly under solid architectural bottom rail with zero micro-beads (hf540=11.75), heavy stepped cast-brass moldings + anisotropic brushed-gold grain, disjoint central copy-space skip; 0% clip, CAMBI=0.0022, WCAG>=11.5:1, SSIM==1.0, certified V12 Seed #10/10 n52_07 96/96 Gold @ 3.813s/f cloud (8/8.29M diff px)"
     },
     {
       "id": "arch_seasonal_year_kinetic_2027",
