@@ -1080,6 +1080,12 @@
       "seedRequired": false,
       "donors": [
         {
+          "path": "vector/scene_n51_04_dark_fluorescence_microfluidic_biochip_vertical_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.562
+        },
+        {
           "path": "vector/scene_n44_01_bright_macro_microfluidic_lab_chip_4k.js",
           "score": 96.5,
           "engine": "webgl2",
