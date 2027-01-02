@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_053_drop4",
+  "jobs": [
+    {
+      "id": "n53_07_monochrome_comic_speedlines_halftone",
+      "engine": "webgl2",
+      "entry": "vector/scene_n53_07_monochrome_comic_speedlines_halftone_4k.js",
+      "outputFilename": "Monochrome black white comic manga radial speedlines halftone 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 7,
+      "wave": 1,
+      "loop": true
+    },
+    {
+      "id": "n53_08_3d_crimson_market_crash_arrow_bars_dof",
+      "engine": "webgl2",
+      "entry": "vector/scene_n53_08_3d_crimson_market_crash_arrow_bars_dof_4k.js",
+      "outputFilename": "3D oblique crimson stock market crash downward arrow chart DOF 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 13,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
