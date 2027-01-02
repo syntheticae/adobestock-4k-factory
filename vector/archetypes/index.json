@@ -507,6 +507,12 @@
       "profile": "progressive_utility",
       "donors": [
         {
+          "path": "vector/scene_n52_04_cobalt_coral_amber_aurora_mesh_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 7.157
+        },
+        {
           "path": "vector/scene_n44_07_bright_ice_cyan_pearl_lavender_ribbon_aurora_4k.js",
           "score": 96,
           "engine": "webgl2",
