@@ -800,6 +800,12 @@
       "mode": "light",
       "donors": [
         {
+          "path": "vector/scene_n52_02_bright_3d_stepped_topographic_clean_energy_grid_relief_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 4.352
+        },
+        {
           "path": "vector/scene_n35_05_bright_white_stepped_3d_topographic_contour_relief_4k.js",
           "score": 96,
           "engine": "webgl2",
@@ -1656,8 +1662,15 @@
       "loop": false,
       "mode": "light",
       "cluster": "social_ui_creator_macro",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n52_01_macro_oblique_screen_cascading_order_toasts_vertical_4k.js",
+          "score": 95.5,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.575
+        }
+      ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 2.5,
       "bestFor": "Steep oblique macro 3D screen close-up with shallow optical DOF showing crisp tactile engagement & e-commerce order notification toasts cascading smoothly into focus (New Order, Payment Received, +1.5K Views, Milestone Reached — zero platform trademarks)",
