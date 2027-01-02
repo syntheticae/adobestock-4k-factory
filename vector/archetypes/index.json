@@ -396,6 +396,12 @@
       "lightingGrammar": "L0_EMISSIVE_DATA",
       "donors": [
         {
+          "path": "vector/scene_n53_06_deep_navy_emerald_financial_spline_horizon_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.289
+        },
+        {
           "path": "vector/scene_n18_08_corporate_finance_golden_data_wave_stream_4k.js",
           "score": 96,
           "engine": "webgl2",
