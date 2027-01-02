@@ -1,0 +1,31 @@
+{
+  "batchId": "NonAI_053_drop1",
+  "jobs": [
+    {
+      "id": "n53_01_macro_oblique_screen_add_to_cart_click_dof",
+      "engine": "webgl2",
+      "entry": "vector/scene_n53_01_macro_oblique_screen_add_to_cart_click_dof_4k.js",
+      "outputFilename": "Macro oblique screen cursor clicking Add to Cart button DOF 4K.mp4",
+      "width": 3840,
+      "height": 2160,
+      "fps": 24,
+      "frames": 240,
+      "shards": 14,
+      "wave": 1,
+      "loop": false
+    },
+    {
+      "id": "n53_02_bright_alabaster_rose_champagne_silk_vertical",
+      "engine": "webgl2",
+      "entry": "vector/scene_n53_02_bright_alabaster_rose_champagne_silk_vertical_4k.js",
+      "outputFilename": "Bright alabaster rose champagne liquid silk folds vertical 4K loop.mp4",
+      "width": 2160,
+      "height": 3840,
+      "fps": 24,
+      "frames": 240,
+      "shards": 6,
+      "wave": 1,
+      "loop": true
+    }
+  ]
+}
