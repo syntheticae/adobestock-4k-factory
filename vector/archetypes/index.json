@@ -146,6 +146,12 @@
       "lightingGrammar": "L3_FLOWING_CLOTH_SHEEN",
       "donors": [
         {
+          "path": "vector/scene_n53_02_bright_alabaster_rose_champagne_silk_vertical_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 1.33
+        },
+        {
           "path": "vector/scene_n13_04_royal_sapphire_liquid_silk_4k.js",
           "score": 96,
           "engine": "webgl2",
@@ -167,7 +173,8 @@
       "kit": "pbr-kit.glsl.js",
       "typicalSecPerFrame": 2,
       "bestFor": "Couture silk, fluted velvet, satin drapery, luxury fashion and gala backdrops",
-      "safeLimits": "Decoupled C2 macro normal; 2D interlaced weave; cloth folds modulate sheen directly (zero linear window gobo)"
+      "safeLimits": "Decoupled C2 macro normal; 2D interlaced weave; cloth folds modulate sheen directly (zero linear window gobo)",
+      "seedRequired": false
     },
     {
       "id": "arch_radial_precision",
@@ -1651,6 +1658,12 @@
       "cluster": "social_ui_creator_macro",
       "seedRequired": false,
       "donors": [
+        {
+          "path": "vector/scene_n53_01_macro_oblique_screen_add_to_cart_click_dof_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 2.823
+        },
         "scene_n50_05_macro_oblique_screen_subscribe_button_click_4k.js"
       ],
       "kit": "hybrid-canvas-kit.js",
