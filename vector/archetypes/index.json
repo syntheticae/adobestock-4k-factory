@@ -1149,6 +1149,12 @@
       "seedRequired": false,
       "donors": [
         {
+          "path": "vector/scene_n51_06_bright_studio_3d_emerald_coral_glass_candlestick_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 5.197
+        },
+        {
           "path": "vector/scene_n45_03_macro_3d_emerald_glass_candlestick_dof_4k.js",
           "score": 96,
           "engine": "webgl2",
@@ -1710,8 +1716,15 @@
       "loop": false,
       "mode": "dark",
       "cluster": "seasonal_festive_timely",
-      "seedRequired": true,
-      "donors": [],
+      "seedRequired": false,
+      "donors": [
+        {
+          "path": "vector/scene_n51_05_luxury_champagne_gold_2027_kinetic_title_reveal_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 3.69
+        }
+      ],
       "kit": "hybrid-canvas-kit.js",
       "typicalSecPerFrame": 2.5,
       "bestFor": "Premium editorial & corporate kinetic 2027 opener / roadmap title reveal using sculpted metallic champagne-gold StudioCinzel or bold StudioMontserrat 900 numerals with directional optical sheen, subtle bokeh depth, and crisp 4K motion typography (year 2027 explicitly permitted inside seasonal_festive_timely)",
