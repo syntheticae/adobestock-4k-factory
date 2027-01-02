@@ -819,6 +819,12 @@
       "mode": "light",
       "donors": [
         {
+          "path": "vector/scene_n50_10_bright_3d_paper_esg_clean_power_chart_dof_4k.js",
+          "score": 96,
+          "engine": "webgl2",
+          "cloudSecPerFrame": 6.647
+        },
+        {
           "path": "vector/scene_n36_03_bright_3d_paper_finance_chart_dof_4k.js",
           "score": 96,
           "engine": "webgl2",
